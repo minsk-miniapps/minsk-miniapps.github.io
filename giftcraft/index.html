@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GiftCraft — подарочные наборы и корпоративные боксы</title>
+<meta name="theme-color" content="#4e5638">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabriela&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Showcase kit — shared base for Telegram Mini App showcases.
+   Surfaces follow the Telegram theme; identity comes from --brand,
+   --brand-ink, --font-display set per app. */
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --bg2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+  --section: var(--tg-theme-section-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #15171a);
+  --hint: var(--tg-theme-hint-color, #8a8f98);
+  --subtle: var(--tg-theme-subtitle-text-color, #6c717a);
+  --link: var(--tg-theme-link-color, #2a7bd6);
+  --section-head: var(--tg-theme-section-header-text-color, #6c717a);
+  --danger: var(--tg-theme-destructive-text-color, #d9483b);
+  --sep: color-mix(in srgb, var(--text) 9%, transparent);
+  --ok: #2f9e5b;
+  --wait: #c98a12;
+  --brand: #3d5afe;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 13%, var(--section));
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --pad: 16px;
+  --tabbar-h: 0px;
+  --mainbtn-h: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --bg: #17181b;
+    --bg2: #0f1012;
+    --section: #1f2125;
+    --text: #eef0f3;
+    --hint: #8b9099;
+    --subtle: #a3a8b1;
+    --link: #6aa9ff;
+    --section-head: #8b9099;
+    color-scheme: dark;
+  }
+}
+:root.tg-dark { color-scheme: dark; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg2);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+  font-variant-numeric: lining-nums;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar & role switch ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad);
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.topbar .brandmark {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.role {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--section); border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.role button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--subtle);
+}
+.role button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.demo-tag {
+  font-size: 11px; font-weight: 600; color: var(--hint);
+  padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sep);
+}
+
+/* ---------- screen scaffolding ---------- */
+.screen { padding: 4px 0 8px; animation: kit-in .22s ease-out; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+  margin: 8px var(--pad) 4px;
+}
+.screen-sub { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.pad { padding: 0 var(--pad); }
+.stack > * + * { margin-top: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--subtle); }
+.hint { color: var(--hint); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+
+/* ---------- sections & rows (Telegram-like grouped lists) ---------- */
+.section { margin: 18px 0 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 calc(var(--pad) + 4px) 6px;
+  color: var(--section-head); font-size: 13px; font-weight: 600;
+}
+.section-head a, .section-head button { color: var(--link); background: none; border: 0; font-size: 13px; font-weight: 600; padding: 0; }
+.group {
+  margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m);
+  overflow: hidden;
+}
+.section-foot { padding: 6px calc(var(--pad) + 4px) 0; color: var(--hint); font-size: 13px; }
+.item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; min-height: 48px;
+  background: none; border: 0; text-align: left;
+  position: relative;
+}
+.item + .item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  border-top: 1px solid var(--sep);
+}
+.group.plain .item + .item::before { left: 14px; }
+button.item:active { background: var(--sep); }
+.item .ico {
+  width: 28px; height: 28px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.item .ico svg { width: 17px; height: 17px; }
+.item .body { flex: 1; min-width: 0; }
+.item .title { font-weight: 550; }
+.item .sub { color: var(--subtle); font-size: 13px; margin-top: 1px; }
+.item .val { color: var(--subtle); font-size: 14px; white-space: nowrap; }
+.item .chev { color: var(--hint); width: 16px; height: 16px; flex: none; }
+
+/* ---------- pills, chips, segmented ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--sep); color: var(--subtle); white-space: nowrap;
+}
+.pill.new { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 18%, transparent); color: var(--wait); }
+.pill.cancel { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--section); color: var(--text); font-size: 14px; font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+.seg { display: flex; margin: 0 var(--pad); padding: 3px; background: var(--sep); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--subtle); }
+.seg button[aria-pressed="true"] { background: var(--section); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ---------- date strip & slots ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: none; width: 54px; padding: 8px 0 9px; border: 0; border-radius: var(--r-m);
+  background: var(--section); text-align: center; scroll-snap-align: start;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.day .dw { font-size: 12px; color: var(--hint); font-weight: 600; }
+.day .dw.tdy { font-size: 10.5px; letter-spacing: -.01em; }
+.day .dn { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.day .dm { font-size: 11px; color: var(--hint); }
+.day.off { opacity: .45; }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dm { color: inherit; opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; padding: 0 var(--pad); }
+.slot {
+  border: 0; padding: 10px 0; border-radius: 10px; background: var(--section);
+  font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--sep);
+}
+.slot[disabled] { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+.slot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+
+/* ---------- forms ---------- */
+.field { display: block; padding: 10px 14px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
+.field span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; margin-bottom: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0; background: transparent; padding: 2px 0; outline: none; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; margin: 1px 0 0; }
+
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--sep); border-radius: 999px; padding: 3px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--section); font-size: 18px; font-weight: 600; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--r-m); padding: 12px 16px; font-weight: 650; font-size: 15px;
+  background: var(--brand); color: var(--brand-ink);
+}
+.btn.block { width: 100%; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.ghost { background: var(--brand-soft); color: var(--brand); }
+.btn.quiet { background: var(--section); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.btn.danger { background: color-mix(in srgb, var(--danger) 12%, var(--section)); color: var(--danger); }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn[disabled] { opacity: .45; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+
+/* fallback main button (outside Telegram) */
+.mainbtn {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 30;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.mainbtn .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; padding: 15px; font-size: 16px; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--section) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--sep);
+}
+.tabbar-in { display: flex; width: 100%; max-width: 560px; }
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 4px 0 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 600; color: var(--hint); position: relative;
+}
+.tabbar button svg { width: 23px; height: 23px; }
+.tabbar button[aria-current="page"] { color: var(--brand); }
+.tabbar .badge {
+  position: absolute; top: 0; left: 50%; margin-left: 6px;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; line-height: 17px;
+}
+
+/* ---------- owner widgets ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 var(--pad); }
+.kpi { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.kpi .k-label { font-size: 13px; color: var(--subtle); }
+.kpi .k-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+.kpi .k-delta.down { color: var(--danger); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 14px 0; }
+.bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.bars .bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 3px; }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 35%, var(--section)); }
+.bars .bar b { font-size: 11px; font-weight: 600; color: var(--hint); }
+.bars-foot { display: flex; justify-content: space-between; padding: 8px 14px 12px; font-size: 13px; color: var(--subtle); }
+
+/* occupancy grid: rows = resources, columns = hours */
+.occ { overflow-x: auto; padding: 0 var(--pad); scrollbar-width: thin; }
+.occ table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.occ th { font-weight: 600; color: var(--hint); text-align: left; padding: 0 6px 0 0; white-space: nowrap; }
+.occ thead th { text-align: center; padding: 0; font-variant-numeric: tabular-nums; }
+.occ td { width: 30px; height: 30px; border-radius: 6px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.occ td.b { background: var(--brand); box-shadow: none; }
+.occ td.h { background: color-mix(in srgb, var(--wait) 55%, var(--section)); box-shadow: none; }
+.occ td.x { background: repeating-linear-gradient(45deg, var(--sep) 0 3px, transparent 3px 7px); }
+
+/* chat-notification preview (what the owner receives in Telegram) */
+.tgmsg {
+  margin: 0 var(--pad); padding: 10px 12px 8px; border-radius: 16px 16px 16px 4px;
+  background: var(--section); box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  font-size: 14px; white-space: pre-line; max-width: 92%;
+}
+.tgmsg .from { font-weight: 700; color: var(--link); font-size: 13px; margin-bottom: 2px; }
+.tgmsg .meta { text-align: right; font-size: 11px; color: var(--hint); margin-top: 2px; }
+.tgmsg-actions { display: flex; gap: 4px; margin: 4px var(--pad) 0; max-width: 92%; }
+.tgmsg-actions span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--section) 70%, var(--bg2)); color: var(--link); }
+
+/* ---------- sheet, toast, empty ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.38); animation: kit-fade .18s ease-out; }
+@keyframes kit-fade { from { opacity: 0; } }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-width: 560px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  animation: kit-up .24s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes kit-up { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+.sheet h3 { font-family: var(--font-display); font-size: 20px; margin: 4px var(--pad) 4px; letter-spacing: -0.01em; }
+.sheet .sheet-text { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.sheet .sheet-actions { display: grid; gap: 8px; padding: 14px var(--pad) 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 70; max-width: calc(100% - 32px);
+  background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  animation: kit-up .2s ease-out;
+}
+.empty { text-align: center; padding: 28px var(--pad); color: var(--subtle); }
+.empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+.success { text-align: center; padding: 26px var(--pad) 8px; }
+.success .mark {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok);
+  animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes kit-pop { from { transform: scale(.6); opacity: 0; } }
+.success .mark svg { width: 32px; height: 32px; }
+.success h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+
+.summary { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 4px 14px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.summary div + div { border-top: 1px solid var(--sep); }
+.summary div span:first-child { color: var(--subtle); }
+.summary div span:last-child { text-align: right; font-weight: 550; }
+.summary .total span { font-weight: 700 !important; font-size: 16px; color: var(--text) !important; }
+
+.notice {
+  margin: 12px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--brand-soft); color: var(--text); font-size: 13px;
+}
+.demo-foot { text-align: center; color: var(--hint); font-size: 12px; padding: 22px var(--pad) 0; }
+.demo-foot button { background: none; border: 0; color: var(--link); font-size: 12px; padding: 4px; }
+
+/* ---- app ---- */
+:root {
+  --brand: #59623f;
+  --brand-ink: #ffffff;
+  --olive: #4e5638;
+  --cream: #f3eee2;
+  --gold: #cfa75a;
+  --font-display: "Gabriela", Georgia, serif;
+  --r-l: 20px;
+  --pic1: var(--section); --pic2: var(--section); --pk1: 9%; --pk2: 20%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) { --brand: #b9c48f; --brand-ink: #1d2112; --pic1: #3b3d40; --pic2: #2a2c2f; --pk1: 16%; --pk2: 26%; }
+}
+:root.tg-dark { --brand: #b9c48f; --brand-ink: #1d2112; --pic1: #3b3d40; --pic2: #2a2c2f; --pk1: 16%; --pk2: 26%; }
+
+/* Gabriela has a single weight: no faux bold on display text */
+.topbar .brandmark, .screen-title, .kpi .k-value, .sheet h3, .success h2 { font-weight: 400; }
+.topbar .brandmark { font-size: 19px; letter-spacing: 0; }
+.screen-title { font-size: 26px; letter-spacing: -0.01em; }
+
+.boxwrap { display: block; line-height: 0; }
+.boxwrap svg { width: 100%; height: auto; display: block; }
+
+/* hero */
+.gc-hero { margin: 6px var(--pad) 0; padding: 18px 8px 16px 18px; border-radius: var(--r-l); display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 4px;
+  background: radial-gradient(140% 120% at 100% 0%, #6e7850 0%, #4e5638 48%, #363c26 100%); color: var(--cream); overflow: hidden; position: relative; }
+.gc-hero::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px); pointer-events: none; }
+.gc-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: 25px; line-height: 1.12; margin: 0 0 8px; }
+.gc-hero p { margin: 0; font-size: 13.5px; color: rgba(243,238,226,.78); }
+.gc-hero .txt { position: relative; z-index: 1; }
+.gc-stack { position: relative; height: 150px; margin-right: -8px; }
+.gc-stack .boxwrap { position: absolute; filter: drop-shadow(0 10px 14px rgba(0,0,0,.28)); }
+.gc-stack .boxwrap:nth-child(1) { width: 108px; right: 6px; top: 0; }
+.gc-stack .boxwrap:nth-child(2) { width: 146px; right: -6px; bottom: -4px; }
+
+.gc-peak { margin: 10px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m); display: flex; gap: 10px; align-items: flex-start; font-size: 13px;
+  background: color-mix(in srgb, var(--wait) 14%, var(--section)); }
+.gc-peak svg { width: 18px; height: 18px; flex: none; color: var(--wait); margin-top: 1px; }
+
+/* catalog grid */
+.sets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px var(--pad) 0; }
+.set { border: 0; padding: 0; text-align: left; border-radius: var(--r-l); background: var(--section); overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: inset 0 0 0 1px var(--sep); }
+.set .pic { padding: 12px 14px 4px; background: radial-gradient(100% 90% at 50% 20%, color-mix(in srgb, var(--tint) var(--pk1), var(--pic1)) 0%, color-mix(in srgb, var(--tint) var(--pk2), var(--pic2)) 100%); }
+.set .sb { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.set .sb b { font-family: var(--font-display); font-weight: 400; font-size: 16px; line-height: 1.2; }
+.set .in { font-size: 12px; color: var(--subtle); line-height: 1.3; }
+.set .pr { margin-top: auto; padding-top: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gc-corp { margin: 0 var(--pad); width: calc(100% - 2 * var(--pad)); border: 0; text-align: left; padding: 14px 14px 14px 16px; border-radius: var(--r-m); display: flex; align-items: center; gap: 12px;
+  background: var(--section); box-shadow: inset 3px 0 0 var(--gold), inset 0 0 0 1px var(--sep); }
+.gc-corp div { flex: 1; }
+.gc-corp b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 17px; }
+.gc-corp span { font-size: 13px; color: var(--subtle); }
+.gc-corp svg { width: 18px; height: 18px; color: var(--hint); }
+
+.set-hero { margin: 6px var(--pad) 4px; padding: 18px 56px 8px; border-radius: var(--r-l);
+  background: radial-gradient(90% 90% at 50% 25%, color-mix(in srgb, var(--tint) 8%, var(--section)) 0%, color-mix(in srgb, var(--tint) 24%, var(--section)) 100%); }
+
+/* courier intervals with capacity */
+.gslots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 var(--pad); }
+.gslot { border: 0; border-radius: var(--r-m); background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); padding: 10px 8px 12px; text-align: left; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.gslot b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.gslot span { font-size: 12px; color: var(--subtle); }
+.gslot i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--wait); border-radius: 0 2px 0 0; }
+.gslot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.gslot[aria-pressed="true"] span { color: inherit; opacity: .8; }
+.gslot[disabled] { opacity: .45; }
+
+/* signature: live box mock-up */
+.mock { margin: 8px var(--pad) 0; border-radius: var(--r-l); overflow: hidden; position: relative;
+  background: radial-gradient(70% 60% at 50% 38%, #fbf8f1 0%, #ebe4d4 70%, #ddd4c0 100%); color: #2c2f22; }
+.mock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(#d9cfba, #cfc4ac); opacity: .55; }
+.mock .stage { position: relative; padding: 16px 64px 4px; }
+.mock.small .stage { padding: 10px 92px 2px; }
+.mock .mock-cap { position: relative; padding: 0 16px 14px; display: flex; flex-direction: column; }
+.mock .mock-cap b { font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+.mock .mock-cap span { font-size: 13px; color: #5e604f; }
+.mock .unit { position: absolute; left: 12px; top: 12px; text-align: left; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.72);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 2px 10px rgba(60,50,20,.08); }
+.mock .unit span { display: block; font-size: 11px; color: #6b6c5c; }
+.mock .unit b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.mock .unit s { display: block; font-size: 12px; color: #8a8a78; }
+:root.tg-dark .mock, :root.tg-dark .mock .unit { filter: brightness(.92); }
+
+.bases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 var(--pad); }
+.bases button { border: 0; text-align: left; border-radius: var(--r-m); background: var(--section); padding: 11px 12px; box-shadow: inset 0 0 0 1px var(--sep); display: flex; flex-direction: column; gap: 3px; }
+.bases button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand); }
+.bases b { font-size: 14px; }
+.bases span { font-size: 12px; color: var(--subtle); line-height: 1.3; }
+.bases em { font-style: normal; font-size: 13px; font-weight: 650; margin-top: auto; padding-top: 4px; }
+
+.sw { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; }
+.sw::-webkit-scrollbar { display: none; }
+.sw button { flex: none; border: 0; display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 6px; border-radius: 999px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); font-size: 14px; font-weight: 550; }
+.sw i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), inset 0 6px 8px rgba(255,255,255,.22); }
+.sw i.no { background: repeating-linear-gradient(135deg, var(--sep) 0 3px, transparent 3px 6px); }
+.sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand); }
+
+.radio { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sep); flex: none; }
+.radio.on { box-shadow: inset 0 0 0 6px var(--brand); }
+
+/* owner: warehouse capacity */
+.cap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; padding: 14px 12px 0; }
+.cd { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cd .cv { font-size: 10px; color: var(--hint); height: 13px; font-variant-numeric: tabular-nums; }
+.cd .ct { width: 100%; height: 92px; border-radius: 6px; background: var(--sep); display: flex; align-items: flex-end; overflow: hidden; }
+.cd .ct i { display: block; width: 100%; background: var(--brand); border-radius: 4px 4px 0 0; }
+.cd.full .ct i { background: var(--wait); }
+.cd b { font-size: 11px; font-weight: 600; color: var(--hint); font-variant-numeric: tabular-nums; }
+.meter { width: 70px; height: 8px; border-radius: 4px; background: var(--sep); overflow: hidden; flex: none; }
+.meter i { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+.gc-peak b { font-weight: 650; }
+
+/* owner: corporate pipeline */
+.gc-funnel { display: block; width: calc(100% - 2 * var(--pad)); margin: 6px var(--pad) 0; border: 0; text-align: left; padding: 14px 16px; border-radius: var(--r-l); color: var(--cream); position: relative; overflow: hidden;
+  background: radial-gradient(140% 120% at 100% 0%, #6e7850 0%, #4e5638 48%, #363c26 100%); box-shadow: 0 10px 24px rgba(54,60,38,.22); }
+.fn-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: rgba(243,238,226,.78); }
+.fn-top span:last-child { color: var(--gold); font-weight: 650; white-space: nowrap; }
+.fn-num { font-family: var(--font-display); font-size: 36px; line-height: 1.05; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.fn-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.fn-bar { height: 46px; border-radius: 6px; background: rgba(243,238,226,.1); display: flex; align-items: flex-end; overflow: hidden; }
+.fn-bar i { display: block; width: 100%; border-radius: 5px 5px 0 0; background: linear-gradient(#e9cd8c, #cfa75a); }
+.fn-st b { display: block; font-size: 12.5px; font-weight: 650; margin-top: 6px; }
+.fn-st span { display: block; font-size: 11.5px; color: rgba(243,238,226,.7); }
+.fn-foot { font-size: 12px; line-height: 1.4; margin-top: 10px; color: rgba(243,238,226,.72); }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Showcase kit — Telegram Mini App showcases with a client view and an owner view.
+   Works inside Telegram (WebApp API) and in a normal browser (fallback UI). */
+(function () {
+  "use strict";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var isTG = !!(tg && tg.platform && tg.platform !== "unknown");
+  var qs = new URLSearchParams(location.search);
+  var canSendData = isTG && qs.get("via") === "kb";
+
+  /* ---------------- DOM helper ---------------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") { for (var sk in v) { if (v[sk] == null) continue; if (sk.indexOf("--") === 0) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+        else if (k === "html") el.innerHTML = v;
+        else if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    kids.forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) return append(el, c);
+      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+  }
+
+  /* ---------------- icons (24px stroke) ---------------- */
+  var ICONS = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+    users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.6 14.9c1.9.6 3.1 2.1 3.6 4.6"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    back: '<path d="m15 5-7 7 7 7"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+    gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-5.5-3.8-5.5-1.5 0 1.6 2.6 1.5 5.5 1.5zm0 0c1.5-3.5 5.5-3.8 5.5-1.5 0 1.6-2.6 1.5-5.5 1.5z"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4M4 16.5h16M4 16.5V19h3v-2.5M17 16.5V19h3v-2.5M4 12.5h16"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2.4-2 3-4.5 2.2C10 20 8 19.4 8 17z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><circle cx="16" cy="13.8" r="1.2"/>',
+    ticket: '<path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
+    dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-4.2 4.2-6.4 4.2-10.3 2.7 1.6 4.4 4 4.4 6.3 1-.6 1.6-1.6 1.8-2.8 1.6 1.5 2.6 3.7 2.6 6.4 0 3.8-2.6 6.6-6.5 6.6z"/>',
+    message: '<path d="M4 5.5h16v11H9l-5 4z"/>'
+  };
+  function icon(name, cls) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    s.innerHTML = ICONS[name] || ICONS.spark;
+    return s;
+  }
+
+  /* ---------------- formatting ---------------- */
+  var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  var DOW_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  var MON = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"];
+  var MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDate(d) { return d instanceof Date ? d : typeof d === "string" ? parseKey(d) : new Date(d); }
+  function dkey(d) { d = toDate(d); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { d = new Date(toDate(d)); d.setDate(d.getDate() + n); return d; }
+  function days(n, from) { var s = from ? toDate(from) : today(), out = []; for (var i = 0; i < (n || 14); i++) out.push(addDays(s, i)); return out; }
+  var fmt = {
+    money: function (n, cur) {
+      var s = Math.round(n * 100) / 100;
+      var str = (s % 1 ? s.toFixed(2).replace(".", ",") : String(s)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return str + " " + (cur || "BYN");
+    },
+    time: function (h, m) { return pad2(h % 24) + ":" + pad2(m || 0); },
+    hour: function (x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return pad2(h % 24) + ":" + pad2(m); },
+    date: function (d) { d = toDate(d); return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return d.getDate() + " " + MON_FULL[d.getMonth()] + ", " + DOW_LONG[d.getDay()]; },
+    rel: function (d) {
+      var diff = Math.round((toDate(d) - today()) / 864e5);
+      if (diff === 0) return "сегодня";
+      if (diff === 1) return "завтра";
+      if (diff === -1) return "вчера";
+      return fmt.date(d);
+    },
+    ago: function (ts) {
+      var m = Math.round((Date.now() - ts) / 6e4);
+      if (m < 1) return "только что";
+      if (m < 60) return m + " мин назад";
+      var hh = Math.round(m / 60);
+      if (hh < 24) return hh + " ч назад";
+      return fmt.date(ts);
+    },
+    plural: function (n, forms) {
+      var a = Math.abs(n) % 100, b = a % 10;
+      return forms[a > 10 && a < 20 ? 2 : b > 1 && b < 5 ? 1 : b === 1 ? 0 : 2];
+    },
+    n: function (n, forms) { return n + " " + fmt.plural(n, forms); }
+  };
+
+  /* ---------------- storage ---------------- */
+  var NS = "sc:";
+  var mem = {};
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(NS + k); return v === null ? def : JSON.parse(v); }
+      catch (e) { return k in mem ? mem[k] : def; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    clear: function () {
+      mem = {};
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS) === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+  };
+  function uid() { return Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6); }
+  var db = {
+    list: function (c, filter) { var a = store.get("db:" + c, []); return filter ? a.filter(filter) : a; },
+    get: function (c, id) { return db.list(c).find(function (x) { return x.id === id; }); },
+    add: function (c, obj) {
+      var a = db.list(c);
+      var rec = Object.assign({ id: uid(), createdAt: Date.now() }, obj);
+      a.unshift(rec);
+      store.set("db:" + c, a);
+      return rec;
+    },
+    put: function (c, arr) { store.set("db:" + c, arr); },
+    update: function (c, id, patch) {
+      var a = db.list(c), rec = null;
+      a = a.map(function (x) { if (x.id === id) { rec = Object.assign({}, x, patch); return rec; } return x; });
+      store.set("db:" + c, a);
+      return rec;
+    },
+    remove: function (c, id) { store.set("db:" + c, db.list(c).filter(function (x) { return x.id !== id; })); }
+  };
+
+  /* ---------------- haptics, toast ---------------- */
+  function haptic(kind) {
+    if (!isTG || !tg.HapticFeedback) return;
+    try {
+      if (kind === "success" || kind === "error" || kind === "warning") tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === "select") tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    } catch (e) {}
+  }
+  var toastTimer;
+  function toast(text, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = h("div", { class: "toast", role: "status" }, text);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 2400);
+  }
+
+  /* ---------------- sheet / confirm ---------------- */
+  var sheetEls = null;
+  function closeSheet() {
+    if (!sheetEls) return;
+    sheetEls.forEach(function (e) { e.remove(); });
+    sheetEls = null;
+    syncBack();
+  }
+  function openSheet(opts) {
+    closeSheet();
+    var bd = h("div", { class: "backdrop", onclick: function () { if (opts.dismissible !== false) { closeSheet(); if (opts.onDismiss) opts.onDismiss(); } } });
+    var body = typeof opts.body === "function" ? opts.body() : opts.body;
+    var sh = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": opts.title || "Окно" },
+      h("div", { class: "grab" }),
+      opts.title ? h("h3", null, opts.title) : null,
+      opts.text ? h("p", { class: "sheet-text" }, opts.text) : null,
+      body || null,
+      opts.actions ? h("div", { class: "sheet-actions" }, opts.actions.map(function (a) {
+        return h("button", { class: "btn block " + (a.kind || ""), onclick: function () { if (a.keepOpen !== true) closeSheet(); if (a.onClick) a.onClick(); } }, a.label);
+      })) : null
+    );
+    document.body.appendChild(bd);
+    document.body.appendChild(sh);
+    sheetEls = [bd, sh];
+    syncBack();
+    return sh;
+  }
+  function confirmDlg(o) {
+    return new Promise(function (res) {
+      openSheet({
+        title: o.title, text: o.text,
+        onDismiss: function () { res(false); },
+        actions: [
+          { label: o.ok || "Подтвердить", kind: o.danger ? "danger" : "", onClick: function () { haptic(o.danger ? "warning" : "light"); res(true); } },
+          { label: o.cancel || "Отмена", kind: "quiet", onClick: function () { res(false); } }
+        ]
+      });
+    });
+  }
+
+  /* ---------------- demo payment ---------------- */
+  function pay(o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var methods = [
+        { id: "card", icon: "card", title: "Банковская карта", sub: "Visa, Mastercard, Белкарт через bePaid" },
+        { id: "erip", icon: "wallet", title: "ЕРИП", sub: "Счёт придёт в интернет-банк" }
+      ];
+      if (o.onSite) methods.push({ id: "onsite", icon: "home", title: o.onSiteLabel || "Оплачу на месте", sub: o.onSiteSub || "Бронь держится до подтверждения администратором" });
+      var sh = openSheet({
+        title: o.title || "Оплата",
+        text: (o.purpose ? o.purpose + ". " : "") + "К оплате " + fmt.money(o.amount || 0) + ".",
+        onDismiss: function () { res({ ok: false }); },
+        body: h("div", null,
+          h("div", { class: "group" }, methods.map(function (m) {
+            return h("button", { class: "item", onclick: function () { choose(m); } },
+              h("span", { class: "ico" }, icon(m.icon)),
+              h("span", { class: "body" }, h("div", { class: "title" }, m.title), h("div", { class: "sub" }, m.sub)),
+              icon("chevron", "chev"));
+          })),
+          h("p", { class: "section-foot" }, "Демо-оплата: деньги не списываются. В рабочей версии здесь подключается bePaid или ЕРИП.")
+        )
+      });
+      function choose(m) {
+        haptic("light");
+        if (m.id === "onsite") { closeSheet(); res({ ok: true, method: m.id, paid: false }); return; }
+        sh.querySelector(".group").replaceWith(h("div", { class: "empty" }, h("b", null, m.id === "erip" ? "Выставляем счёт в ЕРИП…" : "Проводим оплату…"), "Обычно это занимает пару секунд"));
+        setTimeout(function () { closeSheet(); haptic("success"); res({ ok: true, method: m.id, paid: true }); }, 1100);
+      }
+    });
+  }
+
+  /* ---------------- phone ---------------- */
+  function requestPhone() {
+    return new Promise(function (res) {
+      if (isTG && tg.requestContact) {
+        try {
+          tg.requestContact(function (sent, ev) {
+            var p = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+            res(sent ? (p ? "+" + String(p).replace(/^\+/, "") : "номер передан") : null);
+          });
+          return;
+        } catch (e) {}
+      }
+      res("+375 29 123-45-67");
+    });
+  }
+  function user() {
+    var u = isTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return u ? { name: [u.first_name, u.last_name].filter(Boolean).join(" "), first: u.first_name, username: u.username } : { name: "Анна", first: "Анна", username: null };
+  }
+
+  /* ---------------- main button ---------------- */
+  var mainHandler = null, mainEl = null;
+  function brandColor() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+  }
+  function brandInk() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : "#ffffff";
+  }
+  var main = {
+    set: function (text, onClick, opt) {
+      opt = opt || {};
+      mainHandler = function () { if (opt.disabled) return; haptic("medium"); onClick(); };
+      if (isTG) {
+        try {
+          tg.MainButton.offClick(main._tgHandler);
+          main._tgHandler = function () { mainHandler && mainHandler(); };
+          tg.MainButton.onClick(main._tgHandler);
+          var p = { text: text, is_visible: true, is_active: !opt.disabled };
+          var c = brandColor();
+          if (c) { p.color = c; p.text_color = brandInk(); }
+          tg.MainButton.setParams(p);
+          return;
+        } catch (e) {}
+      }
+      if (!mainEl) { mainEl = h("div", { class: "mainbtn" }); document.body.appendChild(mainEl); }
+      mainEl.innerHTML = "";
+      mainEl.appendChild(h("button", { class: "btn", disabled: !!opt.disabled, onclick: function () { mainHandler && mainHandler(); } }, text));
+      mainEl.style.display = "";
+      document.documentElement.style.setProperty("--mainbtn-h", "68px");
+    },
+    hide: function () {
+      mainHandler = null;
+      if (isTG) { try { tg.MainButton.hide(); tg.MainButton.offClick(main._tgHandler); } catch (e) {} }
+      if (mainEl) mainEl.style.display = "none";
+      document.documentElement.style.setProperty("--mainbtn-h", "0px");
+    },
+    loading: function (on) {
+      if (isTG) { try { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); } catch (e) {} }
+      if (mainEl) { var b = mainEl.querySelector("button"); if (b) b.disabled = !!on; }
+    },
+    _tgHandler: null
+  };
+
+  /* ---------------- app / router ---------------- */
+  var APP = null;
+  var S = { role: "client", stack: [], tab: null };
+
+  function roleDef() { return APP[S.role]; }
+  function detectRole() {
+    var r = qs.get("role");
+    var sp = isTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (!r && sp && /owner/i.test(sp)) r = "owner";
+    if (r === "owner" || r === "client") return r;
+    return store.get("role", "client");
+  }
+  function resetStack() {
+    var d = roleDef();
+    S.tab = d.tabs ? d.tabs[0].id : d.home;
+    S.stack = [{ name: S.tab, params: {}, state: {} }];
+  }
+  function setRole(r) {
+    if (r === S.role) return;
+    S.role = r;
+    store.set("role", r);
+    haptic("select");
+    resetStack();
+    render(true);
+  }
+  function go(name, params) {
+    haptic("light");
+    S.stack.push({ name: name, params: params || {}, state: {} });
+    render(true);
+  }
+  function back() {
+    if (sheetEls) { closeSheet(); return; }
+    if (S.stack.length > 1) { S.stack.pop(); render(true); }
+  }
+  function home() { resetStack(); render(true); }
+  function setTab(id) {
+    if (S.tab === id && S.stack.length === 1) return;
+    haptic("select");
+    S.tab = id;
+    S.stack = [{ name: id, params: {}, state: {} }];
+    render(true);
+  }
+  function syncBack() {
+    var show = S.stack.length > 1 || !!sheetEls;
+    if (isTG && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  function unread() { return db.list("inbox", function (m) { return !m.read; }).length; }
+
+  function topbar() {
+    var showBack = !isTG && S.stack.length > 1;
+    return h("header", { class: "topbar" },
+      showBack ? h("button", { class: "btn quiet sm", "aria-label": "Назад", onclick: back, style: { padding: "6px 8px" } }, icon("back")) : null,
+      h("div", { class: "brandmark" }, APP.name),
+      h("div", { class: "role", role: "group", "aria-label": "Режим просмотра" },
+        h("button", { "aria-pressed": S.role === "client" ? "true" : "false", onclick: function () { setRole("client"); } }, "Клиент"),
+        h("button", { "aria-pressed": S.role === "owner" ? "true" : "false", onclick: function () { setRole("owner"); } }, "Владелец")
+      )
+    );
+  }
+  function tabbar() {
+    var d = roleDef();
+    if (!d.tabs || S.stack.length > 1) { document.documentElement.style.setProperty("--tabbar-h", "0px"); return null; }
+    document.documentElement.style.setProperty("--tabbar-h", "60px");
+    var n = unread();
+    return h("nav", { class: "tabbar", "aria-label": "Разделы" }, h("div", { class: "tabbar-in" }, d.tabs.map(function (t) {
+      return h("button", { "aria-current": S.tab === t.id ? "page" : null, onclick: function () { setTab(t.id); } },
+        icon(t.icon), t.label,
+        t.badge === "inbox" && n ? h("span", { class: "badge" }, n) : null);
+    })));
+  }
+  function demoFoot() {
+    return h("div", { class: "demo-foot" },
+      "Демо-версия для показа. Данные примерные, оплата не списывается. ",
+      h("button", { onclick: function () {
+        confirmDlg({ title: "Сбросить демо?", text: "Все тестовые брони и изменения удалятся, вернутся исходные примеры.", ok: "Сбросить", danger: true })
+          .then(function (y) { if (y) { store.clear(); seed(); resetStack(); render(true); toast("Демо-данные сброшены"); } });
+      } }, "Сбросить демо-данные"));
+  }
+
+  var root;
+  function render(scrollTop) {
+    var y = window.scrollY;
+    closeSheet();
+    main.hide();
+    var entry = S.stack[S.stack.length - 1];
+    var fn = roleDef().screens[entry.name];
+    var node;
+    try {
+      node = fn ? fn(entry.params, entry.state) : h("div", { class: "empty" }, "Экран не найден: " + entry.name);
+    } catch (e) {
+      console.error(e);
+      node = h("div", { class: "empty" }, h("b", null, "Ошибка экрана"), String(e && e.message || e));
+    }
+    var wrap = h("main", { class: "screen" }, node, S.stack.length === 1 ? demoFoot() : null);
+    root.innerHTML = "";
+    root.appendChild(topbar());
+    root.appendChild(wrap);
+    var oldTab = document.querySelector(".tabbar");
+    if (oldTab) oldTab.remove();
+    var tb = tabbar();
+    if (tb) document.body.appendChild(tb);
+    syncBack();
+    window.scrollTo(0, scrollTop ? 0 : y);
+  }
+  function refresh() { render(false); }
+
+  function seed() {
+    if (store.get("seeded:" + APP.id)) return;
+    if (APP.seed) APP.seed(db, { today: today, addDays: addDays, dkey: dkey, uid: uid });
+    store.set("seeded:" + APP.id, true);
+  }
+
+  /* owner notification: stored in inbox, shown to owner; optionally sent to chat */
+  function notify(n) {
+    return db.add("inbox", Object.assign({ read: false }, n));
+  }
+  function sendToChat(payload) {
+    if (!canSendData) return false;
+    try { tg.sendData(JSON.stringify(Object.assign({ app: APP.id }, payload)).slice(0, 4000)); return true; }
+    catch (e) { return false; }
+  }
+
+  function start(app) {
+    APP = app;
+    NS = "sc:" + app.id + ":";
+    root = document.getElementById("app");
+    if (isTG) {
+      document.documentElement.classList.add("tg");
+      if (tg.colorScheme === "dark") document.documentElement.classList.add("tg-dark");
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+      try { tg.BackButton.onClick(back); } catch (e) {}
+      try { tg.onEvent("themeChanged", function () { document.documentElement.classList.toggle("tg-dark", tg.colorScheme === "dark"); }); } catch (e) {}
+    }
+    seed();
+    S.role = detectRole();
+    store.set("role", S.role);
+    resetStack();
+    render(true);
+  }
+
+  /* ---------------- UI building blocks ---------------- */
+  var STATUS = {
+    new: ["Новая", "new"], confirmed: ["Подтверждена", "ok"], paid: ["Оплачено", "ok"],
+    pending: ["Ждёт оплаты", "wait"], wait: ["Ждёт ответа", "wait"], cancelled: ["Отменена", "cancel"],
+    done: ["Завершена", ""], noshow: ["Не пришёл", "cancel"], waitlist: ["Лист ожидания", "wait"],
+    active: ["Активен", "ok"], expired: ["Истёк", "cancel"], ready: ["Готово", "ok"], inwork: ["В работе", "wait"]
+  };
+  var ui = {
+    title: function (t, sub) { return [h("h1", { class: "screen-title" }, t), sub ? h("p", { class: "screen-sub" }, sub) : null]; },
+    section: function (title, kids, o) {
+      o = o || {};
+      return h("section", { class: "section" },
+        title || o.action ? h("div", { class: "section-head" }, h("span", null, title || ""),
+          o.action ? h("button", { onclick: o.action.onClick }, o.action.label) : null) : null,
+        kids, o.foot ? h("p", { class: "section-foot" }, o.foot) : null);
+    },
+    group: function (kids, o) { return h("div", { class: "group" + (o && o.plain ? " plain" : "") }, kids); },
+    item: function (o) {
+      var tag = o.onClick ? "button" : "div";
+      return h(tag, { class: "item", onclick: o.onClick ? function () { o.onClick(); } : null },
+        o.icon ? h("span", { class: "ico", style: o.iconStyle || null }, typeof o.icon === "string" ? icon(o.icon) : o.icon) : null,
+        h("span", { class: "body" },
+          h("div", { class: "title" }, o.title),
+          o.sub ? h("div", { class: "sub" }, o.sub) : null),
+        o.pill ? ui.pill(o.pill[0], o.pill[1]) : null,
+        o.status ? ui.status(o.status) : null,
+        o.val !== undefined && o.val !== null ? h("span", { class: "val num" }, o.val) : null,
+        o.right || null,
+        o.onClick && o.chev !== false ? icon("chevron", "chev") : null);
+    },
+    pill: function (t, kind) { return h("span", { class: "pill " + (kind || "") }, t); },
+    status: function (s) { var x = STATUS[s] || [s, ""]; return ui.pill(x[0], x[1]); },
+    chips: function (opts, value, onChange) {
+      return h("div", { class: "chips", role: "group" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    seg: function (opts, value, onChange) {
+      return h("div", { class: "seg", role: "group" }, opts.map(function (o) {
+        return h("button", { "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    days: function (o) {
+      var list = days(o.count || 14, o.from);
+      var strip = h("div", { class: "days", role: "group", "aria-label": "Дата" });
+      setTimeout(function () {
+        var on = strip.querySelector('[aria-pressed="true"]');
+        if (on && on.offsetLeft + on.offsetWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - 16;
+      }, 0);
+      return append(strip, [list.map(function (d) {
+        var k = dkey(d), off = o.isOff ? o.isOff(d) : false;
+        return h("button", { class: "day" + (off ? " off" : ""), disabled: off, "aria-pressed": k === o.value ? "true" : "false",
+          onclick: function () { haptic("select"); o.onPick(k); } },
+          (k === dkey(today()) ? h("div", { class: "dw tdy" }, "сегодня") : h("div", { class: "dw" }, DOW[d.getDay()])),
+          h("div", { class: "dn" }, d.getDate()),
+          h("div", { class: "dm" }, MON[d.getMonth()]));
+      })]) || strip;
+    },
+    slots: function (list, value, onPick) {
+      return h("div", { class: "slots" }, list.map(function (s) {
+        return h("button", { class: "slot", disabled: !!s.disabled, "aria-pressed": s.id === value ? "true" : "false",
+          onclick: function () { haptic("select"); onPick(s.id); } }, s.label);
+      }));
+    },
+    field: function (o) {
+      var input;
+      if (o.options) {
+        input = h("select", { onchange: function (e) { o.onInput && o.onInput(e.target.value); } },
+          o.options.map(function (op) { var v = typeof op === "string" ? op : op.id; return h("option", { value: v, selected: v === o.value }, typeof op === "string" ? op : op.label); }));
+      } else if (o.multiline) {
+        input = h("textarea", { placeholder: o.placeholder || "", oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+        input.value = o.value || "";
+      } else {
+        input = h("input", { type: o.type || "text", value: o.value || "", placeholder: o.placeholder || "", inputmode: o.inputmode || null,
+          oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+      }
+      return h("label", { class: "field" }, h("span", null, o.label), input);
+    },
+    check: function (label, checked, onChange) {
+      return h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!checked, onchange: function (e) { onChange(e.target.checked); } }), h("span", null, label));
+    },
+    stepper: function (value, o) {
+      o = o || {};
+      var min = o.min === undefined ? 0 : o.min, max = o.max === undefined ? 99 : o.max;
+      return h("span", { class: "stepper" },
+        h("button", { "aria-label": "Меньше", disabled: value <= min, onclick: function () { haptic("select"); o.onChange(Math.max(min, value - (o.step || 1))); } }, "−"),
+        h("output", null, o.format ? o.format(value) : value),
+        h("button", { "aria-label": "Больше", disabled: value >= max, onclick: function () { haptic("select"); o.onChange(Math.min(max, value + (o.step || 1))); } }, "+"));
+    },
+    kpis: function (arr) {
+      return h("div", { class: "kpis" }, arr.map(function (k) {
+        return h("div", { class: "kpi" }, h("div", { class: "k-label" }, k.label), h("div", { class: "k-value" }, k.value),
+          k.delta ? h("div", { class: "k-delta" + (k.down ? " down" : "") }, k.delta) : null);
+      }));
+    },
+    bars: function (arr, o) {
+      var max = Math.max.apply(null, arr.map(function (a) { return a.value; }).concat([1]));
+      return h("div", { class: "group" },
+        h("div", { class: "bars" }, arr.map(function (a) {
+          return h("div", { class: "bar" + (a.dim ? " dim" : ""), title: a.label + ": " + a.value },
+            h("i", { style: { height: Math.round((a.value / max) * 100) + "%" } }), h("b", null, a.label));
+        })),
+        o && o.foot ? h("div", { class: "bars-foot" }, h("span", null, o.foot[0]), h("span", { class: "strong" }, o.foot[1])) : null);
+    },
+    occ: function (o) {
+      return h("div", { class: "occ" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", null, ""), o.cols.map(function (c) { return h("th", null, c); }))),
+        h("tbody", null, o.rows.map(function (r) {
+          return h("tr", null, h("th", null, r.label), r.cells.map(function (c, i) {
+            return h("td", { class: c || "", title: r.label + ", " + o.cols[i] });
+          }));
+        }))));
+    },
+    summary: function (rows, total) {
+      return h("div", { class: "summary" }, rows.map(function (r) { return h("div", null, h("span", null, r[0]), h("span", null, r[1])); }),
+        total ? h("div", { class: "total" }, h("span", null, total[0]), h("span", { class: "num" }, total[1])) : null);
+    },
+    success: function (o) {
+      return h("div", { class: "success" }, h("div", { class: "mark" }, icon("check")), h("h2", null, o.title), o.text ? h("p", { class: "muted" }, o.text) : null);
+    },
+    empty: function (title, text) { return h("div", { class: "empty" }, h("b", null, title), text || ""); },
+    tgMessage: function (o) {
+      return [h("div", { class: "tgmsg" }, h("div", { class: "from" }, o.from || (APP.name + " Bot")), o.text, h("div", { class: "meta" }, o.time || "сейчас")),
+        o.actions ? h("div", { class: "tgmsg-actions" }, o.actions.map(function (a) { return h("span", null, a); })) : null];
+    },
+    notice: function (text) { return h("div", { class: "notice" }, text); },
+    chatButton: function (payload, label) {
+      if (!canSendData) return null;
+      return h("div", { class: "pad", style: { marginTop: "12px" } },
+        h("button", { class: "btn quiet block", onclick: function () { sendToChat(payload); } }, icon("send"), label || "Показать уведомление владельца в чате"));
+    }
+  };
+
+  window.Kit = {
+    h: h, icon: icon, fmt: fmt, store: store, db: db, ui: ui,
+    tg: tg, isTG: isTG, canSendData: canSendData,
+    dkey: dkey, parseKey: parseKey, today: today, addDays: addDays, days: days,
+    haptic: haptic, toast: toast, sheet: { open: openSheet, close: closeSheet }, confirm: confirmDlg,
+    pay: pay, requestPhone: requestPhone, user: user, main: main,
+    go: go, back: back, home: home, setTab: setTab, refresh: refresh, render: render,
+    notify: notify, sendToChat: sendToChat, unread: unread,
+    get role() { return S.role; }, setRole: setRole,
+    start: start
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var K = Kit, h = K.h, ui = K.ui, fmt = K.fmt, db = K.db, icon = K.icon;
+
+  /* ---------------- business data (demo, fictional) ---------------- */
+  var PICKUP = { addr: "ул. Тимирязева, 72, склад", note: "вход со двора, 9:30–18:30" };
+  var PHONE = "+375 29 514-62-08";
+  var OCC = [{ id: "all", label: "Все" }, { id: "ny", label: "Новый год" }, { id: "her", label: "Для неё" }, { id: "him", label: "Для него" }, { id: "boss", label: "Руководителю" }, { id: "gastro", label: "Гастро" }];
+  var SETS = [
+    { id: "evening", shape: "std", name: "Тёплый вечер", price: 89, box: "#7a2e3a", rib: "#cfa75a", tags: ["her", "ny"], inside: ["Чай с чабрецом", "Липовый мёд, 250 г", "Свеча «Хвоя и апельсин»", "Шерстяные носки"] },
+    { id: "morning", shape: "flat", name: "Утро с кофе", price: 75, box: "#2f3133", rib: "#c58b4e", tags: ["him", "gastro"], inside: ["Кофе в зёрнах, 250 г", "Мини-турка", "Горький шоколад", "Керамическая кружка"] },
+    { id: "forest", shape: "tall", name: "Северный лес", price: 95, box: "#5d6644", rib: "#efe4cc", tags: ["him"], inside: ["Термокружка, 450 мл", "Орехи и сухофрукты", "Вяленое мясо", "Шопер из хлопка"] },
+    { id: "mulled", shape: "cube", name: "Глинтвейн дома", price: 69, box: "#9e3a2e", rib: "#cfa75a", tags: ["ny", "gastro"], inside: ["Смесь специй", "2 стеклянные кружки", "Апельсиновые чипсы", "Палочки корицы"] },
+    { id: "lantern", shape: "tall", name: "Зимний фонарь", price: 125, box: "#24413a", rib: "#cfa75a", tags: ["ny", "her"], inside: ["Свеча в стекле", "Ёлочная игрушка ручной работы", "Имбирное печенье", "Чай с облепихой"] },
+    { id: "honey", shape: "long", name: "Медовая лавка", price: 58, box: "#b98c5a", rib: "#5d6644", tags: ["gastro", "her"], inside: ["3 вида мёда", "Мёд в сотах", "Деревянная ложка"] },
+    { id: "tender", shape: "cube", name: "Нежность", price: 99, box: "#d9a7a0", rib: "#efe4cc", tags: ["her"], inside: ["Крем для рук", "Бомбочки для ванны", "Аромасвеча", "Молочный шоколад"] },
+    { id: "linen", shape: "flat", name: "Лён и травы", price: 105, box: "#ece6d8", rib: "#5d6644", tags: ["her", "gastro"], inside: ["Льняное полотенце", "Травяной сбор", "Мёд с орехами", "Керамическая кружка"] },
+    { id: "office", shape: "long", name: "Кабинет", price: 165, box: "#3b3f46", rib: "#cfa75a", tags: ["boss", "him"], inside: ["Ежедневник", "Термос, 500 мл", "Кофе спешелти", "Шоколад ручной работы"] },
+    { id: "chief", shape: "std", name: "Шефу", price: 215, box: "#1f1f1f", rib: "#cfa75a", tags: ["boss"], inside: ["Ежедневник из кожи", "Металлическая ручка", "Кофе спешелти", "2 бокала"] }
+  ];
+  var BASES = [
+    { id: "welcome", name: "Welcome-бокс", unit: 68, inside: "шопер, термокружка, ежедневник, ручка", note: "для новых сотрудников" },
+    { id: "nyoffice", name: "Новогодний офисный", unit: 49, inside: "чай, мёд, свеча, шоколад", note: "коллегам к празднику" },
+    { id: "partner", name: "Партнёрам", unit: 145, inside: "кофе спешелти, ежедневник из кожи, ручка, бутылка", note: "клиентам и партнёрам" },
+    { id: "merch", name: "Мерч-лайт", unit: 29, inside: "термокружка с логотипом, шоколад в вашей обёртке", note: "для больших команд" }
+  ];
+  var BOXES = [{ id: "olive", label: "Олива", c: "#5d6644" }, { id: "graphite", label: "Графит", c: "#2f3133" }, { id: "kraft", label: "Крафт", c: "#b98c5a" }, { id: "milk", label: "Молоко", c: "#ece6d8" }, { id: "bordo", label: "Бордо", c: "#7a2e3a" }];
+  var RIBS = [{ id: "gold", label: "Золото", c: "#cfa75a" }, { id: "cream", label: "Сливки", c: "#efe4cc" }, { id: "berry", label: "Брусника", c: "#9b2335" }, { id: "none", label: "Без ленты", c: null }];
+  var BRAND = [{ id: "foil", label: "Тиснение фольгой", sub: "на крышке коробки, клише разово" }, { id: "uv", label: "УФ-печать", sub: "на коробке и мерче, в цвет" }, { id: "none", label: "Без логотипа", sub: "открытка с названием компании" }];
+  var SLOTS = [{ id: "a", label: "10:00–14:00" }, { id: "b", label: "14:00–18:00" }, { id: "c", label: "18:00–21:00", extra: 5 }];
+  var CARDS = ["Без открытки", "Женщине", "Мужчине", "Универсальная", "Новогодняя"];
+  var ST = { new: ["Новый", "new"], work: ["Собираем", "wait"], sent: ["У курьера", "wait"], ready: ["Готов к выдаче", "ok"], done: ["Вручён", ""], cancelled: ["Отменён", "cancel"],
+    brief: ["Бриф", "new"], kp: ["КП отправлено", "wait"], agreed: ["Предоплата внесена", "ok"], ship: ["Отгружен", ""] };
+
+  var DEF = { prices: {}, courier: 14, slotCap: 5, capDay: 120, foil: 3, uv: 5, cliche: 60, tiers: [[30, 5], [100, 10], [300, 15]], prepay: 50, promo: [{ code: "GIFT10", pct: 10 }] };
+  function cfg() { return K.store.get("cfg", DEF); }
+  function upd(fn) { var n = JSON.parse(JSON.stringify(cfg())); fn(n); K.store.set("cfg", n); K.refresh(); }
+  function set(id) { return SETS.find(function (s) { return s.id === id; }); }
+  function base(id) { return BASES.find(function (s) { return s.id === id; }); }
+  function byId(arr, id) { return arr.find(function (x) { return x.id === id; }) || arr[0]; }
+  function price(s) { var p = cfg().prices[s.id]; return p || s.price; }
+  function tk() { return K.dkey(K.today()); }
+  function dk(n) { return K.dkey(K.addDays(K.today(), n)); }
+  function diffDays(k) { return Math.round((K.parseKey(k) - K.today()) / 864e5); }
+  function stPill(s) { var x = ST[s] || [s, ""]; return ui.pill(x[0], x[1]); }
+  function initials(t) {
+    var w = String(t || "").replace(/[«»"']/g, "").trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return "Лого";
+    return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[1][0]).toUpperCase();
+  }
+
+  /* ---------------- colour helpers ---------------- */
+  function hex2(c) { var n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function mix(c, t, a) { var x = hex2(c), y = hex2(t); return "#" + x.map(function (v, i) { var r = Math.round(v + (y[i] - v) * a); return (r < 16 ? "0" : "") + r.toString(16); }).join(""); }
+  function f1(v) { return Math.round(v * 10) / 10; }
+  function lum(c) { var x = hex2(c); return (0.299 * x[0] + 0.587 * x[1] + 0.114 * x[2]) / 255; }
+
+  /* ---------------- signature: the gift box, drawn in 3/4 view ---------------- */
+  var SHAPES = { std: [80, 74, 46], cube: [68, 68, 62], tall: [58, 56, 80], flat: [96, 74, 30], long: [104, 54, 38] };
+  var LOOP = [0, 0, .3, -1.25, 1.05, -1.05, 1.02, -.15, 1, .55, .45, .5, 0, 0], HOLE = [.22, -.28, .42, -.8, .82, -.72, .84, -.32, .78, -.1, .48, -.1, .22, -.28];
+  var gid = 0;
+  function boxSVG(o) {
+    var c = o.box, r = o.rib, id = "g" + (++gid), light = lum(c) > 0.62, sh = SHAPES[o.shape || "std"];
+    var A = sh[0], B = sh[1], Ht = sh[2] + 14, Hl = 13, e = 3, Hb = Ht - 3, CU = 0.909, SU = 0.416;
+    var X0 = 100 - CU * (A + B) / 2, Y0 = 149 - SU * A;
+    function P(a, b, z) { return [X0 + CU * a + CU * b, Y0 + SU * a - SU * b - z]; }
+    function ps(a, b, z) { var p = P(a, b, z); return f1(p[0]) + " " + f1(p[1]); }
+    function poly(pts) { return "M" + pts.map(function (p) { return f1(p[0]) + " " + f1(p[1]); }).join(" L") + "Z"; }
+    function face(a0, a1, b0, b1, z0, z1, axis) { /* quad on a face: axis "a" = left face (b fixed), "b" = right face (a fixed), "z" = top */
+      if (axis === "z") return poly([P(a0, b0, z0), P(a1, b0, z0), P(a1, b1, z0), P(a0, b1, z0)]);
+      if (axis === "a") return poly([P(a0, b0, z0), P(a1, b0, z0), P(a1, b0, z1), P(a0, b0, z1)]);
+      return poly([P(a0, b0, z0), P(a0, b1, z0), P(a0, b1, z1), P(a0, b0, z1)]);
+    }
+    var Lt = mix(c, "#ffffff", light ? .3 : .16), Lf = mix(c, "#000000", .1), Rf = mix(c, "#000000", light ? .26 : .34);
+    var s = '<svg viewBox="0 0 200 170" class="giftbox" aria-hidden="true"><defs>' +
+      '<radialGradient id="' + id + 's"><stop offset="0" stop-color="#1e1a10" stop-opacity=".38"/><stop offset=".55" stop-color="#1e1a10" stop-opacity=".14"/><stop offset="1" stop-color="#1e1a10" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + id + 't" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + mix(Lt, "#ffffff", .22) + '"/><stop offset=".6" stop-color="' + Lt + '"/><stop offset="1" stop-color="' + mix(Lt, "#000000", .06) + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(Lf, "#ffffff", .06) + '"/><stop offset="1" stop-color="' + mix(Lf, "#000000", .1) + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + mix(Rf, "#000000", .08) + '"/><stop offset="1" stop-color="' + mix(Rf, "#000000", .2) + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeab8"/><stop offset=".45" stop-color="#c99d45"/><stop offset=".7" stop-color="#f3d892"/><stop offset="1" stop-color="#a87b2c"/></linearGradient>';
+    if (r) s += '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + mix(r, "#ffffff", .42) + '"/><stop offset=".35" stop-color="' + r + '"/><stop offset=".55" stop-color="' + mix(r, "#ffffff", .22) + '"/><stop offset="1" stop-color="' + mix(r, "#000000", .22) + '"/></linearGradient>';
+    s += '<filter id="' + id + 'z" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>';
+    /* floor shadow: wide soft + tight contact */
+    var fc = P(A / 2, B / 2, 0);
+    s += '<ellipse cx="' + f1(fc[0] + 4) + '" cy="' + f1(fc[1] + 3) + '" rx="' + f1(CU * (A + B) / 2 + 14) + '" ry="' + f1(SU * (A + B) / 2 + 8) + '" fill="url(#' + id + 's)"/>';
+    s += '<path d="' + poly([P(0, 0, 0), P(A, 0, 0), P(A, B, 0), P(0, B, 0)]) + '" fill="#1e1a10" opacity=".34" filter="url(#' + id + 'z)" transform="translate(3 2)"/>';
+    /* body faces + shade under the lid */
+    s += '<path d="' + face(0, A, 0, 0, 0, Hb, "a") + '" fill="url(#' + id + 'l)"/><path d="' + face(A, A, 0, B, 0, Hb, "b") + '" fill="url(#' + id + 'r)"/>';
+    var band = !!o.logo, rw = 9, bb = band ? B * .74 : B / 2, ba = A / 2, ribL = r ? mix(r, "#000000", .1) : null, ribR = r ? mix(r, "#000000", .3) : null;
+    if (r) {
+      s += '<path d="' + face(A, A, bb - rw / 2, bb + rw / 2, 0, Hb, "b") + '" fill="' + ribR + '"/>';
+      if (!band) s += '<path d="' + face(ba - rw / 2, ba + rw / 2, 0, 0, 0, Hb, "a") + '" fill="' + ribL + '"/>';
+    }
+    /* UV logo printed on the front-left face */
+    if (o.logo && o.foil === false) {
+      var lp = P(A * .5, 0, Hb * .42), ink = light ? mix(c, "#000000", .55) : mix(c, "#ffffff", .7);
+      s += '<g transform="matrix(' + CU + " " + SU + ' 0 1 ' + f1(lp[0]) + " " + f1(lp[1]) + ')"><text x="0" y="0" text-anchor="middle" font-family="Gabriela, Georgia, serif" font-size="' + (o.logo.length > 2 ? 13 : 18) + '" fill="' + ink + '" letter-spacing="1.5">' + esc(o.logo) + '</text></g>';
+    }
+    var zl = Ht - Hl;
+    s += '<path d="' + face(0, A, 0, 0, zl - 7, zl, "a") + '" fill="url(#' + id + 'u)"/><path d="' + face(A, A, 0, B, zl - 7, zl, "b") + '" fill="url(#' + id + 'u)"/>';
+    /* lid: sides, top, crisp edges */
+    s += '<path d="' + face(-e, A + e, -e, -e, zl, Ht, "a") + '" fill="' + mix(Lf, "#ffffff", .05) + '"/><path d="' + face(A + e, A + e, -e, B + e, zl, Ht, "b") + '" fill="' + mix(Rf, "#ffffff", .04) + '"/>';
+    if (r) {
+      s += '<path d="' + face(A + e, A + e, bb - rw / 2, bb + rw / 2, zl, Ht, "b") + '" fill="' + mix(ribR, "#ffffff", .04) + '"/>';
+      if (!band) s += '<path d="' + face(ba - rw / 2, ba + rw / 2, -e, -e, zl, Ht, "a") + '" fill="' + mix(ribL, "#ffffff", .05) + '"/>';
+    }
+    s += '<path d="' + face(-e, A + e, -e, B + e, Ht, Ht, "z") + '" fill="url(#' + id + 't)"/>';
+    function edge(z, col, op, w) { return '<path d="M' + ps(-e, -e, z) + " L" + ps(A + e, -e, z) + " L" + ps(A + e, B + e, z) + '" fill="none" stroke="' + col + '" stroke-opacity="' + op + '" stroke-width="' + w + '" stroke-linejoin="round"/>'; }
+    s += edge(Ht, "#fff", light ? .85 : .3, 1) + edge(zl, "#000", .18, .8);
+    s += '<path d="M' + ps(A + e, -e, Ht) + " L" + ps(A + e, -e, zl) + '" stroke="#fff" stroke-opacity="' + (light ? .5 : .14) + '" stroke-width=".8"/>';
+    /* foil logo on the lid */
+    if (o.logo && o.foil !== false) {
+      var tp = P(A * .5, B * .3, Ht), fz = o.logo.length > 2 ? 14 : 20;
+      s += '<g transform="matrix(' + CU + " " + SU + " " + (-CU) + " " + SU + " " + f1(tp[0]) + " " + f1(tp[1]) + ')"><text x="0" y="' + f1(fz * .35) + '" text-anchor="middle" font-family="Gabriela, Georgia, serif" font-size="' + fz + '" fill="url(#' + id + 'f)" letter-spacing="1.5">' + esc(o.logo) + '</text>' +
+        '<path d="M' + f1(-fz * 1.1) + " " + f1(fz * .75) + "h" + f1(fz * 2.2) + '" stroke="url(#' + id + 'f)" stroke-width=".9"/></g>';
+    }
+    if (r) {
+      /* ribbon over the lid */
+      s += '<path d="' + face(-e, A + e, bb - rw / 2, bb + rw / 2, Ht, Ht, "z") + '" fill="url(#' + id + 'b)"/>';
+      if (!band) s += '<path d="' + face(ba - rw / 2, ba + rw / 2, -e, B + e, Ht, Ht, "z") + '" fill="url(#' + id + 'b)"/>';
+      /* bow: two loops with openings, a knot and notched tails */
+      var k = P(ba, bb, Ht), x = k[0], y = k[1], q = (band ? .95 : 1.25) * Math.max(.9, Math.min(1, (A + B) / 150));
+      function C(sx, k) { /* bow loop outline (k = LOOP) or its inner opening (k = HOLE) */
+        var w = 23 * q * sx, hh = 16 * q;
+        return "M" + k.map(function (v, i) { return f1(i % 2 ? y + hh * v : x + w * v) + (i % 2 ? (i === 1 ? " C" : i === 7 ? " C" : " ") : " "); }).join("") + "Z";
+      }
+      function T(dx, dy) {
+        var ex = x + dx * q, ey = y + dy * q, nx = -dy, ny = dx, l = Math.sqrt(nx * nx + ny * ny), wv = 4.2 * q; nx = nx / l * wv; ny = ny / l * wv;
+        return "M" + f1(x - nx * .6) + " " + f1(y - ny * .6) + " L" + f1(ex - nx) + " " + f1(ey - ny) + " L" + f1(ex - dx * q * .1) + " " + f1(ey - dy * q * .1) + " L" + f1(ex + nx) + " " + f1(ey + ny) + " L" + f1(x + nx * .6) + " " + f1(y + ny * .6) + "Z";
+      }
+      var dk = mix(r, "#000000", .3), dk2 = mix(r, "#000000", .42);
+      s += '<ellipse cx="' + f1(x + 1) + '" cy="' + f1(y + 4) + '" rx="' + f1(26 * q) + '" ry="' + f1(8 * q) + '" fill="#000" opacity=".16"/>';
+      s += '<path d="' + T(-17, 21) + '" fill="' + mix(r, "#000000", .18) + '"/><path d="' + T(19, 18) + '" fill="' + mix(r, "#000000", .08) + '"/>';
+      s += '<path d="' + C(-1, LOOP) + '" fill="url(#' + id + 'b)"/><path d="' + C(-1, HOLE) + '" fill="' + dk + '"/><path d="' + C(1.06, LOOP) + '" fill="url(#' + id + 'b)"/><path d="' + C(1.06, HOLE) + '" fill="' + dk2 + '"/>';
+      s += '<path d="' + C(-1, LOOP) + '" fill="none" stroke="' + dk + '" stroke-opacity=".5" stroke-width=".6"/><path d="' + C(1.06, LOOP) + '" fill="none" stroke="' + dk + '" stroke-opacity=".5" stroke-width=".6"/>';
+      s += '<path d="M' + f1(x + 3 * q) + " " + f1(y + 1 * q) + " q" + f1(9 * q) + " " + f1(2 * q) + " " + f1(19 * q) + " " + f1(-3 * q) + '" fill="none" stroke="' + dk + '" stroke-opacity=".55" stroke-width=".7"/><path d="M' + f1(x - 3 * q) + " " + f1(y + 1 * q) + " q" + f1(-9 * q) + " " + f1(2 * q) + " " + f1(-18 * q) + " " + f1(-3 * q) + '" fill="none" stroke="' + dk + '" stroke-opacity=".45" stroke-width=".7"/>';
+      s += '<path d="M' + f1(x - 18 * q) + " " + f1(y - 9 * q) + " q" + f1(6 * q) + " " + f1(-4 * q) + " " + f1(12 * q) + " " + f1(-1 * q) + '" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>';
+      s += '<rect x="' + f1(x - 5 * q) + '" y="' + f1(y - 5.5 * q) + '" width="' + f1(10 * q) + '" height="' + f1(10 * q) + '" rx="' + f1(3.4 * q) + '" fill="url(#' + id + 'b)" stroke="' + dk + '" stroke-opacity=".6" stroke-width=".6"/>';
+    }
+    return h("span", { class: "boxwrap", html: s + "</svg>" });
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+
+  /* ---------------- capacity: courier slots and warehouse assembly ---------------- */
+  function live(o) { return o.status !== "cancelled"; }
+  function slotUsed(k, sl) { return db.list("orders", function (o) { return o.kind === "retail" && live(o) && o.mode === "courier" && o.date === k && o.slot === sl; }).length; }
+  function slotsLeft(k) { var c = cfg().slotCap, s = 0; SLOTS.forEach(function (x) { s += Math.max(0, c - slotUsed(k, x.id)); }); return s; }
+  function plan(extra) {
+    var cap = cfg().capDay, load = {}, ok = true;
+    var list = db.list("orders", function (o) { return o.kind === "corp" && ["brief", "kp", "agreed", "work"].indexOf(o.status) >= 0 && o.deadline > tk(); });
+    if (extra) list = list.concat([extra]);
+    list.sort(function (a, b) { return a.deadline.localeCompare(b.deadline); }).forEach(function (o) {
+      var left = o.qty;
+      for (var i = diffDays(o.deadline) - 1; i >= 1 && left > 0; i--) {
+        var k = dk(i), take = Math.min(left, cap - (load[k] || 0));
+        if (take > 0) { load[k] = (load[k] || 0) + take; left -= take; }
+      }
+      if (left > 0 && o === extra) ok = false;
+    });
+    return { load: load, ok: ok };
+  }
+  function earliest(qty) {
+    for (var d = 2; d < 90; d++) if (plan({ qty: qty, deadline: dk(d) }).ok) return dk(d);
+    return dk(90);
+  }
+
+  /* ---------------- corporate quote ---------------- */
+  function quote(q) {
+    var c = cfg(), b = base(q.base), tier = 0;
+    c.tiers.forEach(function (t) { if (q.qty >= t[0]) tier = t[1]; });
+    var unit = b.unit, brand = q.brand === "foil" ? c.foil : q.brand === "uv" ? c.uv : 0;
+    var unitNet = Math.round((unit * (100 - tier) / 100 + brand) * 100) / 100;
+    var setup = q.brand === "foil" ? c.cliche : 0;
+    return { unit: unit, tier: tier, brand: brand, unitNet: unitNet, setup: setup, total: Math.round(unitNet * q.qty + setup) };
+  }
+
+  /* ---------------- seed ---------------- */
+  function seed(db, t) {
+    var names = ["Ольга", "Сергей", "Марина", "Андрей", "Наталья", "Павел", "Ирина", "Дмитрий", "Елена", "Алексей", "Юлия", "Виктор", "Анна", "Кирилл"];
+    var plan = [
+      [0, "evening", "courier", "a", "sent"], [0, "lantern", "courier", "b", "work"], [0, "chief", "pickup", "", "ready"], [0, "mulled", "courier", "c", "new"],
+      [1, "morning", "courier", "a", "new"], [1, "tender", "courier", "a", "work"], [1, "lantern", "courier", "a", "work"], [1, "chief", "courier", "c", "new"], [1, "honey", "post", "", "new"], [1, "forest", "courier", "b", "work"],
+      [2, "linen", "courier", "b", "new"], [2, "evening", "courier", "b", "work"], [2, "mulled", "courier", "b", "new"], [3, "office", "pickup", "", "new"],
+      [-1, "evening", "courier", "a", "done"], [-1, "forest", "courier", "b", "done"], [-2, "chief", "courier", "a", "done"], [-3, "mulled", "pickup", "", "done"],
+      [-4, "tender", "courier", "c", "cancelled"], [-5, "lantern", "courier", "b", "done"], [-6, "honey", "post", "", "done"]
+    ];
+    var list = [];
+    plan.forEach(function (p, i) {
+      var s = SETS.find(function (x) { return x.id === p[1]; }), sl = SLOTS.find(function (x) { return x.id === p[3]; });
+      var total = s.price + (p[2] === "courier" ? DEF.courier + (sl && sl.extra || 0) : 0);
+      list.push({ id: "r" + i, kind: "retail", createdAt: Date.now() - (i + 2) * 5.4e6, date: t.dkey(t.addDays(t.today(), p[0])), setId: s.id, qty: 1,
+        mode: p[2], slot: p[3], card: CARDS[1 + (i % 4)], sign: i % 3 === 0 ? "С любовью, твоя команда" : "", surprise: i % 2 === 0,
+        name: names[i % names.length], phone: "+375 29 ***-**-" + (11 + i * 7) % 90, address: p[2] === "courier" ? ["ул. Сурганова, 37", "пр-т Победителей, 103", "ул. Гикало, 9", "ул. Притыцкого, 62"][i % 4] : "",
+        total: total, paid: p[4] !== "new" || i % 2 === 1, method: i % 3 ? "card" : "erip", status: p[4], mine: false });
+    });
+    var corp = [
+      ["Квадрат Софт", "welcome", 140, "graphite", "gold", "foil", 4, "work", "Мария"],
+      ["Орбита Логистик", "nyoffice", 300, "olive", "gold", "foil", 7, "work", "Людмила"],
+      ["Белый парус", "partner", 35, "milk", "berry", "uv", 12, "kp", "Игорь"],
+      ["Синица Трейд", "nyoffice", 220, "bordo", "gold", "foil", 10, "agreed", "Екатерина"],
+      ["Овёс Агро", "merch", 260, "kraft", "none", "uv", 16, "brief", "Роман"],
+      ["Лесная аптека", "welcome", 25, "olive", "cream", "none", -8, "ship", "Светлана"]
+    ];
+    corp.forEach(function (c, i) {
+      var o = { kind: "corp", company: c[0], base: c[1], qty: c[2], box: c[3], rib: c[4], brand: c[5], logo: initials(c[0]) };
+      var q = quote(o);
+      list.push(Object.assign(o, { id: "c" + i, createdAt: Date.now() - (i + 1) * 2.6e7, deadline: t.dkey(t.addDays(t.today(), c[6])), date: t.dkey(t.addDays(t.today(), c[6])),
+        unitNet: q.unitNet, total: q.total, prepaid: c[7] === "agreed" || c[7] === "work" || c[7] === "ship" ? Math.round(q.total / 2) : 0,
+        status: c[7], name: c[8], phone: "+375 44 ***-**-" + (23 + i * 9) % 90, mine: false }));
+    });
+    db.put("orders", list);
+    db.put("inbox", [
+      { id: "n1", createdAt: Date.now() - 25 * 6e4, read: false, title: "Новый заказ", text: "«Глинтвейн дома», сегодня 18:00–21:00\nДоставка курьером, оплата при получении" },
+      { id: "n2", createdAt: Date.now() - 5 * 3.6e6, read: false, title: "Корпоративный бриф", text: "Овёс Агро: «Мерч-лайт» × 420\nУФ-печать, срок через 33 дня\nНужно КП" },
+      { id: "n3", createdAt: Date.now() - 26 * 3.6e6, read: true, title: "Предоплата получена", text: "Синица Трейд: 50% по КП, ЕРИП" }
+    ]);
+  }
+
+  /* ---------------- client: catalog ---------------- */
+  function scCatalog(p, st) {
+    st.occ = st.occ || "all";
+    var list = SETS.filter(function (s) { return st.occ === "all" || s.tags.indexOf(st.occ) >= 0; });
+    var tight = [], cap = cfg().slotCap;
+    for (var i = 1; i <= 7 && tight.length < 2; i++) SLOTS.forEach(function (x) { var k = dk(i), l = cap - slotUsed(k, x.id); if (l <= 2 && tight.length < 2) tight.push(fmt.rel(k) + " " + x.label + (l > 0 ? ", " + fmt.n(l, ["место", "места", "мест"]) : ", мест нет")); });
+    return h("div", null,
+      h("div", { class: "gc-hero" },
+        h("div", { class: "txt" }, h("h1", null, "Подарки, собранные вручную"), h("p", null, "Наборы со склада в Минске. Курьер по городу в выбранный интервал, почта по всей Беларуси.")),
+        h("div", { class: "gc-stack" }, boxSVG({ box: "#7a2e3a", rib: "#cfa75a", shape: "tall" }), boxSVG({ box: "#ece5d3", rib: "#9b2335", shape: "flat" }))),
+      ui.section(null, ui.chips(OCC, st.occ, function (v) { st.occ = v; K.refresh(); })),
+      tight.length ? h("div", { class: "gc-peak" }, icon("clock"), h("span", null, h("b", null, "Интервалы разбирают. "), "Почти занято: " + tight.join("; ") + ". Выберите дату заранее.")) : null,
+      h("div", { class: "sets" }, list.map(function (s) {
+        return h("button", { class: "set", style: "--tint:" + s.box, onclick: function () { K.go("set", { id: s.id }); } },
+          h("div", { class: "pic" }, boxSVG({ box: s.box, rib: s.rib, shape: s.shape })),
+          h("div", { class: "sb" }, h("b", null, s.name), h("span", { class: "in" }, s.inside.slice(0, 2).join(", ").toLowerCase() + "…"), h("span", { class: "pr" }, fmt.money(price(s)))));
+      })),
+      ui.section(null, h("button", { class: "gc-corp", onclick: function () { K.setTab("corp"); } },
+        h("div", null, h("b", null, "Подарки для команды и партнёров"), h("span", null, "Логотип на коробке, КП за минуту, сборка к вашей дате")), icon("chevron")))
+    );
+  }
+
+  function scSet(p, st) {
+    var s = set(p.id);
+    if (!st.init) { st.init = true; st.card = CARDS[3]; st.sign = ""; }
+    K.main.set("Оформить за " + fmt.money(price(s)), function () { K.go("checkout", { id: s.id, card: st.card, sign: st.sign }); });
+    return h("div", null,
+      h("div", { class: "set-hero", style: "--tint:" + s.box }, boxSVG({ box: s.box, rib: s.rib, shape: s.shape })),
+      ui.title(s.name, fmt.money(price(s)) + ", собираем в день заказа до 15:00"),
+      ui.section("Внутри", ui.group(s.inside.map(function (t) { return ui.item({ icon: "gift", title: t }); }))),
+      ui.section("Открытка", ui.chips(CARDS.map(function (c) { return { id: c, label: c }; }), st.card, function (v) { st.card = v; K.refresh(); })),
+      st.card !== CARDS[0] ? ui.section(null, ui.group(ui.field({ label: "Подпишем от руки, +3 BYN", value: st.sign, placeholder: "Например, С днём рождения, мама!", onInput: function (v) { st.sign = v; } })),
+        { foot: "Пишем каллиграфическим почерком на плотной бумаге." }) : null,
+      ui.section(null, null, { foot: "Состав может немного меняться по наличию: равноценная замена согласуется в Telegram до сборки." })
+    );
+  }
+
+  function scCheckout(p, st) {
+    var s = set(p.id), c = cfg(), u = K.user();
+    if (!st.init) {
+      st.init = true; st.mode = "courier"; st.date = null; st.slot = null; st.surprise = false; st.rphone = ""; st.address = "";
+      st.name = u.first || ""; st.phone = ""; st.promo = "";
+      for (var i = new Date().getHours() >= 15 ? 1 : 0; i < 14 && !st.date; i++) if (slotsLeft(dk(i)) > 0) st.date = dk(i);
+    }
+    var sl = SLOTS.find(function (x) { return x.id === st.slot; });
+    var promo = c.promo.find(function (x) { return x.code === st.promo.trim().toUpperCase(); });
+    var goods = price(s) + (p.sign ? 3 : 0), disc = promo ? Math.round(goods * promo.pct / 100) : 0;
+    var ship = st.mode === "courier" ? c.courier + (sl && sl.extra || 0) : 0;
+    var total = goods - disc + ship;
+    var body = [ui.title("Доставка и оплата", s.name + (p.card !== CARDS[0] ? ", открытка «" + p.card.toLowerCase() + "»" : ""))];
+    body.push(ui.section("Как получить", ui.seg([{ id: "courier", label: "Курьер" }, { id: "pickup", label: "Самовывоз" }, { id: "post", label: "Почтой" }], st.mode, function (v) { st.mode = v; K.refresh(); }),
+      { foot: st.mode === "courier" ? "По Минску в пределах МКАД, " + fmt.money(c.courier) + ". Заказ до 15:00 доставим сегодня." : st.mode === "pickup" ? "Бесплатно: " + PICKUP.addr + ", " + PICKUP.note + "." : "Белпочта, Европочта или СДЭК: стоимость пересылки и упаковка от 11 BYN, менеджер пришлёт расчёт в Telegram." }));
+    body.push(ui.section("Дата", ui.days({ value: st.date, count: 14, isOff: function (d) { var k = K.dkey(d); return st.mode === "courier" && (slotsLeft(k) === 0 || (k === tk() && new Date().getHours() >= 15)); },
+      onPick: function (v) { st.date = v; st.slot = null; K.refresh(); } })));
+    if (st.mode === "courier") {
+      body.push(ui.section("Интервал", h("div", { class: "gslots" }, SLOTS.map(function (x) {
+        var left = c.slotCap - slotUsed(st.date, x.id), past = st.date === tk() && new Date().getHours() >= parseInt(x.label, 10) - 2;
+        return h("button", { class: "gslot", disabled: left <= 0 || past, "aria-pressed": st.slot === x.id ? "true" : "false", onclick: function () { K.haptic("select"); st.slot = x.id; K.refresh(); } },
+          h("b", null, x.label), h("span", null, past ? "уже поздно" : left <= 0 ? "мест нет" : left <= 2 ? "осталось " + left : x.extra ? "+" + x.extra + " BYN" : "свободно"),
+          h("i", { style: { width: Math.round(Math.min(1, (c.slotCap - left) / c.slotCap) * 100) + "%" } }));
+      })), { foot: "У каждого интервала свой лимит курьеров: в праздники он не продаётся сверх возможностей." }));
+      body.push(ui.section("Кому", ui.group([
+        ui.check("Это сюрприз: позвоните получателю, а не мне", st.surprise, function (v) { st.surprise = v; K.refresh(); }),
+        st.surprise ? ui.field({ label: "Телефон получателя", type: "tel", value: st.rphone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.rphone = v; } }) : null,
+        ui.field({ label: "Адрес доставки", value: st.address, placeholder: "Улица, дом, подъезд, этаж, квартира", onInput: function (v) { st.address = v; } })
+      ])));
+    }
+    body.push(ui.section("Ваши контакты", ui.group([
+      ui.field({ label: "Имя", value: st.name, onInput: function (v) { st.name = v; } }),
+      ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+    ])));
+    body.push(h("div", { class: "pad", style: { marginTop: "8px" } }, h("button", { class: "btn ghost sm", onclick: function () { K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } }); } }, icon("phone"), "Поделиться номером из Telegram")));
+    body.push(ui.section("Промокод", ui.group(ui.field({ label: "Если есть", value: st.promo, placeholder: "Например, GIFT10", onInput: function (v) { st.promo = v; } })),
+      { action: { label: "Применить", onClick: function () { K.refresh(); } }, foot: promo ? "Скидка " + promo.pct + "% на набор применена" : null }));
+    body.push(ui.section("Итого", ui.summary([["Набор", fmt.money(price(s))]].concat(p.sign ? [["Подпись от руки", fmt.money(3)]] : [], disc ? [["Промокод " + promo.code, "−" + fmt.money(disc)]] : [],
+      [["Доставка", st.mode === "courier" ? fmt.money(ship) : st.mode === "pickup" ? "бесплатно" : "по расчёту"], ["Когда", st.date ? fmt.dateLong(st.date) + (sl ? ", " + sl.label : "") : "выберите дату"]]), ["К оплате", fmt.money(total)])));
+    var ready = st.date && (st.mode !== "courier" || st.slot);
+    K.main.set(ready ? "Оплатить " + fmt.money(total) : st.mode === "courier" ? "Выберите дату и интервал" : "Выберите дату", function () {
+      if (!ready) return;
+      if (!st.name.trim() || !st.phone.trim() || (st.mode === "courier" && !st.address.trim())) { K.toast("Заполните имя, телефон" + (st.mode === "courier" ? " и адрес" : "")); K.haptic("error"); return; }
+      if (st.mode === "courier" && slotUsed(st.date, st.slot) >= c.slotCap) { K.toast("Этот интервал только что заняли, выберите другой"); st.slot = null; K.refresh(); return; }
+      K.pay({ amount: total, purpose: "«" + s.name + "», " + fmt.date(st.date), onSite: true, onSiteLabel: st.mode === "pickup" ? "Оплачу при самовывозе" : "Оплачу при получении", onSiteSub: "Наличными или картой курьеру" }).then(function (res) {
+        if (!res.ok) return;
+        var o = db.add("orders", { kind: "retail", date: st.date, setId: s.id, qty: 1, mode: st.mode, slot: st.slot || "", card: p.card, sign: p.sign, surprise: st.surprise, rphone: st.rphone,
+          name: st.name.trim(), phone: st.phone.trim(), address: st.address.trim(), total: total, paid: !!res.paid, method: res.method, promo: promo ? promo.code : null, status: "new", mine: true });
+        K.notify({ title: res.paid ? "Новый заказ, оплачен" : "Новый заказ", ref: o.id, text: "«" + s.name + "», " + fmt.rel(st.date) + (sl ? " " + sl.label : "") + "\n" +
+          (st.mode === "courier" ? "Курьер: " + o.address + (st.surprise ? "\nСюрприз, звонить получателю" : "") : st.mode === "pickup" ? "Самовывоз со склада" : "Отправка почтой") + "\n" + o.name + ", " + o.phone + "\n" + (res.paid ? "Оплачено " + fmt.money(total) : "Оплата при получении") });
+        K.haptic("success");
+        K.go("done", { id: o.id });
+      });
+    });
+    return h("div", null, body);
+  }
+
+  function scDone(p) {
+    var o = db.get("orders", p.id), s = set(o.setId), sl = SLOTS.find(function (x) { return x.id === o.slot; });
+    return h("div", null,
+      ui.success({ title: o.paid ? "Заказ оплачен" : "Заказ принят", text: "Пришлём фото собранного набора перед отправкой, а курьер напишет за час до приезда." }),
+      ui.summary([["Набор", s.name], ["Когда", fmt.dateLong(o.date) + (sl ? ", " + sl.label : "")], ["Получение", o.mode === "courier" ? o.address : o.mode === "pickup" ? PICKUP.addr : "почтой"]],
+        ["Сумма", fmt.money(o.total)]),
+      ui.chatButton({ type: "order", text: "Новый заказ: " + s.name + ", " + fmt.date(o.date) + ", " + o.name }),
+      h("div", { class: "pad", style: { marginTop: "14px" } }, h("button", { class: "btn quiet block", onclick: function () { K.setTab("my"); } }, "Мои заказы"))
+    );
+  }
+
+  /* ---------------- client: corporate brief (signature) ---------------- */
+  function scCorp(p, st) {
+    if (!st.init) { st.init = true; st.base = "welcome"; st.box = "olive"; st.rib = "gold"; st.brand = "foil"; st.company = ""; st.qty = 50; st.deadline = null; }
+    var c = cfg(), q = quote(st), b = base(st.base), bx = byId(BOXES, st.box), rb = byId(RIBS, st.rib);
+    var first = earliest(st.qty);
+    if (!st.deadline || st.deadline < first) st.deadline = first < dk(14) ? dk(14) : first;
+    var fits = plan({ qty: st.qty, deadline: st.deadline }).ok;
+    var logo = st.brand === "none" ? null : initials(st.company);
+    K.main.set("Получить КП на " + fmt.money(q.total), function () { K.go("brief", { base: st.base, box: st.box, rib: st.rib, brand: st.brand, company: st.company, qty: st.qty, deadline: st.deadline }); });
+    return h("div", null,
+      ui.title("Компаниям", "Соберите бриф: коробка, лента, логотип, тираж и срок. Цена и макет меняются сразу."),
+      h("div", { class: "mock" },
+        h("div", { class: "stage" }, boxSVG({ box: bx.c, rib: rb.c, logo: logo, foil: st.brand === "foil" })),
+        h("div", { class: "mock-cap" }, h("b", null, b.name), h("span", null, bx.label.toLowerCase() + (rb.c ? ", лента " + rb.label.toLowerCase() : ", без ленты") + (logo ? ", логотип «" + logo + "»" : ""))),
+        h("div", { class: "unit" }, h("span", null, "за коробку"), h("b", null, fmt.money(q.unitNet)), q.tier ? h("s", null, fmt.money(q.unit + q.brand)) : null)),
+      ui.section("Набор", h("div", { class: "bases" }, BASES.map(function (x) {
+        return h("button", { "aria-pressed": st.base === x.id ? "true" : "false", onclick: function () { K.haptic("select"); st.base = x.id; K.refresh(); } },
+          h("b", null, x.name), h("span", null, x.inside), h("em", null, "от " + fmt.money(x.unit)));
+      }))),
+      ui.section("Коробка", h("div", { class: "sw" }, BOXES.map(function (x) {
+        return h("button", { "aria-pressed": st.box === x.id ? "true" : "false", "aria-label": x.label, onclick: function () { K.haptic("select"); st.box = x.id; K.refresh(); } }, h("i", { style: { background: x.c } }), x.label);
+      }))),
+      ui.section("Лента", h("div", { class: "sw" }, RIBS.map(function (x) {
+        return h("button", { "aria-pressed": st.rib === x.id ? "true" : "false", onclick: function () { K.haptic("select"); st.rib = x.id; K.refresh(); } }, h("i", { class: x.c ? "" : "no", style: x.c ? { background: x.c } : null }), x.label);
+      }))),
+      ui.section("Логотип", ui.group(BRAND.map(function (x) {
+        var add = x.id === "foil" ? "+" + fmt.money(c.foil) + "/шт, клише " + fmt.money(c.cliche) : x.id === "uv" ? "+" + fmt.money(c.uv) + "/шт" : "бесплатно";
+        return ui.item({ icon: x.id === "none" ? "message" : "tag", title: x.label, sub: x.sub + ", " + add, right: h("span", { class: "radio" + (st.brand === x.id ? " on" : "") }), chev: false, onClick: function () { st.brand = x.id; K.refresh(); } });
+      }).concat([st.brand !== "none" ? ui.field({ label: "Название компании для макета", value: st.company, placeholder: "Например, Квадрат Софт", onInput: function (v) { st.company = v; } }) : null])),
+        { action: st.brand !== "none" ? { label: "Обновить макет", onClick: function () { K.refresh(); } } : null, foot: "Файл логотипа пришлёте в чат после КП: в макете пока инициалы." }),
+      ui.section("Тираж и срок", ui.group([
+        ui.item({ icon: "gift", title: "Коробок", sub: q.tier ? "скидка за тираж " + q.tier + "%" : "от 30 шт скидка 5%", right: ui.stepper(st.qty, { min: 10, max: 1000, step: 10, onChange: function (v) { st.qty = v; K.refresh(); } }) }),
+        ui.item({ icon: "calendar", title: "Нужно к " + fmt.dateLong(st.deadline), sub: fits ? "Склад успевает: сборка до " + fmt.date(K.addDays(K.parseKey(st.deadline), -1)) : "Не успеваем, ближайшая дата " + fmt.date(first),
+          right: h("span", { class: "stepper" }, h("button", { "aria-label": "Раньше", disabled: st.deadline <= first, onclick: function () { st.deadline = K.dkey(K.addDays(K.parseKey(st.deadline), -1)); K.refresh(); } }, "−"),
+            h("button", { "aria-label": "Позже", onclick: function () { st.deadline = K.dkey(K.addDays(K.parseKey(st.deadline), 1)); K.refresh(); } }, "+")) })
+      ]), { foot: "Срок считается по реальной загрузке склада: " + c.capDay + " коробок в день, предпраздничные заказы уже в графике." }),
+      ui.section("Предварительный расчёт", ui.summary([
+        ["Набор «" + b.name + "»", fmt.money(q.unit) + " × " + st.qty],
+        q.tier ? ["Скидка за тираж", "−" + q.tier + "%"] : null,
+        q.brand ? ["Брендирование", fmt.money(q.brand) + " × " + st.qty] : null,
+        q.setup ? ["Клише для тиснения", fmt.money(q.setup)] : null,
+        ["Доставка по Минску", "в подарок от 30 шт"]
+      ].filter(Boolean), ["Итого", fmt.money(q.total)]), { foot: "Предоплата " + c.prepay + "% по счёту для юрлица после согласования КП." })
+    );
+  }
+
+  function scBrief(p, st) {
+    var u = K.user(), q = quote(p), b = base(p.base);
+    if (!st.init) { st.init = true; st.name = u.first || ""; st.phone = ""; st.company = p.company || ""; st.budget = ""; st.wish = ""; }
+    K.main.set("Отправить бриф", function () {
+      if (!st.company.trim() || !st.name.trim() || !st.phone.trim()) { K.toast("Заполните компанию, имя и телефон"); K.haptic("error"); return; }
+      var o = db.add("orders", { kind: "corp", company: st.company.trim(), base: p.base, qty: p.qty, box: p.box, rib: p.rib, brand: p.brand, logo: initials(st.company),
+        deadline: p.deadline, date: p.deadline, unitNet: q.unitNet, total: q.total, prepaid: 0, budget: st.budget, wish: st.wish.trim(), name: st.name.trim(), phone: st.phone.trim(), status: "brief", mine: true });
+      K.notify({ title: "Корпоративный бриф", ref: o.id, text: o.company + ": «" + b.name + "» × " + o.qty + "\n" + byId(BRAND, o.brand).label + ", к " + fmt.date(o.deadline) + "\nРасчёт " + fmt.money(o.total) + (st.budget ? ", бюджет клиента " + st.budget : "") + "\n" + o.name + ", " + o.phone });
+      K.haptic("success");
+      K.go("briefdone", { id: o.id });
+    });
+    return h("div", null,
+      ui.title("Бриф для КП", b.name + " × " + p.qty + ", к " + fmt.date(p.deadline) + ". Менеджер пришлёт КП с фото образцов в этот чат."),
+      ui.section("Компания", ui.group([
+        ui.field({ label: "Название", value: st.company, placeholder: "ООО или ИП", onInput: function (v) { st.company = v; } }),
+        ui.field({ label: "Контактное лицо", value: st.name, onInput: function (v) { st.name = v; } }),
+        ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+      ])),
+      h("div", { class: "pad", style: { marginTop: "8px" } }, h("button", { class: "btn ghost sm", onclick: function () { K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } }); } }, icon("phone"), "Поделиться номером из Telegram")),
+      ui.section("Пожелания", ui.group([
+        ui.field({ label: "Бюджет на коробку", options: ["Как в расчёте", "до 40 BYN", "40–80 BYN", "80–150 BYN", "от 150 BYN"], value: st.budget || "Как в расчёте", onInput: function (v) { st.budget = v === "Как в расчёте" ? "" : v; } }),
+        ui.field({ label: "Что важно", multiline: true, value: st.wish, placeholder: "Без алкоголя, вписать в фирменные цвета, разные наборы для мужчин и женщин…", onInput: function (v) { st.wish = v; } })
+      ])),
+      h("div", { class: "pad", style: { marginTop: "10px" } }, h("button", { class: "btn quiet block", onclick: function () { K.toast("В рабочей версии откроется выбор файла: PNG, SVG или PDF"); } }, icon("plus"), "Прикрепить логотип")),
+      ui.section("Расчёт", ui.summary([["Цена за коробку", fmt.money(q.unitNet)], ["Тираж", p.qty + " шт"], ["Срок", fmt.dateLong(p.deadline)]], ["Итого", fmt.money(q.total)]))
+    );
+  }
+  function scBriefDone(p) {
+    var o = db.get("orders", p.id);
+    return h("div", null,
+      ui.success({ title: "Бриф у менеджера", text: "КП с фото образцов и макетом придёт сюда в течение рабочего дня. Согласовать и оплатить счёт можно прямо в «Заказах»." }),
+      ui.summary([["Компания", o.company], ["Набор", base(o.base).name + " × " + o.qty], ["К дате", fmt.dateLong(o.deadline)]], ["Расчёт", fmt.money(o.total)]),
+      ui.chatButton({ type: "brief", text: "Бриф: " + o.company + ", " + o.qty + " шт" }),
+      h("div", { class: "pad", style: { marginTop: "14px" } }, h("button", { class: "btn quiet block", onclick: function () { K.setTab("my"); } }, "Мои заказы"))
+    );
+  }
+
+  /* ---------------- client: my orders ---------------- */
+  function orderTitle(o) { return o.kind === "corp" ? o.company + ", " + base(o.base).name + " × " + o.qty : set(o.setId).name; }
+  function scMy() {
+    var list = db.list("orders", function (o) { return o.mine; });
+    return h("div", null, ui.title("Мои заказы"),
+      list.length ? ui.section(null, ui.group(list.map(function (o) {
+        return ui.item({ icon: o.kind === "corp" ? "users" : "gift", title: orderTitle(o), sub: fmt.date(o.date) + ", " + fmt.money(o.total), right: stPill(o.status), onClick: function () { K.go("myorder", { id: o.id }); } });
+      }))) : ui.empty("Заказов пока нет", "Выберите набор в каталоге или соберите бриф для компании.")
+    );
+  }
+  function scMyOrder(p) {
+    var o = db.get("orders", p.id), c = cfg(), corp = o.kind === "corp";
+    var acts = [];
+    if (corp && o.status === "kp") {
+      var pre = Math.round(o.total * c.prepay / 100);
+      acts.push(ui.item({ icon: "check", title: "Согласовать КП и внести предоплату", sub: c.prepay + "%, " + fmt.money(pre) + " по счёту", onClick: function () {
+        K.pay({ amount: pre, purpose: "Предоплата по КП, " + o.company }).then(function (r) { if (!r.ok) return;
+          db.update("orders", o.id, { status: "agreed", prepaid: pre });
+          K.notify({ title: "Предоплата получена", ref: o.id, text: o.company + ": " + fmt.money(pre) + " по КП\nСборка к " + fmt.date(o.deadline) }); K.toast("КП согласовано, ставим в график сборки"); K.refresh(); });
+      } }));
+    }
+    if (!corp && (o.status === "done" || o.status === "cancelled")) acts.push(ui.item({ icon: "plus", title: "Повторить заказ", onClick: function () { K.go("set", { id: o.setId }); } }));
+    if (["new", "brief", "kp"].indexOf(o.status) >= 0) acts.push(ui.item({ icon: "x", title: "Отменить", sub: o.paid ? "Деньги вернутся на карту за 1–3 дня" : null, onClick: function () {
+      K.confirm({ title: "Отменить заказ?", ok: "Отменить", danger: true }).then(function (y) { if (!y) return; db.update("orders", o.id, { status: "cancelled" });
+        K.notify({ title: "Отмена", text: orderTitle(o) + "\n" + o.name + " отменил заказ" }); K.toast("Заказ отменён"); K.refresh(); });
+    } }));
+    var rows = corp ? [["Статус", stPill(o.status)], ["Коробка", byId(BOXES, o.box).label + ", лента " + byId(RIBS, o.rib).label.toLowerCase()], ["Логотип", byId(BRAND, o.brand).label], ["К дате", fmt.dateLong(o.deadline)], ["За коробку", fmt.money(o.unitNet)]].concat(o.prepaid ? [["Предоплата", fmt.money(o.prepaid)]] : [])
+      : [["Статус", stPill(o.status)], ["Когда", fmt.dateLong(o.date) + (o.slot ? ", " + byId(SLOTS, o.slot).label : "")], ["Получение", o.mode === "courier" ? o.address : o.mode === "pickup" ? PICKUP.addr : "почтой"], ["Открытка", o.card], ["Оплата", o.paid ? "оплачено онлайн" : "при получении"]];
+    return h("div", null,
+      corp ? h("div", { class: "mock small" }, h("div", { class: "stage" }, boxSVG({ box: byId(BOXES, o.box).c, rib: byId(RIBS, o.rib).c, logo: o.brand === "none" ? null : o.logo, foil: o.brand === "foil" }))) :
+        h("div", { class: "set-hero", style: "--tint:" + set(o.setId).box }, boxSVG({ box: set(o.setId).box, rib: set(o.setId).rib, shape: set(o.setId).shape })),
+      ui.title(orderTitle(o)),
+      ui.section(null, ui.summary(rows, ["Сумма", fmt.money(o.total)])),
+      o.photo ? ui.section("Фото перед отправкой", ui.tgMessage({ text: "Ваш набор собран 📦\nФото в высоком качестве придёт в чат, коробка уже перевязана.", time: "сегодня" })) : null,
+      acts.length ? ui.section("Действия", ui.group(acts)) : null
+    );
+  }
+
+  /* ---------------- owner ---------------- */
+  function revenue(k) { return db.list("orders", function (o) { return o.date === k && live(o) && o.kind === "retail"; }).reduce(function (s, o) { return s + o.total; }, 0); }
+  /* owner: corporate pipeline from brief to shipment */
+  function funnel() {
+    var stages = [["brief", "Бриф"], ["kp", "КП"], ["agreed", "Предоплата"], ["work", "Сборка"]];
+    var corp = db.list("orders", function (o) { return o.kind === "corp"; });
+    var data = stages.map(function (st) { var l = corp.filter(function (o) { return o.status === st[0]; }); return { label: st[1], n: l.length, sum: l.reduce(function (a, o) { return a + o.total; }, 0), boxes: l.reduce(function (a, o) { return a + o.qty; }, 0) }; });
+    var total = data.reduce(function (a, d) { return a + d.sum; }, 0), boxes = data.reduce(function (a, d) { return a + d.boxes; }, 0), max = Math.max.apply(null, data.map(function (d) { return d.sum; }).concat([1]));
+    return h("button", { class: "gc-funnel", onclick: function () { nextFilter = "corp"; K.setTab("orders"); } },
+      h("div", { class: "fn-top" }, h("span", null, "Корпоративные заказы в работе"), h("span", null, fmt.n(boxes, ["коробка", "коробки", "коробок"]))),
+      h("div", { class: "fn-num" }, fmt.money(total)),
+      h("div", { class: "fn-stages" }, data.map(function (d) {
+        return h("div", { class: "fn-st" }, h("div", { class: "fn-bar" }, h("i", { style: { height: Math.max(6, Math.round(d.sum / max * 100)) + "%" } })),
+          h("b", null, d.label), h("span", null, d.n ? fmt.n(d.n, ["заказ", "заказа", "заказов"]) : "нет"));
+      })),
+      h("div", { class: "fn-foot" }, "Бриф из бота сразу с расчётом: КП отправляется в один клик, предоплата приходит по счёту."));
+  }
+  function scDash() {
+    var c = cfg(), t = tk(), pl = plan().load;
+    var todayList = db.list("orders", function (o) { return o.kind === "retail" && o.date === t && live(o); });
+    var kp = db.list("orders", function (o) { return o.kind === "corp" && (o.status === "brief" || o.status === "kp"); });
+    var newCount = db.list("orders", function (o) { return o.status === "new" || o.status === "brief"; }).length;
+    var days = []; for (var i = 1; i <= 14; i++) days.push(dk(i));
+    var weekLoad = days.slice(0, 7).reduce(function (s, k) { return s + (pl[k] || 0); }, 0);
+    var week = []; for (var j = -6; j <= 0; j++) { var k = dk(j); week.push({ label: fmt.date(k).slice(0, 2), value: revenue(k), dim: j < 0 }); }
+    return h("div", null,
+      ui.title("Сводка", fmt.dateLong(t) + ". Розница, корпоративные заказы и склад."),
+      funnel(),
+      ui.section(null, ui.kpis([
+        { label: "Доставок сегодня", value: todayList.length, delta: SLOTS.map(function (x) { return slotUsed(t, x.id); }).join(" / ") + " по интервалам" },
+        { label: "Розница за 7 дней", value: fmt.money(week.reduce(function (s, w) { return s + w.value; }, 0)) },
+        { label: "Брифов без ответа", value: db.list("orders", function (o) { return o.kind === "corp" && o.status === "brief"; }).length, delta: "КП собирается из брифа сам" },
+        { label: "Склад на неделю", value: Math.round(weekLoad / (c.capDay * 7) * 100) + "%", delta: weekLoad + " коробок в графике", down: weekLoad > c.capDay * 6 }
+      ])),
+      newCount ? h("div", { class: "pad", style: { marginTop: "12px" } }, h("button", { class: "btn ghost block", onclick: function () { K.setTab("orders"); } }, icon("bell"), fmt.n(newCount, ["заявка ждёт", "заявки ждут", "заявок ждут"]) + " ответа")) : null,
+      ui.section("Сборка на складе, 14 дней", h("div", { class: "group" }, h("div", { class: "cap" }, days.map(function (k) {
+        var v = pl[k] || 0, pct = Math.min(100, Math.round(v / c.capDay * 100));
+        return h("div", { class: "cd" + (pct >= 90 ? " full" : ""), title: fmt.date(k) + ": " + v + " из " + c.capDay },
+          h("span", { class: "cv" }, v ? v : ""), h("div", { class: "ct" }, h("i", { style: { height: pct + "%" } })), h("b", null, K.parseKey(k).getDate()));
+      })), h("div", { class: "bars-foot" }, h("span", null, "Лимит " + c.capDay + " в день"), h("span", { class: "strong" }, "жёлтым: под завязку"))),
+        { foot: "Корпоративные заказы раскладываются по дням до дедлайна. Клиент в брифе видит, успеваете ли вы к его дате." }),
+      ui.section("Курьеры сегодня", ui.group(SLOTS.map(function (x) {
+        var u = slotUsed(t, x.id);
+        return ui.item({ icon: "clock", title: x.label, sub: u + " из " + c.slotCap + " мест занято", right: h("span", { class: "meter" }, h("i", { style: { width: Math.round(u / c.slotCap * 100) + "%" } })) });
+      }))),
+      ui.section("Выручка розницы", ui.bars(week, { foot: ["За 7 дней", fmt.money(week.reduce(function (s, w) { return s + w.value; }, 0))] }))
+    );
+  }
+
+  var nextFilter = null;
+  function scOrders(p, st) {
+    st.f = st.f || nextFilter || "new"; nextFilter = null;
+    var F = { new: function (o) { return o.status === "new"; }, corp: function (o) { return o.kind === "corp" && o.status !== "cancelled" && o.status !== "ship"; },
+      work: function (o) { return ["work", "sent", "ready"].indexOf(o.status) >= 0 && o.kind === "retail"; }, done: function (o) { return o.status === "done" || o.status === "ship"; }, cancelled: function (o) { return o.status === "cancelled"; } };
+    var list = db.list("orders", F[st.f]).sort(function (a, b) { return a.date.localeCompare(b.date); });
+    if (st.f === "done") list.reverse();
+    return h("div", null, ui.title("Заказы"),
+      ui.chips([{ id: "new", label: "Новые" }, { id: "corp", label: "Корпоратив" }, { id: "work", label: "В работе" }, { id: "done", label: "Вручены" }, { id: "cancelled", label: "Отмены" }], st.f, function (v) { st.f = v; K.refresh(); }),
+      ui.section(null, list.length ? ui.group(list.map(function (o) {
+        var sub = o.kind === "corp" ? "к " + fmt.date(o.deadline) + ", " + fmt.money(o.total) : fmt.date(o.date) + (o.slot ? ", " + byId(SLOTS, o.slot).label : o.mode === "pickup" ? ", самовывоз" : ", почта") + ", " + o.name;
+        return ui.item({ icon: o.kind === "corp" ? "users" : "gift", title: orderTitle(o), sub: sub, right: stPill(o.status), onClick: function () { K.go("oorder", { id: o.id }); } });
+      })) : ui.empty("Здесь пусто", st.f === "new" ? "Новые заказы из бота появятся здесь и в уведомлениях." : "Выберите другой фильтр."))
+    );
+  }
+
+  function scOOrder(p) {
+    var o = db.get("orders", p.id), c = cfg(), corp = o.kind === "corp";
+    function to(s, msg, extra) { db.update("orders", o.id, Object.assign({ status: s }, extra || {})); K.haptic("success"); K.toast(msg); K.refresh(); }
+    var acts = [], preview = null;
+    if (!corp) {
+      var sl = o.slot ? byId(SLOTS, o.slot).label : "";
+      if (o.status === "new") {
+        acts.push(ui.item({ icon: "check", title: "Принять и собрать", sub: "Клиент получит подтверждение", onClick: function () { to("work", "Принято в сборку"); } }));
+        preview = "Заказ принят 🎁\n«" + set(o.setId).name + "», " + fmt.dateLong(o.date) + (sl ? ", " + sl : "") + "\nПеред отправкой пришлём фото собранного набора.";
+      }
+      if (o.status === "work") acts.push(ui.item({ icon: "camera", title: "Отправить фото и передать курьеру", sub: o.mode === "pickup" ? "Клиент получит «готово к выдаче»" : "Клиент увидит фото набора", onClick: function () { to(o.mode === "pickup" ? "ready" : "sent", "Фото отправлено клиенту", { photo: true }); } }));
+      if (o.status === "sent" || o.status === "ready") acts.push(ui.item({ icon: "check", title: "Вручён", onClick: function () { to("done", "Отмечено"); } }));
+      if (o.status === "new" || o.status === "work") acts.push(ui.item({ icon: "calendar", title: "Перенести на завтра", onClick: function () { var nd = K.dkey(K.addDays(K.parseKey(o.date), 1)); to(o.status, "Перенесено на " + fmt.date(nd), { date: nd }); } }));
+    } else {
+      if (o.status === "brief") {
+        acts.push(ui.item({ icon: "send", title: "Отправить КП", sub: "Клиент согласует и оплатит в боте", onClick: function () { to("kp", "КП отправлено клиенту"); } }));
+        preview = "Коммерческое предложение для «" + o.company + "»\n" + base(o.base).name + " × " + o.qty + " шт, " + byId(BRAND, o.brand).label.toLowerCase() + "\n" + fmt.money(o.unitNet) + " за коробку, итого " + fmt.money(o.total) +
+          "\nСборка к " + fmt.dateLong(o.deadline) + "\nПредоплата " + c.prepay + "%: " + fmt.money(Math.round(o.total * c.prepay / 100));
+      }
+      if (o.status === "agreed") acts.push(ui.item({ icon: "gift", title: "Начать сборку", onClick: function () { to("work", "Заказ на сборке"); } }));
+      if (o.status === "work") acts.push(ui.item({ icon: "check", title: "Отгружено клиенту", onClick: function () { to("ship", "Отмечено: отгружено"); } }));
+    }
+    if (["new", "work", "brief", "kp", "agreed"].indexOf(o.status) >= 0) acts.push(ui.item({ icon: "x", title: "Отменить", onClick: function () {
+      K.confirm({ title: "Отменить заказ?", text: "Клиенту уйдёт сообщение, оплата вернётся.", ok: "Отменить", danger: true }).then(function (y) { if (y) to("cancelled", "Заказ отменён"); }); } }));
+    acts.push(ui.item({ icon: "message", title: "Написать клиенту", sub: o.phone, onClick: function () { K.toast("Откроется чат с клиентом в Telegram"); } }));
+    var rows = corp ? [["Статус", stPill(o.status)], ["Набор", base(o.base).name + " × " + o.qty], ["Оформление", byId(BOXES, o.box).label + ", " + byId(RIBS, o.rib).label.toLowerCase() + ", " + byId(BRAND, o.brand).label.toLowerCase()],
+      ["Дедлайн", fmt.dateLong(o.deadline)], ["Контакт", o.name + ", " + o.phone]].concat(o.budget ? [["Бюджет", o.budget]] : [], o.wish ? [["Пожелания", o.wish]] : [], o.prepaid ? [["Предоплата", fmt.money(o.prepaid)]] : [])
+      : [["Статус", stPill(o.status)], ["Когда", fmt.dateLong(o.date) + (o.slot ? ", " + byId(SLOTS, o.slot).label : "")], ["Получение", o.mode === "courier" ? "курьер, " + o.address : o.mode === "pickup" ? "самовывоз" : "почта"],
+        ["Открытка", o.card + (o.sign ? ": «" + o.sign + "»" : "")], ["Клиент", o.name + ", " + o.phone]].concat(o.surprise ? [["Сюрприз", o.rphone ? "звонить получателю " + o.rphone : "звонить получателю"]] : [], [["Оплата", o.paid ? "онлайн" : "при получении"]]);
+    return h("div", null,
+      ui.title(orderTitle(o), corp ? "Корпоративный заказ" : "Розничный заказ"),
+      ui.section(null, ui.summary(rows, ["Сумма", fmt.money(o.total)])),
+      ui.section("Действия", ui.group(acts)),
+      preview ? ui.section(corp ? "Клиент получит КП в Telegram" : "Клиент получит", ui.tgMessage({ text: preview, actions: corp ? ["Согласовать и оплатить", "Обсудить"] : ["Мой заказ"] })) : null
+    );
+  }
+
+  function scInbox() {
+    var list = db.list("inbox");
+    setTimeout(function () { db.put("inbox", list.map(function (m) { return Object.assign({}, m, { read: true }); })); var b = document.querySelector(".tabbar .badge"); if (b) b.remove(); }, 600);
+    return h("div", null, ui.title("Уведомления", "Так менеджер получает заказы и брифы от бота в Telegram."),
+      list.length ? list.map(function (m) {
+        return h("div", { style: { marginTop: "12px" } }, ui.tgMessage({ text: (m.read ? "" : "🔔 ") + m.title + "\n" + m.text, time: fmt.ago(m.createdAt), actions: m.ref ? ["Открыть", "Позвонить"] : null }));
+      }) : ui.empty("Уведомлений нет", "Оформите тестовый заказ в режиме «Клиент».")
+    );
+  }
+
+  function scSettings() {
+    var c = cfg();
+    function step(v, o) { return ui.stepper(v, o); }
+    return h("div", null,
+      ui.title("Настройки", "Изменения сразу видят клиенты в боте."),
+      ui.section("Цены наборов", ui.group(SETS.map(function (s) {
+        return ui.item({ icon: "gift", title: s.name, right: step(price(s), { min: 20, max: 500, step: 5, format: function (v) { return v + " р."; }, onChange: function (v) { upd(function (n) { n.prices[s.id] = v; }); } }) });
+      }))),
+      ui.section("Доставка и склад", ui.group([
+        ui.item({ icon: "car", title: "Курьер по Минску", right: step(c.courier, { min: 0, max: 40, format: function (v) { return v + " р."; }, onChange: function (v) { upd(function (n) { n.courier = v; }); } }) }),
+        ui.item({ icon: "clock", title: "Мест в интервале", sub: "лимит курьеров на каждый интервал", right: step(c.slotCap, { min: 1, max: 20, onChange: function (v) { upd(function (n) { n.slotCap = v; }); } }) }),
+        ui.item({ icon: "home", title: "Сборка в день", sub: "коробок для корпоративных заказов", right: step(c.capDay, { min: 20, max: 400, step: 10, onChange: function (v) { upd(function (n) { n.capDay = v; }); } }) })
+      ]), { foot: "Перед 8 марта и Новым годом уменьшите лимит интервалов: бот перестанет продавать то, что курьеры не довезут." }),
+      ui.section("Корпоративный расчёт", ui.group([
+        ui.item({ icon: "tag", title: "Тиснение фольгой, за шт", right: step(c.foil, { min: 0, max: 15, step: 0.5, format: function (v) { return String(v).replace(".", ","); }, onChange: function (v) { upd(function (n) { n.foil = v; }); } }) }),
+        ui.item({ icon: "tag", title: "УФ-печать, за шт", right: step(c.uv, { min: 0, max: 15, step: 0.5, format: function (v) { return String(v).replace(".", ","); }, onChange: function (v) { upd(function (n) { n.uv = v; }); } }) }),
+        ui.item({ icon: "wallet", title: "Предоплата по КП", right: step(c.prepay, { min: 0, max: 100, step: 10, format: function (v) { return v + "%"; }, onChange: function (v) { upd(function (n) { n.prepay = v; }); } }) })
+      ].concat(c.tiers.map(function (t, i) {
+        return ui.item({ icon: "users", title: "Скидка от " + t[0] + " шт", right: step(t[1], { min: 0, max: 30, format: function (v) { return v + "%"; }, onChange: function (v) { upd(function (n) { n.tiers[i][1] = v; }); } }) });
+      })))),
+      ui.section("Промокоды", ui.group(c.promo.map(function (pr, i) {
+        return ui.item({ icon: "tag", title: pr.code, sub: "Скидка " + pr.pct + "% на набор", right: h("button", { class: "btn quiet sm", onclick: function () { upd(function (n) { n.promo.splice(i, 1); }); } }, "Удалить") });
+      }).concat([ui.item({ icon: "plus", title: "Добавить промокод", onClick: function () {
+        var d = { code: "", pct: 10 };
+        K.sheet.open({ title: "Новый промокод", body: ui.group([ui.field({ label: "Код", placeholder: "Например, MARCH8", onInput: function (v) { d.code = v; } }),
+          ui.field({ label: "Скидка, %", type: "number", value: "10", inputmode: "numeric", onInput: function (v) { d.pct = parseInt(v, 10) || 0; } })]),
+          actions: [{ label: "Сохранить", onClick: function () { if (!d.code.trim()) return; upd(function (n) { n.promo.push({ code: d.code.trim().toUpperCase(), pct: Math.max(1, Math.min(50, d.pct)) }); }); K.toast("Промокод добавлен"); } }] });
+      } })]))),
+      ui.section("Рассылка", ui.group(ui.item({ icon: "send", title: "Предзаказ к празднику", sub: "Напомнить клиентам до пика, пока есть интервалы", onClick: function () {
+        var txt = "Собираем новогодние наборы заранее: выберите дату и интервал доставки сейчас, пока они есть. Промокод GIFT10 даёт 10% до конца недели.";
+        K.sheet.open({ title: "Рассылка", text: "Получат клиенты и компании, которые заказывали через бота.", body: ui.group(ui.field({ label: "Сообщение", multiline: true, value: txt, onInput: function (v) { txt = v; } })),
+          actions: [{ label: "Отправить 412 клиентам", onClick: function () { K.haptic("success"); K.toast("Рассылка отправлена 412 клиентам"); } }] });
+      } }))),
+      ui.section(null, null, { foot: "Контакты для клиентов: " + PHONE + ", самовывоз " + PICKUP.addr + "." })
+    );
+  }
+
+  K.start({
+    id: "giftcraft",
+    name: "GiftCraft",
+    seed: seed,
+    client: {
+      tabs: [{ id: "catalog", label: "Подарки", icon: "gift" }, { id: "corp", label: "Компаниям", icon: "users" }, { id: "my", label: "Заказы", icon: "list" }],
+      screens: { catalog: scCatalog, set: scSet, checkout: scCheckout, done: scDone, corp: scCorp, brief: scBrief, briefdone: scBriefDone, my: scMy, myorder: scMyOrder }
+    },
+    owner: {
+      tabs: [{ id: "dash", label: "Сводка", icon: "chart" }, { id: "orders", label: "Заказы", icon: "list" }, { id: "inbox", label: "Уведомления", icon: "bell", badge: "inbox" }, { id: "settings", label: "Настройки", icon: "settings" }],
+      screens: { dash: scDash, orders: scOrders, oorder: scOOrder, inbox: scInbox, settings: scSettings }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

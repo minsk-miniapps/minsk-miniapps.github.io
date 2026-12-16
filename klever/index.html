@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Клевер Кидс — детский центр</title>
+<meta name="theme-color" content="#2c7a3a">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pangolin&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Showcase kit — shared base for Telegram Mini App showcases.
+   Surfaces follow the Telegram theme; identity comes from --brand,
+   --brand-ink, --font-display set per app. */
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --bg2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+  --section: var(--tg-theme-section-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #15171a);
+  --hint: var(--tg-theme-hint-color, #8a8f98);
+  --subtle: var(--tg-theme-subtitle-text-color, #6c717a);
+  --link: var(--tg-theme-link-color, #2a7bd6);
+  --section-head: var(--tg-theme-section-header-text-color, #6c717a);
+  --danger: var(--tg-theme-destructive-text-color, #d9483b);
+  --sep: color-mix(in srgb, var(--text) 9%, transparent);
+  --ok: #2f9e5b;
+  --wait: #c98a12;
+  --brand: #3d5afe;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 13%, var(--section));
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --pad: 16px;
+  --tabbar-h: 0px;
+  --mainbtn-h: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --bg: #17181b;
+    --bg2: #0f1012;
+    --section: #1f2125;
+    --text: #eef0f3;
+    --hint: #8b9099;
+    --subtle: #a3a8b1;
+    --link: #6aa9ff;
+    --section-head: #8b9099;
+    color-scheme: dark;
+  }
+}
+:root.tg-dark { color-scheme: dark; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg2);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+  font-variant-numeric: lining-nums;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar & role switch ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad);
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.topbar .brandmark {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.role {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--section); border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.role button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--subtle);
+}
+.role button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.demo-tag {
+  font-size: 11px; font-weight: 600; color: var(--hint);
+  padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sep);
+}
+
+/* ---------- screen scaffolding ---------- */
+.screen { padding: 4px 0 8px; animation: kit-in .22s ease-out; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+  margin: 8px var(--pad) 4px;
+}
+.screen-sub { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.pad { padding: 0 var(--pad); }
+.stack > * + * { margin-top: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--subtle); }
+.hint { color: var(--hint); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+
+/* ---------- sections & rows (Telegram-like grouped lists) ---------- */
+.section { margin: 18px 0 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 calc(var(--pad) + 4px) 6px;
+  color: var(--section-head); font-size: 13px; font-weight: 600;
+}
+.section-head a, .section-head button { color: var(--link); background: none; border: 0; font-size: 13px; font-weight: 600; padding: 0; }
+.group {
+  margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m);
+  overflow: hidden;
+}
+.section-foot { padding: 6px calc(var(--pad) + 4px) 0; color: var(--hint); font-size: 13px; }
+.item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; min-height: 48px;
+  background: none; border: 0; text-align: left;
+  position: relative;
+}
+.item + .item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  border-top: 1px solid var(--sep);
+}
+.group.plain .item + .item::before { left: 14px; }
+button.item:active { background: var(--sep); }
+.item .ico {
+  width: 28px; height: 28px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.item .ico svg { width: 17px; height: 17px; }
+.item .body { flex: 1; min-width: 0; }
+.item .title { font-weight: 550; }
+.item .sub { color: var(--subtle); font-size: 13px; margin-top: 1px; }
+.item .val { color: var(--subtle); font-size: 14px; white-space: nowrap; }
+.item .chev { color: var(--hint); width: 16px; height: 16px; flex: none; }
+
+/* ---------- pills, chips, segmented ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--sep); color: var(--subtle); white-space: nowrap;
+}
+.pill.new { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 18%, transparent); color: var(--wait); }
+.pill.cancel { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--section); color: var(--text); font-size: 14px; font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+.seg { display: flex; margin: 0 var(--pad); padding: 3px; background: var(--sep); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--subtle); }
+.seg button[aria-pressed="true"] { background: var(--section); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ---------- date strip & slots ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: none; width: 54px; padding: 8px 0 9px; border: 0; border-radius: var(--r-m);
+  background: var(--section); text-align: center; scroll-snap-align: start;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.day .dw { font-size: 12px; color: var(--hint); font-weight: 600; }
+.day .dw.tdy { font-size: 10.5px; letter-spacing: -.01em; }
+.day .dn { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.day .dm { font-size: 11px; color: var(--hint); }
+.day.off { opacity: .45; }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dm { color: inherit; opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; padding: 0 var(--pad); }
+.slot {
+  border: 0; padding: 10px 0; border-radius: 10px; background: var(--section);
+  font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--sep);
+}
+.slot[disabled] { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+.slot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+
+/* ---------- forms ---------- */
+.field { display: block; padding: 10px 14px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
+.field span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; margin-bottom: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0; background: transparent; padding: 2px 0; outline: none; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; margin: 1px 0 0; }
+
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--sep); border-radius: 999px; padding: 3px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--section); font-size: 18px; font-weight: 600; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--r-m); padding: 12px 16px; font-weight: 650; font-size: 15px;
+  background: var(--brand); color: var(--brand-ink);
+}
+.btn.block { width: 100%; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.ghost { background: var(--brand-soft); color: var(--brand); }
+.btn.quiet { background: var(--section); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.btn.danger { background: color-mix(in srgb, var(--danger) 12%, var(--section)); color: var(--danger); }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn[disabled] { opacity: .45; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+
+/* fallback main button (outside Telegram) */
+.mainbtn {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 30;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.mainbtn .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; padding: 15px; font-size: 16px; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--section) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--sep);
+}
+.tabbar-in { display: flex; width: 100%; max-width: 560px; }
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 4px 0 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 600; color: var(--hint); position: relative;
+}
+.tabbar button svg { width: 23px; height: 23px; }
+.tabbar button[aria-current="page"] { color: var(--brand); }
+.tabbar .badge {
+  position: absolute; top: 0; left: 50%; margin-left: 6px;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; line-height: 17px;
+}
+
+/* ---------- owner widgets ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 var(--pad); }
+.kpi { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.kpi .k-label { font-size: 13px; color: var(--subtle); }
+.kpi .k-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+.kpi .k-delta.down { color: var(--danger); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 14px 0; }
+.bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.bars .bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 3px; }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 35%, var(--section)); }
+.bars .bar b { font-size: 11px; font-weight: 600; color: var(--hint); }
+.bars-foot { display: flex; justify-content: space-between; padding: 8px 14px 12px; font-size: 13px; color: var(--subtle); }
+
+/* occupancy grid: rows = resources, columns = hours */
+.occ { overflow-x: auto; padding: 0 var(--pad); scrollbar-width: thin; }
+.occ table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.occ th { font-weight: 600; color: var(--hint); text-align: left; padding: 0 6px 0 0; white-space: nowrap; }
+.occ thead th { text-align: center; padding: 0; font-variant-numeric: tabular-nums; }
+.occ td { width: 30px; height: 30px; border-radius: 6px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.occ td.b { background: var(--brand); box-shadow: none; }
+.occ td.h { background: color-mix(in srgb, var(--wait) 55%, var(--section)); box-shadow: none; }
+.occ td.x { background: repeating-linear-gradient(45deg, var(--sep) 0 3px, transparent 3px 7px); }
+
+/* chat-notification preview (what the owner receives in Telegram) */
+.tgmsg {
+  margin: 0 var(--pad); padding: 10px 12px 8px; border-radius: 16px 16px 16px 4px;
+  background: var(--section); box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  font-size: 14px; white-space: pre-line; max-width: 92%;
+}
+.tgmsg .from { font-weight: 700; color: var(--link); font-size: 13px; margin-bottom: 2px; }
+.tgmsg .meta { text-align: right; font-size: 11px; color: var(--hint); margin-top: 2px; }
+.tgmsg-actions { display: flex; gap: 4px; margin: 4px var(--pad) 0; max-width: 92%; }
+.tgmsg-actions span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--section) 70%, var(--bg2)); color: var(--link); }
+
+/* ---------- sheet, toast, empty ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.38); animation: kit-fade .18s ease-out; }
+@keyframes kit-fade { from { opacity: 0; } }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-width: 560px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  animation: kit-up .24s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes kit-up { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+.sheet h3 { font-family: var(--font-display); font-size: 20px; margin: 4px var(--pad) 4px; letter-spacing: -0.01em; }
+.sheet .sheet-text { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.sheet .sheet-actions { display: grid; gap: 8px; padding: 14px var(--pad) 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 70; max-width: calc(100% - 32px);
+  background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  animation: kit-up .2s ease-out;
+}
+.empty { text-align: center; padding: 28px var(--pad); color: var(--subtle); }
+.empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+.success { text-align: center; padding: 26px var(--pad) 8px; }
+.success .mark {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok);
+  animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes kit-pop { from { transform: scale(.6); opacity: 0; } }
+.success .mark svg { width: 32px; height: 32px; }
+.success h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+
+.summary { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 4px 14px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.summary div + div { border-top: 1px solid var(--sep); }
+.summary div span:first-child { color: var(--subtle); }
+.summary div span:last-child { text-align: right; font-weight: 550; }
+.summary .total span { font-weight: 700 !important; font-size: 16px; color: var(--text) !important; }
+
+.notice {
+  margin: 12px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--brand-soft); color: var(--text); font-size: 13px;
+}
+.demo-foot { text-align: center; color: var(--hint); font-size: 12px; padding: 22px var(--pad) 0; }
+.demo-foot button { background: none; border: 0; color: var(--link); font-size: 12px; padding: 4px; }
+
+/* ---- app ---- */
+/* Pangolin draws « » as single ‹ ›: take guillemets from a system font */
+@font-face { font-family: "KvQuotes"; src: local("Golos Text"), local("Helvetica Neue"), local("Arial"), local("Roboto"), local("DejaVu Sans"); unicode-range: U+AB, U+BB; }
+:root {
+  --brand: #2e6b14;
+  --brand-ink: #ffffff;
+  --sun: #fec10b;
+  --font-display: "KvQuotes", "Pangolin", "Golos Text", cursive;
+  --paper: #fffdf5;
+  --grid: rgba(33, 120, 255, .13);
+  --margin: rgba(226, 70, 60, .45);
+  --kv-ink: #1f2a17;
+  --kv-mute: #66705c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) { --brand: #8fd06a; --brand-ink: #10240a; --paper: #1d2420; --grid: rgba(120, 170, 255, .1); --margin: rgba(255, 110, 100, .35); --kv-ink: #eef5e8; --kv-mute: #a9b5a0; }
+}
+:root.tg-dark { --brand: #8fd06a; --brand-ink: #10240a; --paper: #1d2420; --grid: rgba(120, 170, 255, .1); --margin: rgba(255, 110, 100, .35); --kv-ink: #eef5e8; --kv-mute: #a9b5a0; }
+
+.topbar .brandmark { font-weight: 400; font-size: 22px; }
+.screen-title, .sheet h3, .success h2 { font-weight: 400; letter-spacing: 0; }
+.screen-title { font-size: 28px; }
+.kpi .k-value { font-family: var(--font-body); font-weight: 700; font-size: 23px; letter-spacing: -.02em; }
+
+/* ---------- hero: the week in a squared exercise book (signature) ---------- */
+.kv-hero { margin: 6px var(--pad) 0; padding: 16px 14px 14px 30px; border-radius: 6px 22px 22px 6px; color: var(--kv-ink); position: relative;
+  background-color: var(--paper);
+  background-image: linear-gradient(90deg, transparent 21px, var(--margin) 21px, var(--margin) 22.5px, transparent 22.5px),
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 14px 14px, 14px 14px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 14px 30px -18px rgba(46, 107, 20, .5), inset 6px 0 0 -2px rgba(0, 0, 0, .04); }
+.kv-hero::before { content: ""; position: absolute; left: 7px; top: 22px; bottom: 22px; width: 6px;
+  background: radial-gradient(circle, var(--bg2) 0 2.6px, transparent 3px) 0 0 / 6px 26px repeat-y; }
+.kv-hh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.kv-hh h1 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.05; margin: 0; }
+.kv-hh p { margin: 4px 0 0; font-size: 13px; color: var(--kv-mute); }
+.kv-badge { flex: none; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border-radius: 14px; background: var(--sun); color: #2b2100;
+  font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; transform: rotate(3deg); box-shadow: 0 4px 10px -4px rgba(150, 100, 0, .6); }
+.kv-badge small { font-size: 11px; font-weight: 600; }
+.kv-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 14px; }
+.kv-col { min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
+.kv-col.today { background: color-mix(in srgb, var(--sun) 22%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sun) 80%, transparent); }
+.kv-col.past .kv-dh { opacity: .5; }
+.kv-dh { text-align: center; padding: 4px 0 2px; }
+.kv-dh b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 15px; }
+.kv-dh small { font-size: 11px; color: var(--kv-mute); font-variant-numeric: tabular-nums; }
+.kv-cell { position: relative; height: 104px; margin: 6px 1px 8px; }
+.kv-st { position: absolute; left: -2px; right: -2px; transform: translateY(-4px) rotate(var(--r)); padding: 9px 1px 5px; border-radius: 6px; text-align: center;
+  background: var(--c); color: #fff; box-shadow: 0 3px 6px -2px rgba(0, 0, 0, .35); line-height: 1.1; }
+.kv-st i { position: absolute; left: 50%; top: -5px; width: 26px; height: 10px; margin-left: -13px; transform: rotate(-4deg); border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .7) 0 3px, rgba(255, 255, 255, .45) 3px 6px); box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
+.kv-st b { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
+.kv-st span { display: block; font-size: 9px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: clip; opacity: .95; }
+.kv-st.trial { background: var(--paper); color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); border: 0; }
+.kv-st.trial i { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 40%, transparent) 0 3px, color-mix(in srgb, var(--c) 20%, transparent) 3px 6px); }
+.kv-st.mc { border-radius: 50% 50% 6px 6px; }
+.kv-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 9%, var(--paper)); }
+.kv-foot > div { flex: 1; min-width: 0; }
+.kv-foot b { display: block; font-size: 15px; }
+.kv-foot span { display: block; font-size: 12px; color: var(--kv-mute); }
+
+/* ---------- prices by age ---------- */
+.kv-ages { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.kv-ages::-webkit-scrollbar { display: none; }
+.kv-ages button { flex: none; width: 52px; height: 58px; border: 0; border-radius: 18px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.kv-ages b { font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1; }
+.kv-ages small { font-size: 11px; color: var(--hint); }
+.kv-ages button[aria-pressed="true"] { background: var(--sun); color: #2b2100; box-shadow: 0 6px 12px -6px rgba(150, 100, 0, .7); transform: translateY(-1px); }
+.kv-ages button[aria-pressed="true"] small { color: #5b4700; }
+.kv-list { display: grid; gap: 10px; padding: 8px var(--pad) 0; }
+.kv-card { position: relative; border: 0; text-align: left; padding: 14px 14px 12px 18px; border-radius: 18px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); overflow: hidden; }
+.kv-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+.kv-ct { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kv-ct b { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.15; }
+.kv-ct span { flex: none; font-size: 12px; font-weight: 700; color: var(--c); }
+.kv-card p { margin: 4px 0 8px; font-size: 13px; color: var(--subtle); }
+.kv-pr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.kv-pr strong { font-size: 19px; font-variant-numeric: tabular-nums; }
+.kv-pr small { font-size: 12px; color: var(--subtle); }
+.kv-pr em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--sun) 35%, transparent); color: var(--text); margin-left: auto; }
+.kv-pr em.ask { margin-left: 0; background: var(--sep); color: var(--subtle); }
+.kv-pr em.kv-in { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); }
+
+/* ---------- course ---------- */
+.kv-ban { margin: 6px var(--pad) 0; padding: 18px 16px; border-radius: 20px; color: #fff; display: flex; flex-direction: column; gap: 4px;
+  background: radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, .28), transparent 60%), var(--c); }
+.kv-ban b { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; }
+.kv-ban span { font-size: 13px; opacity: .9; }
+.kv-g[aria-pressed="true"] { background: color-mix(in srgb, var(--brand) 9%, var(--section)); box-shadow: inset 3px 0 0 var(--brand); }
+.kv-g[disabled] { opacity: .5; }
+.kv-seats { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.kv-seats i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.3px var(--sep); }
+.kv-seats i.on { background: var(--brand); box-shadow: none; }
+.kv-seats small { margin-left: 4px; font-size: 12px; color: var(--subtle); font-weight: 600; min-width: 34px; text-align: right; }
+
+/* ---------- events ---------- */
+.kv-mcs { display: grid; gap: 10px; padding: 0 var(--pad); }
+.kv-mc { display: flex; gap: 0; border: 0; padding: 0; text-align: left; border-radius: 18px; overflow: hidden; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.kv-mc[disabled] { opacity: .5; }
+.kv-md { width: 74px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 0; color: #fff; background: var(--c); position: relative; }
+.kv-md::after { content: ""; position: absolute; right: -5px; top: 0; bottom: 0; width: 10px; background: radial-gradient(circle at 5px 6px, var(--section) 3px, transparent 3.5px) 0 0 / 10px 12px repeat-y; }
+.kv-md b { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1; }
+.kv-md small { font-size: 12px; opacity: .9; }
+.kv-md span { margin-top: 4px; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .22); }
+.kv-mb { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kv-mb b { font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+.kv-mb span { font-size: 13px; color: var(--subtle); }
+.kv-mb em { font-style: normal; font-size: 13px; font-weight: 700; margin-top: 2px; }
+.kv-camp { margin: 18px var(--pad) 0; padding: 16px; border-radius: 20px; color: #13240b;
+  background: radial-gradient(80% 100% at 100% 0%, rgba(255, 255, 255, .55), transparent 60%), linear-gradient(160deg, #ffd64a, var(--sun)); }
+.kv-ch b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+.kv-ch span { display: block; font-size: 13px; color: #4a3d08; margin-top: 2px; }
+.kv-shift { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+.kv-shift > div { flex: 1; min-width: 0; }
+.kv-shift b { display: block; font-size: 15px; }
+.kv-shift span { font-size: 12px; color: #5b4c10; }
+.kv-shift .btn { background: #2e6b14; color: #fff; }
+.kv-camp p { margin: 10px 0 0; font-size: 12px; color: #4a3d08; }
+
+/* ---------- owner ---------- */
+.item .ico:has(> .kv-dot) { background: none; }
+.kv-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+.kv-fun { padding: 12px 14px; display: grid; gap: 10px; }
+.kv-fr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; }
+.kv-fr i { grid-column: 1 / -1; grid-row: 2; display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, var(--sun))); min-width: 8px; }
+.kv-fr b { font-variant-numeric: tabular-nums; }
+.kv-tg { width: 22px; height: 22px; accent-color: var(--brand); flex: none; }
+.kv-oh { margin-top: 8px; }
+.kv-oh h2 { font-family: var(--font-display); font-weight: 400; font-size: 25px; line-height: 1.1; margin: 0; }
+.kv-oh > p { margin: 2px 0 10px; font-size: 13px; color: var(--kv-mute); }
+.kv-ofun { display: grid; gap: 8px; margin-bottom: 10px; }
+.kv-ofun > div { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; }
+.kv-ofun b { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.kv-ofun span { position: relative; font-size: 13px; font-weight: 600; padding: 5px 0; }
+.kv-ofun i { position: absolute; left: -4px; top: 3px; bottom: 3px; z-index: -1; border-radius: 3px 10px 4px 8px / 8px 4px 10px 3px; background: color-mix(in srgb, var(--sun) 70%, transparent); transform: rotate(-.6deg); }
+.kv-ofun > div:nth-child(2) i { background: color-mix(in srgb, var(--sun) 45%, transparent); }
+.kv-ofun > div:nth-child(3) i { background: color-mix(in srgb, #8fd06a 55%, transparent); }
+.kv-ofun span { isolation: isolate; }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Showcase kit — Telegram Mini App showcases with a client view and an owner view.
+   Works inside Telegram (WebApp API) and in a normal browser (fallback UI). */
+(function () {
+  "use strict";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var isTG = !!(tg && tg.platform && tg.platform !== "unknown");
+  var qs = new URLSearchParams(location.search);
+  var canSendData = isTG && qs.get("via") === "kb";
+
+  /* ---------------- DOM helper ---------------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") { for (var sk in v) { if (v[sk] == null) continue; if (sk.indexOf("--") === 0) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+        else if (k === "html") el.innerHTML = v;
+        else if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    kids.forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) return append(el, c);
+      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+  }
+
+  /* ---------------- icons (24px stroke) ---------------- */
+  var ICONS = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+    users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.6 14.9c1.9.6 3.1 2.1 3.6 4.6"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    back: '<path d="m15 5-7 7 7 7"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+    gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-5.5-3.8-5.5-1.5 0 1.6 2.6 1.5 5.5 1.5zm0 0c1.5-3.5 5.5-3.8 5.5-1.5 0 1.6-2.6 1.5-5.5 1.5z"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4M4 16.5h16M4 16.5V19h3v-2.5M17 16.5V19h3v-2.5M4 12.5h16"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2.4-2 3-4.5 2.2C10 20 8 19.4 8 17z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><circle cx="16" cy="13.8" r="1.2"/>',
+    ticket: '<path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
+    dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-4.2 4.2-6.4 4.2-10.3 2.7 1.6 4.4 4 4.4 6.3 1-.6 1.6-1.6 1.8-2.8 1.6 1.5 2.6 3.7 2.6 6.4 0 3.8-2.6 6.6-6.5 6.6z"/>',
+    message: '<path d="M4 5.5h16v11H9l-5 4z"/>'
+  };
+  function icon(name, cls) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    s.innerHTML = ICONS[name] || ICONS.spark;
+    return s;
+  }
+
+  /* ---------------- formatting ---------------- */
+  var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  var DOW_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  var MON = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"];
+  var MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDate(d) { return d instanceof Date ? d : typeof d === "string" ? parseKey(d) : new Date(d); }
+  function dkey(d) { d = toDate(d); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { d = new Date(toDate(d)); d.setDate(d.getDate() + n); return d; }
+  function days(n, from) { var s = from ? toDate(from) : today(), out = []; for (var i = 0; i < (n || 14); i++) out.push(addDays(s, i)); return out; }
+  var fmt = {
+    money: function (n, cur) {
+      var s = Math.round(n * 100) / 100;
+      var str = (s % 1 ? s.toFixed(2).replace(".", ",") : String(s)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return str + " " + (cur || "BYN");
+    },
+    time: function (h, m) { return pad2(h % 24) + ":" + pad2(m || 0); },
+    hour: function (x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return pad2(h % 24) + ":" + pad2(m); },
+    date: function (d) { d = toDate(d); return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return d.getDate() + " " + MON_FULL[d.getMonth()] + ", " + DOW_LONG[d.getDay()]; },
+    rel: function (d) {
+      var diff = Math.round((toDate(d) - today()) / 864e5);
+      if (diff === 0) return "сегодня";
+      if (diff === 1) return "завтра";
+      if (diff === -1) return "вчера";
+      return fmt.date(d);
+    },
+    ago: function (ts) {
+      var m = Math.round((Date.now() - ts) / 6e4);
+      if (m < 1) return "только что";
+      if (m < 60) return m + " мин назад";
+      var hh = Math.round(m / 60);
+      if (hh < 24) return hh + " ч назад";
+      return fmt.date(ts);
+    },
+    plural: function (n, forms) {
+      var a = Math.abs(n) % 100, b = a % 10;
+      return forms[a > 10 && a < 20 ? 2 : b > 1 && b < 5 ? 1 : b === 1 ? 0 : 2];
+    },
+    n: function (n, forms) { return n + " " + fmt.plural(n, forms); }
+  };
+
+  /* ---------------- storage ---------------- */
+  var NS = "sc:";
+  var mem = {};
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(NS + k); return v === null ? def : JSON.parse(v); }
+      catch (e) { return k in mem ? mem[k] : def; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    clear: function () {
+      mem = {};
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS) === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+  };
+  function uid() { return Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6); }
+  var db = {
+    list: function (c, filter) { var a = store.get("db:" + c, []); return filter ? a.filter(filter) : a; },
+    get: function (c, id) { return db.list(c).find(function (x) { return x.id === id; }); },
+    add: function (c, obj) {
+      var a = db.list(c);
+      var rec = Object.assign({ id: uid(), createdAt: Date.now() }, obj);
+      a.unshift(rec);
+      store.set("db:" + c, a);
+      return rec;
+    },
+    put: function (c, arr) { store.set("db:" + c, arr); },
+    update: function (c, id, patch) {
+      var a = db.list(c), rec = null;
+      a = a.map(function (x) { if (x.id === id) { rec = Object.assign({}, x, patch); return rec; } return x; });
+      store.set("db:" + c, a);
+      return rec;
+    },
+    remove: function (c, id) { store.set("db:" + c, db.list(c).filter(function (x) { return x.id !== id; })); }
+  };
+
+  /* ---------------- haptics, toast ---------------- */
+  function haptic(kind) {
+    if (!isTG || !tg.HapticFeedback) return;
+    try {
+      if (kind === "success" || kind === "error" || kind === "warning") tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === "select") tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    } catch (e) {}
+  }
+  var toastTimer;
+  function toast(text, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = h("div", { class: "toast", role: "status" }, text);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 2400);
+  }
+
+  /* ---------------- sheet / confirm ---------------- */
+  var sheetEls = null;
+  function closeSheet() {
+    if (!sheetEls) return;
+    sheetEls.forEach(function (e) { e.remove(); });
+    sheetEls = null;
+    syncBack();
+  }
+  function openSheet(opts) {
+    closeSheet();
+    var bd = h("div", { class: "backdrop", onclick: function () { if (opts.dismissible !== false) { closeSheet(); if (opts.onDismiss) opts.onDismiss(); } } });
+    var body = typeof opts.body === "function" ? opts.body() : opts.body;
+    var sh = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": opts.title || "Окно" },
+      h("div", { class: "grab" }),
+      opts.title ? h("h3", null, opts.title) : null,
+      opts.text ? h("p", { class: "sheet-text" }, opts.text) : null,
+      body || null,
+      opts.actions ? h("div", { class: "sheet-actions" }, opts.actions.map(function (a) {
+        return h("button", { class: "btn block " + (a.kind || ""), onclick: function () { if (a.keepOpen !== true) closeSheet(); if (a.onClick) a.onClick(); } }, a.label);
+      })) : null
+    );
+    document.body.appendChild(bd);
+    document.body.appendChild(sh);
+    sheetEls = [bd, sh];
+    syncBack();
+    return sh;
+  }
+  function confirmDlg(o) {
+    return new Promise(function (res) {
+      openSheet({
+        title: o.title, text: o.text,
+        onDismiss: function () { res(false); },
+        actions: [
+          { label: o.ok || "Подтвердить", kind: o.danger ? "danger" : "", onClick: function () { haptic(o.danger ? "warning" : "light"); res(true); } },
+          { label: o.cancel || "Отмена", kind: "quiet", onClick: function () { res(false); } }
+        ]
+      });
+    });
+  }
+
+  /* ---------------- demo payment ---------------- */
+  function pay(o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var methods = [
+        { id: "card", icon: "card", title: "Банковская карта", sub: "Visa, Mastercard, Белкарт через bePaid" },
+        { id: "erip", icon: "wallet", title: "ЕРИП", sub: "Счёт придёт в интернет-банк" }
+      ];
+      if (o.onSite) methods.push({ id: "onsite", icon: "home", title: o.onSiteLabel || "Оплачу на месте", sub: o.onSiteSub || "Бронь держится до подтверждения администратором" });
+      var sh = openSheet({
+        title: o.title || "Оплата",
+        text: (o.purpose ? o.purpose + ". " : "") + "К оплате " + fmt.money(o.amount || 0) + ".",
+        onDismiss: function () { res({ ok: false }); },
+        body: h("div", null,
+          h("div", { class: "group" }, methods.map(function (m) {
+            return h("button", { class: "item", onclick: function () { choose(m); } },
+              h("span", { class: "ico" }, icon(m.icon)),
+              h("span", { class: "body" }, h("div", { class: "title" }, m.title), h("div", { class: "sub" }, m.sub)),
+              icon("chevron", "chev"));
+          })),
+          h("p", { class: "section-foot" }, "Демо-оплата: деньги не списываются. В рабочей версии здесь подключается bePaid или ЕРИП.")
+        )
+      });
+      function choose(m) {
+        haptic("light");
+        if (m.id === "onsite") { closeSheet(); res({ ok: true, method: m.id, paid: false }); return; }
+        sh.querySelector(".group").replaceWith(h("div", { class: "empty" }, h("b", null, m.id === "erip" ? "Выставляем счёт в ЕРИП…" : "Проводим оплату…"), "Обычно это занимает пару секунд"));
+        setTimeout(function () { closeSheet(); haptic("success"); res({ ok: true, method: m.id, paid: true }); }, 1100);
+      }
+    });
+  }
+
+  /* ---------------- phone ---------------- */
+  function requestPhone() {
+    return new Promise(function (res) {
+      if (isTG && tg.requestContact) {
+        try {
+          tg.requestContact(function (sent, ev) {
+            var p = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+            res(sent ? (p ? "+" + String(p).replace(/^\+/, "") : "номер передан") : null);
+          });
+          return;
+        } catch (e) {}
+      }
+      res("+375 29 123-45-67");
+    });
+  }
+  function user() {
+    var u = isTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return u ? { name: [u.first_name, u.last_name].filter(Boolean).join(" "), first: u.first_name, username: u.username } : { name: "Анна", first: "Анна", username: null };
+  }
+
+  /* ---------------- main button ---------------- */
+  var mainHandler = null, mainEl = null;
+  function brandColor() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+  }
+  function brandInk() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : "#ffffff";
+  }
+  var main = {
+    set: function (text, onClick, opt) {
+      opt = opt || {};
+      mainHandler = function () { if (opt.disabled) return; haptic("medium"); onClick(); };
+      if (isTG) {
+        try {
+          tg.MainButton.offClick(main._tgHandler);
+          main._tgHandler = function () { mainHandler && mainHandler(); };
+          tg.MainButton.onClick(main._tgHandler);
+          var p = { text: text, is_visible: true, is_active: !opt.disabled };
+          var c = brandColor();
+          if (c) { p.color = c; p.text_color = brandInk(); }
+          tg.MainButton.setParams(p);
+          return;
+        } catch (e) {}
+      }
+      if (!mainEl) { mainEl = h("div", { class: "mainbtn" }); document.body.appendChild(mainEl); }
+      mainEl.innerHTML = "";
+      mainEl.appendChild(h("button", { class: "btn", disabled: !!opt.disabled, onclick: function () { mainHandler && mainHandler(); } }, text));
+      mainEl.style.display = "";
+      document.documentElement.style.setProperty("--mainbtn-h", "68px");
+    },
+    hide: function () {
+      mainHandler = null;
+      if (isTG) { try { tg.MainButton.hide(); tg.MainButton.offClick(main._tgHandler); } catch (e) {} }
+      if (mainEl) mainEl.style.display = "none";
+      document.documentElement.style.setProperty("--mainbtn-h", "0px");
+    },
+    loading: function (on) {
+      if (isTG) { try { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); } catch (e) {} }
+      if (mainEl) { var b = mainEl.querySelector("button"); if (b) b.disabled = !!on; }
+    },
+    _tgHandler: null
+  };
+
+  /* ---------------- app / router ---------------- */
+  var APP = null;
+  var S = { role: "client", stack: [], tab: null };
+
+  function roleDef() { return APP[S.role]; }
+  function detectRole() {
+    var r = qs.get("role");
+    var sp = isTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (!r && sp && /owner/i.test(sp)) r = "owner";
+    if (r === "owner" || r === "client") return r;
+    return store.get("role", "client");
+  }
+  function resetStack() {
+    var d = roleDef();
+    S.tab = d.tabs ? d.tabs[0].id : d.home;
+    S.stack = [{ name: S.tab, params: {}, state: {} }];
+  }
+  function setRole(r) {
+    if (r === S.role) return;
+    S.role = r;
+    store.set("role", r);
+    haptic("select");
+    resetStack();
+    render(true);
+  }
+  function go(name, params) {
+    haptic("light");
+    S.stack.push({ name: name, params: params || {}, state: {} });
+    render(true);
+  }
+  function back() {
+    if (sheetEls) { closeSheet(); return; }
+    if (S.stack.length > 1) { S.stack.pop(); render(true); }
+  }
+  function home() { resetStack(); render(true); }
+  function setTab(id) {
+    if (S.tab === id && S.stack.length === 1) return;
+    haptic("select");
+    S.tab = id;
+    S.stack = [{ name: id, params: {}, state: {} }];
+    render(true);
+  }
+  function syncBack() {
+    var show = S.stack.length > 1 || !!sheetEls;
+    if (isTG && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  function unread() { return db.list("inbox", function (m) { return !m.read; }).length; }
+
+  function topbar() {
+    var showBack = !isTG && S.stack.length > 1;
+    return h("header", { class: "topbar" },
+      showBack ? h("button", { class: "btn quiet sm", "aria-label": "Назад", onclick: back, style: { padding: "6px 8px" } }, icon("back")) : null,
+      h("div", { class: "brandmark" }, APP.name),
+      h("div", { class: "role", role: "group", "aria-label": "Режим просмотра" },
+        h("button", { "aria-pressed": S.role === "client" ? "true" : "false", onclick: function () { setRole("client"); } }, "Клиент"),
+        h("button", { "aria-pressed": S.role === "owner" ? "true" : "false", onclick: function () { setRole("owner"); } }, "Владелец")
+      )
+    );
+  }
+  function tabbar() {
+    var d = roleDef();
+    if (!d.tabs || S.stack.length > 1) { document.documentElement.style.setProperty("--tabbar-h", "0px"); return null; }
+    document.documentElement.style.setProperty("--tabbar-h", "60px");
+    var n = unread();
+    return h("nav", { class: "tabbar", "aria-label": "Разделы" }, h("div", { class: "tabbar-in" }, d.tabs.map(function (t) {
+      return h("button", { "aria-current": S.tab === t.id ? "page" : null, onclick: function () { setTab(t.id); } },
+        icon(t.icon), t.label,
+        t.badge === "inbox" && n ? h("span", { class: "badge" }, n) : null);
+    })));
+  }
+  function demoFoot() {
+    return h("div", { class: "demo-foot" },
+      "Демо-версия для показа. Данные примерные, оплата не списывается. ",
+      h("button", { onclick: function () {
+        confirmDlg({ title: "Сбросить демо?", text: "Все тестовые брони и изменения удалятся, вернутся исходные примеры.", ok: "Сбросить", danger: true })
+          .then(function (y) { if (y) { store.clear(); seed(); resetStack(); render(true); toast("Демо-данные сброшены"); } });
+      } }, "Сбросить демо-данные"));
+  }
+
+  var root;
+  function render(scrollTop) {
+    var y = window.scrollY;
+    closeSheet();
+    main.hide();
+    var entry = S.stack[S.stack.length - 1];
+    var fn = roleDef().screens[entry.name];
+    var node;
+    try {
+      node = fn ? fn(entry.params, entry.state) : h("div", { class: "empty" }, "Экран не найден: " + entry.name);
+    } catch (e) {
+      console.error(e);
+      node = h("div", { class: "empty" }, h("b", null, "Ошибка экрана"), String(e && e.message || e));
+    }
+    var wrap = h("main", { class: "screen" }, node, S.stack.length === 1 ? demoFoot() : null);
+    root.innerHTML = "";
+    root.appendChild(topbar());
+    root.appendChild(wrap);
+    var oldTab = document.querySelector(".tabbar");
+    if (oldTab) oldTab.remove();
+    var tb = tabbar();
+    if (tb) document.body.appendChild(tb);
+    syncBack();
+    window.scrollTo(0, scrollTop ? 0 : y);
+  }
+  function refresh() { render(false); }
+
+  function seed() {
+    if (store.get("seeded:" + APP.id)) return;
+    if (APP.seed) APP.seed(db, { today: today, addDays: addDays, dkey: dkey, uid: uid });
+    store.set("seeded:" + APP.id, true);
+  }
+
+  /* owner notification: stored in inbox, shown to owner; optionally sent to chat */
+  function notify(n) {
+    return db.add("inbox", Object.assign({ read: false }, n));
+  }
+  function sendToChat(payload) {
+    if (!canSendData) return false;
+    try { tg.sendData(JSON.stringify(Object.assign({ app: APP.id }, payload)).slice(0, 4000)); return true; }
+    catch (e) { return false; }
+  }
+
+  function start(app) {
+    APP = app;
+    NS = "sc:" + app.id + ":";
+    root = document.getElementById("app");
+    if (isTG) {
+      document.documentElement.classList.add("tg");
+      if (tg.colorScheme === "dark") document.documentElement.classList.add("tg-dark");
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+      try { tg.BackButton.onClick(back); } catch (e) {}
+      try { tg.onEvent("themeChanged", function () { document.documentElement.classList.toggle("tg-dark", tg.colorScheme === "dark"); }); } catch (e) {}
+    }
+    seed();
+    S.role = detectRole();
+    store.set("role", S.role);
+    resetStack();
+    render(true);
+  }
+
+  /* ---------------- UI building blocks ---------------- */
+  var STATUS = {
+    new: ["Новая", "new"], confirmed: ["Подтверждена", "ok"], paid: ["Оплачено", "ok"],
+    pending: ["Ждёт оплаты", "wait"], wait: ["Ждёт ответа", "wait"], cancelled: ["Отменена", "cancel"],
+    done: ["Завершена", ""], noshow: ["Не пришёл", "cancel"], waitlist: ["Лист ожидания", "wait"],
+    active: ["Активен", "ok"], expired: ["Истёк", "cancel"], ready: ["Готово", "ok"], inwork: ["В работе", "wait"]
+  };
+  var ui = {
+    title: function (t, sub) { return [h("h1", { class: "screen-title" }, t), sub ? h("p", { class: "screen-sub" }, sub) : null]; },
+    section: function (title, kids, o) {
+      o = o || {};
+      return h("section", { class: "section" },
+        title || o.action ? h("div", { class: "section-head" }, h("span", null, title || ""),
+          o.action ? h("button", { onclick: o.action.onClick }, o.action.label) : null) : null,
+        kids, o.foot ? h("p", { class: "section-foot" }, o.foot) : null);
+    },
+    group: function (kids, o) { return h("div", { class: "group" + (o && o.plain ? " plain" : "") }, kids); },
+    item: function (o) {
+      var tag = o.onClick ? "button" : "div";
+      return h(tag, { class: "item", onclick: o.onClick ? function () { o.onClick(); } : null },
+        o.icon ? h("span", { class: "ico", style: o.iconStyle || null }, typeof o.icon === "string" ? icon(o.icon) : o.icon) : null,
+        h("span", { class: "body" },
+          h("div", { class: "title" }, o.title),
+          o.sub ? h("div", { class: "sub" }, o.sub) : null),
+        o.pill ? ui.pill(o.pill[0], o.pill[1]) : null,
+        o.status ? ui.status(o.status) : null,
+        o.val !== undefined && o.val !== null ? h("span", { class: "val num" }, o.val) : null,
+        o.right || null,
+        o.onClick && o.chev !== false ? icon("chevron", "chev") : null);
+    },
+    pill: function (t, kind) { return h("span", { class: "pill " + (kind || "") }, t); },
+    status: function (s) { var x = STATUS[s] || [s, ""]; return ui.pill(x[0], x[1]); },
+    chips: function (opts, value, onChange) {
+      return h("div", { class: "chips", role: "group" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    seg: function (opts, value, onChange) {
+      return h("div", { class: "seg", role: "group" }, opts.map(function (o) {
+        return h("button", { "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    days: function (o) {
+      var list = days(o.count || 14, o.from);
+      var strip = h("div", { class: "days", role: "group", "aria-label": "Дата" });
+      setTimeout(function () {
+        var on = strip.querySelector('[aria-pressed="true"]');
+        if (on && on.offsetLeft + on.offsetWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - 16;
+      }, 0);
+      return append(strip, [list.map(function (d) {
+        var k = dkey(d), off = o.isOff ? o.isOff(d) : false;
+        return h("button", { class: "day" + (off ? " off" : ""), disabled: off, "aria-pressed": k === o.value ? "true" : "false",
+          onclick: function () { haptic("select"); o.onPick(k); } },
+          (k === dkey(today()) ? h("div", { class: "dw tdy" }, "сегодня") : h("div", { class: "dw" }, DOW[d.getDay()])),
+          h("div", { class: "dn" }, d.getDate()),
+          h("div", { class: "dm" }, MON[d.getMonth()]));
+      })]) || strip;
+    },
+    slots: function (list, value, onPick) {
+      return h("div", { class: "slots" }, list.map(function (s) {
+        return h("button", { class: "slot", disabled: !!s.disabled, "aria-pressed": s.id === value ? "true" : "false",
+          onclick: function () { haptic("select"); onPick(s.id); } }, s.label);
+      }));
+    },
+    field: function (o) {
+      var input;
+      if (o.options) {
+        input = h("select", { onchange: function (e) { o.onInput && o.onInput(e.target.value); } },
+          o.options.map(function (op) { var v = typeof op === "string" ? op : op.id; return h("option", { value: v, selected: v === o.value }, typeof op === "string" ? op : op.label); }));
+      } else if (o.multiline) {
+        input = h("textarea", { placeholder: o.placeholder || "", oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+        input.value = o.value || "";
+      } else {
+        input = h("input", { type: o.type || "text", value: o.value || "", placeholder: o.placeholder || "", inputmode: o.inputmode || null,
+          oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+      }
+      return h("label", { class: "field" }, h("span", null, o.label), input);
+    },
+    check: function (label, checked, onChange) {
+      return h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!checked, onchange: function (e) { onChange(e.target.checked); } }), h("span", null, label));
+    },
+    stepper: function (value, o) {
+      o = o || {};
+      var min = o.min === undefined ? 0 : o.min, max = o.max === undefined ? 99 : o.max;
+      return h("span", { class: "stepper" },
+        h("button", { "aria-label": "Меньше", disabled: value <= min, onclick: function () { haptic("select"); o.onChange(Math.max(min, value - (o.step || 1))); } }, "−"),
+        h("output", null, o.format ? o.format(value) : value),
+        h("button", { "aria-label": "Больше", disabled: value >= max, onclick: function () { haptic("select"); o.onChange(Math.min(max, value + (o.step || 1))); } }, "+"));
+    },
+    kpis: function (arr) {
+      return h("div", { class: "kpis" }, arr.map(function (k) {
+        return h("div", { class: "kpi" }, h("div", { class: "k-label" }, k.label), h("div", { class: "k-value" }, k.value),
+          k.delta ? h("div", { class: "k-delta" + (k.down ? " down" : "") }, k.delta) : null);
+      }));
+    },
+    bars: function (arr, o) {
+      var max = Math.max.apply(null, arr.map(function (a) { return a.value; }).concat([1]));
+      return h("div", { class: "group" },
+        h("div", { class: "bars" }, arr.map(function (a) {
+          return h("div", { class: "bar" + (a.dim ? " dim" : ""), title: a.label + ": " + a.value },
+            h("i", { style: { height: Math.round((a.value / max) * 100) + "%" } }), h("b", null, a.label));
+        })),
+        o && o.foot ? h("div", { class: "bars-foot" }, h("span", null, o.foot[0]), h("span", { class: "strong" }, o.foot[1])) : null);
+    },
+    occ: function (o) {
+      return h("div", { class: "occ" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", null, ""), o.cols.map(function (c) { return h("th", null, c); }))),
+        h("tbody", null, o.rows.map(function (r) {
+          return h("tr", null, h("th", null, r.label), r.cells.map(function (c, i) {
+            return h("td", { class: c || "", title: r.label + ", " + o.cols[i] });
+          }));
+        }))));
+    },
+    summary: function (rows, total) {
+      return h("div", { class: "summary" }, rows.map(function (r) { return h("div", null, h("span", null, r[0]), h("span", null, r[1])); }),
+        total ? h("div", { class: "total" }, h("span", null, total[0]), h("span", { class: "num" }, total[1])) : null);
+    },
+    success: function (o) {
+      return h("div", { class: "success" }, h("div", { class: "mark" }, icon("check")), h("h2", null, o.title), o.text ? h("p", { class: "muted" }, o.text) : null);
+    },
+    empty: function (title, text) { return h("div", { class: "empty" }, h("b", null, title), text || ""); },
+    tgMessage: function (o) {
+      return [h("div", { class: "tgmsg" }, h("div", { class: "from" }, o.from || (APP.name + " Bot")), o.text, h("div", { class: "meta" }, o.time || "сейчас")),
+        o.actions ? h("div", { class: "tgmsg-actions" }, o.actions.map(function (a) { return h("span", null, a); })) : null];
+    },
+    notice: function (text) { return h("div", { class: "notice" }, text); },
+    chatButton: function (payload, label) {
+      if (!canSendData) return null;
+      return h("div", { class: "pad", style: { marginTop: "12px" } },
+        h("button", { class: "btn quiet block", onclick: function () { sendToChat(payload); } }, icon("send"), label || "Показать уведомление владельца в чате"));
+    }
+  };
+
+  window.Kit = {
+    h: h, icon: icon, fmt: fmt, store: store, db: db, ui: ui,
+    tg: tg, isTG: isTG, canSendData: canSendData,
+    dkey: dkey, parseKey: parseKey, today: today, addDays: addDays, days: days,
+    haptic: haptic, toast: toast, sheet: { open: openSheet, close: closeSheet }, confirm: confirmDlg,
+    pay: pay, requestPhone: requestPhone, user: user, main: main,
+    go: go, back: back, home: home, setTab: setTab, refresh: refresh, render: render,
+    notify: notify, sendToChat: sendToChat, unread: unread,
+    get role() { return S.role; }, setRole: setRole,
+    start: start
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var K = Kit, h = K.h, ui = K.ui, fmt = K.fmt, db = K.db, icon = K.icon;
+
+  /* ---------------- centre data ---------------- */
+  var BR = { e: { name: "Восток", addr: "ул. Ванеева, 17" }, w: { name: "Запад", addr: "ул. Тимошенко, 9" } };
+  var O1 = { trial: 44, one: 55 }, O2 = { trial: 69, one: 62 };
+  var COURSES = [
+    { id: "top", name: "«Топотушки»", short: "Топотушки", age: [1, 3], c: "#ef8a3c", d: "Речь, моторика и игра, мама рядом. Мягко готовим к детскому саду.", opts: [{ f: 2, len: "45 мин", lp: 37, p: O1 }], g: [["e", [1, 3], 10], ["w", [2, 4], 10.5]] },
+    { id: "poch", name: "«Почемучки»", short: "Почемучки", age: [3, 4], c: "#e0574a", d: "Логика, речь и кругозор через сказочные сюжеты. Учимся заниматься в группе без мамы.", opts: [{ f: 2, len: "1 час", lp: 37, p: O1 }, { f: 1, len: "1 час", lp: 51.5, p: O1 }], g: [["e", [2, 4], 11], ["w", [1, 3], 17]] },
+    { id: "les", name: "«Лесенка к школе»", short: "Лесенка", age: [4, 6], c: "#2f86d9", d: "Читаем, считаем в уме, пишем печатными буквами и учимся быть усидчивыми перед 1 классом.", opts: [{ f: 2, len: "1 час", lp: 37, p: O1 }, { f: 1, len: "2 часа", lp: 58.5, p: O2 }], g: [["e", [2, 4], 17], ["w", [1, 3], 17.5], ["e", [6], 11]] },
+    { id: "lad", name: "«Цветные ладошки»", short: "Ладошки", age: [4, 6], c: "#e3a008", d: "Рисуем, лепим и собираем объёмные картины с аппликацией и декором.", opts: [{ f: 1, len: "1 час", lp: 51.5, p: O1 }], g: [["e", [6], 12.5], ["w", [3], 16]] },
+    { id: "exp", name: "Экспресс к 1 классу", short: "Экспресс", age: [5, 6], c: "#7a57d1", d: "14 занятий, когда до школы осталось мало времени: чтение и счёт.", course: { total: 560, lessons: 14 }, opts: [{ f: 2, len: "1 час", lp: 40, p: O1 }], g: [["w", [2, 5], 18]] },
+    { id: "eng", name: "Английский", short: "English", age: [4, 8], c: "#16a085", d: "Речь и словарь через игру и песни, группы до 7 детей.", opts: [{ f: 2, len: "1 час", lp: 37, p: O1 }, { f: 1, len: "1 час", lp: 51.5, p: O1 }], g: [["e", [1, 3], 16], ["w", [2, 4], 16.5], ["e", [6], 9.5]] },
+    { id: "read", name: "Скорочтение", short: "Чтение", age: [6, 8], c: "#cf4f93", d: "За 10 занятий читаем плавно, понимаем и пересказываем текст.", opts: [{ f: 1, len: "2 часа", lp: 71, p: { trial: 61, one: 75 } }], g: [["e", [5], 17], ["w", [6], 13]] },
+    { id: "art", name: "Живопись и графика", short: "Живопись", age: [7, 12], c: "#8a5bd6", d: "Классика, скетчинг, книжная иллюстрация и любимые персонажи.", opts: [{ f: 1, len: "1,5 часа", lp: 58.5, p: O2 }], g: [["w", [5], 17], ["e", [0], 12]] },
+    { id: "eng2", name: "Английский для школьников", short: "English", age: [8, 15], c: "#0f7b6c", d: "3–9 класс: грамматика, тексты и разговор, пробелы по школьной программе.", opts: [{ f: 2, len: "1 час", lp: 37, p: O1 }, { f: 1, len: "1,5 часа", lp: 58.5, p: O2 }], g: [["e", [2, 4], 18.5], ["w", [1, 3], 19]] },
+    { id: "tutor", name: "Репетитор 1–4 класс", short: "Репетитор", age: [7, 10], c: "#5b6b80", d: "Индивидуально: математика, русский и белорусский, чтение.", opts: [{ f: 1, len: "1 час", lp: 45, p: { trial: 45, one: 45 } }], g: [["e", [1, 3, 5], 15], ["w", [2, 4], 15]] }
+  ];
+  var AGES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  var DEFAULT_CFG = { k: 1, perks: [{ id: "none", label: "Без скидки", pct: 0 }, { id: "sib", label: "Братья и сёстры", pct: 8 }, { id: "q", label: "Оплата за 3 месяца", pct: 6 }, { id: "friend", label: "Приду с другом", pct: 15 }],
+    pricesOpen: true, camp: { day: 45, shift: 210, seats: 14 },
+    mcs: [
+      { id: "m1", title: "«Снежный лис»", type: "Живопись акрилом на холсте", age: "8+", d: 0, h: 14, price: 50, seats: 8, c: "#e46b2e" },
+      { id: "m2", title: "«Пряничный домик»", type: "Валяние из шерсти", age: "7+", d: 0, h: 11, price: 60, seats: 8, c: "#b5651d" },
+      { id: "m3", title: "«Ёлочная игрушка»", type: "Валяние из шерсти", age: "7+", d: 7, h: 11, price: 65, seats: 8, c: "#2c7a3a" },
+      { id: "m4", title: "«Зимний маяк»", type: "Живопись акрилом на холсте", age: "8+", d: 7, h: 14, price: 50, seats: 8, c: "#2f86d9" }
+    ] };
+  var CHILD = { name: "Соня", gen: "Сони", age: 5 };
+
+  function cfg() { return K.store.get("cfg", DEFAULT_CFG); }
+  function saveCfg(c) { K.store.set("cfg", c); }
+  function course(id) { return COURSES.find(function (c) { return c.id === id; }); }
+  function mcById(id) { return cfg().mcs.find(function (m) { return m.id === id; }); }
+  function todayK() { return K.dkey(K.today()); }
+  function dk(n) { return K.dkey(K.addDays(K.today(), n)); }
+  function hs(s) { var x = 7; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) % 9973; return x; }
+  function live(o) { return o.status !== "cancelled" && o.status !== "noshow"; }
+  function upper(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  var DW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  function daysLabel(ds) { return ds.map(function (d) { return DW[d]; }).join(" и "); }
+  function lp(o) { return Math.round(o.lp * cfg().k * 2) / 2; }
+  function monthly(C, o) { return C.course ? Math.round(C.course.total * cfg().k) : Math.round(lp(o) * 4 * o.f * 100) / 100; }
+  function nextSunday(n) { var d = K.today(), add = (7 - d.getDay()) % 7; return K.addDays(d, add + (n || 0)); }
+  function mcDate(m) { return K.dkey(nextSunday(m.d)); }
+  function seatsTaken(C, gi) { return Math.min(7, 2 + hs(C.id + gi) % 4 + db.list("orders", function (o) { return o.course === C.id && o.g === gi && live(o) && o.kind !== "mc"; }).length); }
+  function mcTaken(m) { var n = 0; db.list("orders", function (o) { return o.mc === m.id && live(o); }).forEach(function (o) { n += o.qty || 1; }); return Math.min(m.seats, n + 1 + hs(m.id) % 4); }
+  function campShifts() {
+    var mon = K.addDays(nextSunday(28), 1);
+    return [{ id: "c1", from: K.dkey(mon), label: "Смена 1" }, { id: "c2", from: K.dkey(K.addDays(mon, 7)), label: "Смена 2" }];
+  }
+  function campTaken(id) { return Math.min(cfg().camp.seats, 5 + hs(id) % 5 + db.list("orders", function (o) { return o.shift === id && live(o); }).length); }
+  function nextDateFor(days, hh) {
+    for (var i = 0; i < 14; i++) { var d = K.addDays(K.today(), i); if (days.indexOf(d.getDay()) >= 0 && (i > 0 || hh > new Date().getHours() + 1)) return K.dkey(d); }
+    return dk(1);
+  }
+
+  /* ---------------- seed ---------------- */
+  function seed(db, t) {
+    var kids = ["Миша", "Варя", "Тёма", "Алиса", "Ваня", "Полина", "Егор", "Ксюша", "Лёша", "Даша", "Марк", "Ева", "Платон", "Кира"];
+    var par = ["Ольга", "Ирина", "Максим", "Наталья", "Татьяна", "Анна", "Сергей", "Елена", "Юлия", "Виктор", "Светлана", "Мария", "Дмитрий", "Алина"];
+    var list = [
+      { kind: "sub", course: "les", opt: 0, g: 0, status: "active", mine: true, child: "Соня", age: 5, paidMonth: true },
+      { kind: "sub", course: "lad", opt: 0, g: 0, status: "active", mine: true, child: "Соня", age: 5, paidMonth: false },
+      { kind: "mc", mc: "m2", qty: 1, status: "paid", mine: true, child: "Соня", age: 5 }
+    ];
+    var plan = [["trial", "les", 0, 1, "new"], ["trial", "eng", 1, 0, "new"], ["trial", "poch", 0, 1, "confirmed"], ["trial", "read", 0, 0, "new"], ["trial", "top", 0, 1, "done"],
+      ["trial", "art", 0, 0, "noshow"], ["sub", "les", 0, 1, "active"], ["sub", "eng2", 1, 0, "pending"], ["sub", "eng", 0, 2, "active"], ["sub", "exp", 0, 0, "pending"],
+      ["mc", "m1", 0, 0, "paid"], ["mc", "m1", 0, 0, "paid"], ["mc", "m2", 0, 0, "new"], ["mc", "m3", 0, 0, "paid"], ["camp", "c1", 0, 0, "paid"], ["camp", "c1", 0, 0, "pending"], ["camp", "c2", 0, 0, "paid"]];
+    plan.forEach(function (p, i) {
+      var o = { kind: p[0], status: p[4], child: kids[i % kids.length], age: 3 + i % 6, parent: par[i % par.length], phone: "+375 " + (i % 2 ? "29" : "44") + " 5**-**-" + (13 + i * 7) % 90, mine: false };
+      if (p[0] === "mc") { o.mc = p[1]; o.qty = 1 + (i % 2); }
+      else if (p[0] === "camp") { o.shift = p[1]; o.days = 5; }
+      else { o.course = p[1]; o.opt = p[2]; o.g = p[3]; }
+      list.push(o);
+    });
+    var c = DEFAULT_CFG;
+    db.put("orders", list.map(function (o, i) {
+      o.id = "o" + i; o.createdAt = Date.now() - (i % 7) * 864e5 - (i + 1) * 2.3e6; o.source = i % 3 ? "Mini App" : "Viber";
+      if (o.mine) { o.parent = "Анна"; o.phone = "+375 29 5**-**-41"; }
+      if (o.kind === "mc") { var m = c.mcs.find(function (x) { return x.id === o.mc; }); o.total = m.price * o.qty; o.date = K.dkey(nextSunday(m.d)); o.h = m.h; }
+      else if (o.kind === "camp") { o.total = c.camp.shift; }
+      else {
+        var C = COURSES.find(function (x) { return x.id === o.course; }), g = C.g[o.g] || C.g[0], op = C.opts[o.opt] || C.opts[0];
+        o.branch = g[0]; o.h = g[2]; o.date = nextDateFor(g[1], g[2]);
+        o.total = o.kind === "trial" ? op.p.trial : C.course ? C.course.total : Math.round(op.lp * 4 * op.f * 100) / 100;
+        if (o.kind === "trial" && (o.status === "done" || o.status === "noshow")) o.date = dk(-2);
+      }
+      return o;
+    }));
+    db.put("inbox", [
+      { id: "n1", createdAt: Date.now() - 18 * 6e4, read: false, title: "Пробное: «Лесенка к школе»", text: "Миша, 5 лет, филиал Запад\nОльга, оплатит на месте\nЦену увидела в боте, менеджер не понадобился" },
+      { id: "n2", createdAt: Date.now() - 2 * 3.6e6, read: false, title: "Оплата через ЕРИП", text: "Зимний лагерь, смена 1\nЛёша, " + fmt.money(c.camp.shift) },
+      { id: "n3", createdAt: Date.now() - 28 * 3.6e6, read: true, title: "Мастер-класс", text: "«Снежный лис», воскресенье 14:00\nМарк + друг, скидка 15%" }
+    ]);
+  }
+
+  /* ---------------- signature: the child's week in a squared notebook ---------------- */
+  function myWeek() {
+    var mon = K.addDays(K.today(), -((K.today().getDay() + 6) % 7)), out = [];
+    db.list("orders", function (o) { return o.mine && live(o); }).forEach(function (o) {
+      if (o.kind === "sub") {
+        var C = course(o.course), g = C.g[o.g];
+        g[1].forEach(function (d) { out.push({ col: (d + 6) % 7, h: g[2], name: C.short, c: C.c, kind: "sub" }); });
+      } else if (o.kind === "trial" || o.kind === "mc") {
+        var k = K.parseKey(o.date), idx = Math.round((k - mon) / 864e5);
+        if (idx >= 0 && idx < 7) out.push({ col: idx, h: o.h, name: o.kind === "mc" ? "МК" : course(o.course).short, c: o.kind === "mc" ? mcById(o.mc).c : course(o.course).c, kind: o.kind });
+      }
+    });
+    return { mon: mon, items: out };
+  }
+  function weekGrid() {
+    var W = myWeek(), today = (K.today().getDay() + 6) % 7, cols = [];
+    var hs0 = W.items.map(function (x) { return x.h; }), lo = Math.min.apply(null, hs0.concat([17])), span = Math.max.apply(null, hs0.concat([lo + 1])) - lo;
+    for (var i = 0; i < 7; i++) {
+      var d = K.addDays(W.mon, i);
+      var items = W.items.filter(function (x) { return x.col === i; }).sort(function (a, b) { return a.h - b.h; });
+      cols.push(h("div", { class: "kv-col" + (i === today ? " today" : "") + (i < today ? " past" : "") },
+        h("div", { class: "kv-dh" }, h("b", null, ["пн", "вт", "ср", "чт", "пт", "сб", "вс"][i]), h("small", null, d.getDate())),
+        h("div", { class: "kv-cell" }, items.map(function (x, j) {
+          return h("div", { class: "kv-st " + x.kind, style: { "--c": x.c, "--r": ((hs(x.name + i) % 5) - 2) * 1.1 + "deg", top: Math.round((x.h - lo) / span * 58) + "%" } },
+            h("i", null), h("b", null, fmt.hour(x.h)), h("span", null, x.name));
+        }))));
+    }
+    return h("div", { class: "kv-week" }, cols);
+  }
+  function monthTotal() {
+    var sum = 0, unpaid = 0;
+    db.list("orders", function (o) { return o.mine && o.kind === "sub" && live(o); }).forEach(function (o) {
+      var C = course(o.course), v = monthly(C, C.opts[o.opt]); sum += v; if (!o.paidMonth) unpaid += v;
+    });
+    return { sum: sum, unpaid: unpaid };
+  }
+
+  /* ---------------- client: week (home) ---------------- */
+  function scWeek(p, st) {
+    st.age = st.age || K.store.get("age", CHILD.age);
+    var c = cfg(), T = monthTotal(), list = COURSES.filter(function (C) { return st.age >= C.age[0] && st.age <= C.age[1] || (st.age === 11 && C.age[1] >= 11); });
+    var next = K.addDays(K.today(), 30);
+    return h("div", null,
+      h("div", { class: "kv-hero" },
+        h("div", { class: "kv-hh" }, h("div", null, h("h1", null, "Неделя " + CHILD.gen), h("p", null, CHILD.age + " лет, " + BR.e.name + ", " + BR.e.addr)),
+          h("span", { class: "kv-badge" }, fmt.money(T.sum), h("small", null, "в месяц"))),
+        weekGrid(),
+        h("div", { class: "kv-foot" },
+          T.unpaid ? h("div", null, h("b", null, "К оплате за " + ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"][next.getMonth()] + " " + fmt.money(T.unpaid)), h("span", null, "ЕРИП или картой, без визита на ресепшен"))
+            : h("div", null, h("b", null, "Месяц оплачен"), h("span", null, "Следующий счёт придёт сюда за 5 дней")),
+          T.unpaid ? h("button", { class: "btn sm", onclick: payMonth }, "Оплатить") : null)),
+      ui.section("Цены по возрасту, без звонка", h("div", { class: "kv-ages" }, AGES.map(function (a) {
+        return h("button", { "aria-pressed": a === st.age ? "true" : "false", onclick: function () { K.haptic("select"); st.age = a; K.store.set("age", a); K.refresh(); } }, h("b", null, a === 11 ? "11+" : a), h("small", null, a === 11 ? "лет" : fmt.plural(a, ["год", "года", "лет"])));
+      }))),
+      h("div", { class: "kv-list" }, list.map(function (C) {
+        var o = C.opts[0], mine = db.list("orders", function (x) { return x.mine && x.course === C.id && live(x) && x.kind !== "mc"; }).length;
+        return h("button", { class: "kv-card", style: { "--c": C.c }, onclick: function () { K.go("course", { id: C.id }); } },
+          h("div", { class: "kv-ct" }, h("b", null, C.name), h("span", null, C.age[0] + "–" + C.age[1] + " лет")),
+          h("p", null, C.d),
+          c.pricesOpen ? h("div", { class: "kv-pr" },
+            h("strong", null, C.course ? fmt.money(monthly(C, o)) : fmt.money(monthly(C, o))), h("small", null, C.course ? " за курс из " + C.course.lessons + " занятий" : " в месяц, " + o.f + " раз" + (o.f > 1 ? "а" : "") + " в неделю по " + o.len),
+            mine ? h("em", { class: "kv-in" }, "уже в неделе") : h("em", null, "Пробное " + fmt.money(o.p.trial))) : h("div", { class: "kv-pr" }, h("em", { class: "ask" }, "Узнать цену у менеджера")));
+      })),
+      ui.section(null, null, { foot: "Перед стартом бесплатная диагностика: педагог подберёт группу по уровню. В группе до 7 детей." }));
+  }
+  function payMonth() {
+    var T = monthTotal();
+    K.pay({ amount: T.unpaid, purpose: "Абонементы " + CHILD.gen + " на следующий месяц" }).then(function (r) {
+      if (!r.ok) return;
+      db.list("orders", function (o) { return o.mine && o.kind === "sub" && live(o) && !o.paidMonth; }).forEach(function (o) { db.update("orders", o.id, { paidMonth: true }); });
+      K.notify({ title: r.method === "erip" ? "Оплата через ЕРИП" : "Оплата картой", text: "Абонементы, " + CHILD.name + "\n" + fmt.money(T.unpaid) + ", следующий месяц" });
+      K.toast("Месяц оплачен"); K.refresh();
+    });
+  }
+
+  /* ---------------- client: course ---------------- */
+  function scCourse(p, st) {
+    var C = course(p.id), c = cfg();
+    if (!st.init) { st.init = true; st.opt = 0; st.g = 0; st.perk = "none"; st.mode = "trial"; }
+    var o = C.opts[st.opt], g = C.g[st.g], mon = monthly(C, o);
+    var perk = c.perks.find(function (x) { return x.id === st.perk; }), disc = Math.round(mon * perk.pct) / 100, after = Math.round((mon - disc) * 100) / 100;
+    var date = nextDateFor(g[1], g[2]);
+    var amount = st.mode === "trial" ? o.p.trial : after;
+    K.main.set(st.mode === "trial" ? "Записаться на пробное за " + fmt.money(amount) : "Оплатить " + (C.course ? "курс " : "месяц ") + fmt.money(amount), function () {
+      K.go("contacts", { kind: st.mode === "trial" ? "trial" : "sub", course: C.id, opt: st.opt, g: st.g, branch: g[0], date: date, h: g[2], total: amount, perk: perk.pct ? perk.label : null });
+    });
+    return h("div", null,
+      h("div", { class: "kv-ban", style: { "--c": C.c } }, h("b", null, C.name), h("span", null, C.age[0] + "–" + C.age[1] + " лет, группы до 7 детей")),
+      ui.title("", C.d),
+      C.opts.length > 1 ? ui.section("Формат", ui.seg(C.opts.map(function (x, i) { return { id: i, label: x.f + " раз" + (x.f > 1 ? "а" : "") + ", " + x.len }; }), st.opt, function (v) { st.opt = v; K.refresh(); })) : null,
+      ui.section("Группа", ui.group(C.g.map(function (gg, i) {
+        var tk = seatsTaken(C, i), dots = [];
+        for (var j = 0; j < 7; j++) dots.push(h("i", { class: j < tk ? "on" : "" }));
+        return h("button", { class: "item kv-g", "aria-pressed": i === st.g ? "true" : "false", disabled: tk >= 7, onclick: function () { K.haptic("select"); st.g = i; K.refresh(); } },
+          h("span", { class: "body" }, h("div", { class: "title" }, upper(daysLabel(gg[1])) + " в " + fmt.hour(gg[2])), h("div", { class: "sub" }, BR[gg[0]].name + ", " + BR[gg[0]].addr)),
+          h("span", { class: "kv-seats" }, dots, h("small", null, tk >= 7 ? "мест нет" : (7 - tk) + " св.")));
+      }))),
+      ui.section("Скидка", ui.chips(c.perks.map(function (x) { return { id: x.id, label: x.pct ? x.label + ", −" + x.pct + "%" : x.label }; }), st.perk, function (v) { st.perk = v; K.refresh(); }), { foot: "Скидки не суммируются. «Приду с другом» действует, если вы или друг у нас впервые." }),
+      ui.section("Цена", ui.summary([[C.course ? "Курс" : "В месяц", fmt.money(mon)], C.course ? ["Занятий", C.course.lessons] : ["За занятие", fmt.money(lp(o))]]
+        .concat(disc ? [["Скидка", "−" + fmt.money(disc)]] : []).concat([["Пробное", fmt.money(o.p.trial) + ", разовое " + fmt.money(o.p.one)]]), [C.course ? "Итого за курс" : "Итого в месяц", fmt.money(after)])),
+      ui.section("Как начать", ui.seg([{ id: "trial", label: "С пробного" }, { id: "sub", label: C.course ? "Сразу курс" : "Сразу абонемент" }], st.mode, function (v) { st.mode = v; K.refresh(); }),
+        { foot: "Ближайшее занятие: " + fmt.dateLong(date) + ", " + fmt.hour(g[2]) + "." }));
+  }
+
+  /* ---------------- client: contacts / pay / done ---------------- */
+  function scContacts(p, st) {
+    if (!st.init) { st.init = true; st.child = CHILD.name; st.age = String(CHILD.age); st.phone = ""; st.friend = false; }
+    var what = p.kind === "mc" ? "Мастер-класс " + mcById(p.mc).title : p.kind === "camp" ? "Зимний лагерь, " + p.shiftLabel : course(p.course).name + (p.kind === "trial" ? ", пробное" : "");
+    var total = p.kind === "mc" && st.friend ? Math.round(p.total * (100 - cfg().perks[3].pct) / 100) : p.total;
+    K.main.set("Оплатить " + fmt.money(total), function () {
+      if (!st.phone.trim() || !st.child.trim()) { K.toast("Укажите имя ребёнка и телефон"); K.haptic("error"); return; }
+      K.pay({ amount: total, purpose: what + ", " + st.child, onSite: p.kind === "trial", onSiteLabel: "Оплачу на месте" }).then(function (r) {
+        if (!r.ok) return;
+        var o = db.add("orders", Object.assign({}, p, { total: total, child: st.child.trim(), age: +st.age || null, parent: K.user().first || "Анна", phone: st.phone.trim(), mine: true, source: "Mini App",
+          friend: st.friend, status: r.paid ? (p.kind === "sub" ? "active" : "paid") : "new", paidMonth: p.kind === "sub" && r.paid, method: r.method }));
+        K.notify({ title: p.kind === "trial" ? "Пробное: " + course(p.course).name : p.kind === "mc" ? "Мастер-класс" : p.kind === "camp" ? "Зимний лагерь" : "Абонемент: " + course(p.course).name, ref: o.id,
+          text: o.child + (o.age ? ", " + o.age + " лет" : "") + (p.branch ? ", филиал " + BR[p.branch].name : "") + "\n" + (p.date ? fmt.date(p.date) + " " + fmt.hour(p.h) + "\n" : "") + o.parent + ", " + o.phone +
+            "\n" + (r.paid ? "Оплачено " + fmt.money(total) + (r.method === "erip" ? " через ЕРИП" : " картой") : "Оплата на месте") + (p.perk ? "\nСкидка: " + p.perk : "") });
+        K.haptic("success"); K.go("done", { id: o.id });
+      });
+    });
+    return h("div", null,
+      ui.title("Контакты", "Подтверждение и напоминание придут в Telegram. Звонить для уточнения цены не нужно."),
+      ui.section(null, ui.group([
+        ui.field({ label: "Имя ребёнка", value: st.child, onInput: function (v) { st.child = v; } }),
+        ui.field({ label: "Возраст", type: "number", inputmode: "numeric", value: st.age, onInput: function (v) { st.age = v; } }),
+        ui.field({ label: "Телефон родителя", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+      ])),
+      h("div", { class: "pad", style: { marginTop: "8px" } }, h("button", { class: "btn ghost sm", onclick: function () { K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } }); } }, icon("phone"), "Поделиться номером из Telegram")),
+      p.kind === "mc" ? ui.group(ui.check("Приду с другом, который у нас впервые: −" + cfg().perks[3].pct + "% каждому", st.friend, function (v) { st.friend = v; K.refresh(); }), { plain: true }) : null,
+      ui.section("Заказ", ui.summary([["Что", what]].concat(p.date ? [["Когда", upper(fmt.dateLong(p.date)) + ", " + fmt.hour(p.h)]] : []).concat(p.branch ? [["Филиал", BR[p.branch].name + ", " + BR[p.branch].addr]] : [])
+        .concat(p.perk ? [["Скидка", p.perk]] : []), ["К оплате", fmt.money(total)])));
+  }
+  function scDone(p) {
+    var o = db.get("orders", p.id);
+    var title = o.kind === "trial" ? "Ждём на пробном" : o.kind === "mc" ? "Место на мастер-классе ваше" : o.kind === "camp" ? "Место в лагере за вами" : "Абонемент оформлен";
+    return h("div", null,
+      ui.success({ title: title, text: o.kind === "camp" ? "Список вещей и меню придут за неделю до смены." : "Напомним накануне вечером. Занятие уже в неделе " + CHILD.gen + " на главной." }),
+      ui.summary([["Ребёнок", o.child], ["Что", o.kind === "mc" ? mcById(o.mc).title : o.kind === "camp" ? "Зимний лагерь" : course(o.course).name]].concat(o.date ? [["Когда", upper(fmt.dateLong(o.date)) + ", " + fmt.hour(o.h)]] : [])
+        .concat(o.branch ? [["Филиал", BR[o.branch].addr]] : []), [o.status === "new" ? "Оплата на месте" : "Оплачено", fmt.money(o.total)]),
+      ui.chatButton({ type: o.kind, text: title + ": " + o.child }),
+      h("div", { class: "pad", style: { marginTop: "14px" } }, h("button", { class: "btn block", onclick: function () { K.home(); } }, "Посмотреть неделю")));
+  }
+
+  /* ---------------- client: master classes & camp ---------------- */
+  function scEvents() {
+    var c = cfg(), shifts = campShifts();
+    return h("div", null,
+      ui.title("Мастер-классы и лагерь", "Каждое воскресенье: живопись в 14:00 и валяние в 11:00. Готовая работа за одно занятие, материалы включены."),
+      h("div", { class: "kv-mcs" }, c.mcs.map(function (m) {
+        var d = K.parseKey(mcDate(m)), free = m.seats - mcTaken(m);
+        return h("button", { class: "kv-mc", style: { "--c": m.c }, disabled: free <= 0, onclick: function () { K.go("contacts", { kind: "mc", mc: m.id, qty: 1, total: m.price, date: mcDate(m), h: m.h }); } },
+          h("div", { class: "kv-md" }, h("b", null, d.getDate()), h("small", null, fmt.date(d).split(" ")[2]), h("span", null, fmt.hour(m.h))),
+          h("div", { class: "kv-mb" }, h("b", null, m.title), h("span", null, m.type + ", " + m.age), h("em", null, fmt.money(m.price) + ", " + (free > 0 ? "свободно " + free + " из " + m.seats : "мест нет"))));
+      })),
+      ui.section(null, null, { foot: "Приходите с другом, который у нас впервые: скидка " + c.perks[3].pct + "% каждому." }),
+      h("div", { class: "kv-camp" },
+        h("div", { class: "kv-ch" }, h("b", null, "Зимний лагерь"), h("span", null, "6–11 лет, с 9:00 до 18:00, обед и полдник, прогулки, творчество и английский")),
+        shifts.map(function (s) {
+          var from = K.parseKey(s.from), to = K.addDays(from, 4), left = c.camp.seats - campTaken(s.id);
+          return h("div", { class: "kv-shift" }, h("div", null, h("b", null, s.label + ": " + from.getDate() + (from.getMonth() !== to.getMonth() ? " " + fmt.date(from).split(" ")[2] : "") + "–" + to.getDate() + " " + fmt.date(to).split(" ")[2]), h("span", null, "осталось " + left + " мест из " + c.camp.seats)),
+            h("button", { class: "btn sm", disabled: left <= 0, onclick: function () { K.go("contacts", { kind: "camp", shift: s.id, shiftLabel: s.label.toLowerCase(), total: c.camp.shift, date: s.from, h: 9 }); } }, fmt.money(c.camp.shift)));
+        }),
+        h("p", null, "Один день лагеря " + fmt.money(c.camp.day) + ". Бронь места по предоплате, ЕРИП или картой.")));
+  }
+
+  /* ---------------- client: my ---------------- */
+  function oTitle(o) { return o.kind === "mc" ? "МК " + mcById(o.mc).title : o.kind === "camp" ? "Лагерь, " + (campShifts().find(function (s) { return s.id === o.shift; }) || { label: "" }).label.toLowerCase() : course(o.course).name + (o.kind === "trial" ? ", пробное" : ""); }
+  function scMy() {
+    var list = db.list("orders", function (o) { return o.mine; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+    return h("div", null, ui.title("Мои записи"),
+      ui.section(null, ui.group(list.map(function (o) {
+        return ui.item({ icon: o.kind === "mc" ? "star" : o.kind === "camp" ? "home" : o.kind === "trial" ? "spark" : "book", title: oTitle(o),
+          sub: o.child + (o.date ? ", " + fmt.rel(o.date) + (o.kind === "sub" ? " ближайшее" : "") + ", " + fmt.hour(o.h) : "") + ", " + fmt.money(o.total), status: o.kind === "sub" && o.status === "active" ? (o.paidMonth ? "paid" : "pending") : o.status,
+          onClick: function () { K.go("myorder", { id: o.id }); } });
+      }))));
+  }
+  function scMyOrder(p) {
+    var o = db.get("orders", p.id), act = live(o) && o.status !== "done";
+    var C = o.course ? course(o.course) : null;
+    return h("div", null, ui.title(oTitle(o), o.child),
+      ui.section(null, ui.summary([["Статус", ui.status(o.kind === "sub" && o.status === "active" ? (o.paidMonth ? "paid" : "pending") : o.status)]]
+        .concat(C ? [["Группа", upper(daysLabel(C.g[o.g][1])) + " в " + fmt.hour(C.g[o.g][2]) + ", " + BR[C.g[o.g][0]].name]] : o.date ? [["Когда", upper(fmt.dateLong(o.date)) + ", " + fmt.hour(o.h)]] : []), ["Сумма", fmt.money(o.total)])),
+      ui.section("Действия", ui.group([
+        act && C ? ui.item({ icon: "calendar", title: "Сменить группу", sub: "Другие дни или филиал", onClick: function () {
+          K.sheet.open({ title: "Другая группа", body: ui.group(C.g.map(function (g, i) {
+            return ui.item({ icon: "calendar", title: upper(daysLabel(g[1])) + " в " + fmt.hour(g[2]), sub: BR[g[0]].name + (i === o.g ? ", текущая" : ""), onClick: function () {
+              db.update("orders", o.id, { g: i, branch: g[0], h: g[2], date: nextDateFor(g[1], g[2]) });
+              K.notify({ title: "Смена группы", ref: o.id, text: o.child + ": " + C.name + "\nтеперь " + daysLabel(g[1]) + " в " + fmt.hour(g[2]) + ", " + BR[g[0]].name });
+              K.sheet.close(); K.toast("Группа изменена"); K.refresh();
+            } });
+          })) });
+        } }) : null,
+        act ? ui.item({ icon: "x", title: o.kind === "sub" ? "Приостановить абонемент" : "Отменить", sub: o.kind === "sub" ? "Со следующего месяца, место в группе освободится" : "Деньги вернутся, если до начала больше суток", onClick: function () {
+          K.confirm({ title: "Отменить?", text: "Место освободится для другого ребёнка.", ok: "Отменить", danger: true }).then(function (y) {
+            if (!y) return; db.update("orders", o.id, { status: "cancelled" });
+            K.notify({ title: "Отмена", ref: o.id, text: o.child + ": " + oTitle(o) }); K.toast("Отменено"); K.refresh();
+          });
+        } }) : null,
+        ui.item({ icon: "plus", title: "Записаться ещё", sub: o.kind === "mc" || o.kind === "camp" ? "Другие мастер-классы и смены" : "Ещё один курс в неделю", onClick: function () { if (o.kind === "mc" || o.kind === "camp") K.setTab("events"); else K.home(); } })
+      ])));
+  }
+
+  /* ---------------- owner ---------------- */
+  function scDash() {
+    var c = cfg(), all = db.list("orders"), since = Date.now() - 7 * 864e5;
+    var newN = all.filter(function (o) { return o.status === "new"; }).length;
+    var paid = 0; all.filter(function (o) { return o.createdAt >= since && (o.status === "paid" || (o.kind === "sub" && o.status === "active")); }).forEach(function (o) { paid += o.total; });
+    var sundayMcs = c.mcs.filter(function (m) { return m.d === 0; }), sunT = 0, sunS = 0; sundayMcs.forEach(function (m) { sunT += mcTaken(m); sunS += m.seats; });
+    var camp = 0; campShifts().forEach(function (s) { camp += campTaken(s.id); });
+    var bars = [], tot = 0;
+    for (var i = -6; i <= 0; i++) { var k = dk(i), v = 0; all.forEach(function (o) { if (K.dkey(new Date(o.createdAt)) === k && o.status !== "new" && live(o)) v += o.total; }); tot += v; bars.push({ label: fmt.date(k).slice(0, 2), value: v, dim: i < 0 }); }
+    var dow = K.today().getDay(), groups = [];
+    COURSES.forEach(function (C) { C.g.forEach(function (g, gi) { if (g[1].indexOf(dow) >= 0) groups.push({ C: C, g: g, gi: gi }); }); });
+    groups.sort(function (a, b) { return a.g[2] - b.g[2]; });
+    var trials = all.filter(function (o) { return o.kind === "trial"; }).length;
+    return h("div", null,
+      ui.title("Сводка", "Оба филиала, пробные, мастер-классы и лагерь"),
+      (function () {
+        var F = [["открыли цены по возрасту", 148], ["выбрали группу", 39], ["записались на пробное", 17 + trials]];
+        return h("div", { class: "kv-hero kv-oh" }, h("h2", null, "Без «узнать цену»"), h("p", null, "Цены по возрасту в боте за 30 дней, оба филиала"),
+          h("div", { class: "kv-ofun" }, F.map(function (x) {
+            return h("div", null, h("b", null, x[1]), h("span", null, h("i", { style: { width: Math.max(6, Math.round(x[1] / F[0][1] * 100)) + "%" } }), x[0]));
+          })),
+          h("div", { class: "kv-foot" }, h("div", null, h("b", null, "≈" + Math.round(F[0][1] * 5 / 60) + " ч менеджера за месяц"), h("span", null, F[0][1] + " ответов о цене дал бот, " + Math.round(F[2][1] / F[0][1] * 100) + "% дошли до пробного"))));
+      })(),
+      ui.section(null, ui.kpis([{ label: "Новые заявки", value: newN }, { label: "Оплаты за 7 дней", value: fmt.money(Math.round(tot)) },
+        { label: "МК в воскресенье", value: sunT + " из " + sunS }, { label: "Лагерь, мест", value: camp + " из " + c.camp.seats * 2 }])),
+      newN ? h("div", { class: "pad", style: { marginTop: "12px" } }, h("button", { class: "btn ghost block", onclick: function () { K.setTab("list"); } }, icon("bell"), fmt.n(newN, ["заявка ждёт", "заявки ждут", "заявок ждут"]) + " ответа")) : null,
+      ui.section("Группы сегодня", groups.length ? ui.group(groups.map(function (x) {
+        var tk = seatsTaken(x.C, x.gi), dots = [];
+        for (var j = 0; j < 7; j++) dots.push(h("i", { class: j < tk ? "on" : "" }));
+        return ui.item({ icon: h("span", { class: "kv-dot", style: { "--c": x.C.c } }), title: fmt.hour(x.g[2]) + ", " + x.C.name, sub: BR[x.g[0]].name, right: h("span", { class: "kv-seats" }, dots, h("small", null, tk + "/7")) });
+      })) : ui.empty("Сегодня групп нет", "Воскресенье: мастер-классы.")),
+      ui.section("Оплаты за 7 дней", ui.bars(bars, { foot: ["Всего", fmt.money(Math.round(tot))] })));
+  }
+  function orderRow(o) {
+    return ui.item({ icon: o.kind === "mc" ? "star" : o.kind === "camp" ? "home" : o.kind === "trial" ? "spark" : "book", title: o.child + ", " + oTitle(o),
+      sub: (o.date ? fmt.date(o.date) + " " + fmt.hour(o.h) + ", " : "") + (o.branch ? BR[o.branch].name + ", " : "") + fmt.money(o.total), status: o.status, onClick: function () { K.go("oorder", { id: o.id }); } });
+  }
+  function scList(p, st) {
+    st.f = st.f || "trial";
+    var F = { trial: function (o) { return o.kind === "trial" && live(o) && o.status !== "done"; }, mc: function (o) { return o.kind === "mc" && live(o); }, camp: function (o) { return o.kind === "camp" && live(o); },
+      pay: function (o) { return o.status === "pending" || (o.kind === "sub" && o.status === "active" && !o.paidMonth); }, past: function (o) { return !live(o) || o.status === "done"; } };
+    var list = db.list("orders").filter(F[st.f]).sort(function (a, b) { return b.createdAt - a.createdAt; });
+    return h("div", null, ui.title("Заявки"),
+      ui.chips([{ id: "trial", label: "Пробные" }, { id: "mc", label: "Мастер-классы" }, { id: "camp", label: "Лагерь" }, { id: "pay", label: "Ждут оплаты" }, { id: "past", label: "Архив" }], st.f, function (v) { st.f = v; K.refresh(); }),
+      ui.section(null, list.length ? ui.group(list.map(orderRow)) : ui.empty("Здесь пусто", "Новых заявок нет.")));
+  }
+  function scOOrder(p) {
+    var o = db.get("orders", p.id);
+    function set(patch, msg) { db.update("orders", o.id, patch); K.haptic("success"); K.toast(msg); K.refresh(); }
+    var acts = [];
+    if (o.status === "new") acts.push(ui.item({ icon: "check", title: "Подтвердить", sub: "Родитель получит сообщение в Telegram", onClick: function () { set({ status: "confirmed" }, "Подтверждено"); } }));
+    if (o.kind === "trial" && live(o) && o.status !== "done") {
+      acts.push(ui.item({ icon: "check", title: "Пришли на пробное", sub: "Предложим абонемент с ценой и оплатой в боте", onClick: function () { set({ status: "done" }, "Отмечено, предложение отправлено"); } }));
+      acts.push(ui.item({ icon: "x", title: "Не пришли", onClick: function () { set({ status: "noshow" }, "Отмечено"); } }));
+    }
+    if (o.status === "pending" || (o.kind === "sub" && !o.paidMonth && live(o))) acts.push(ui.item({ icon: "wallet", title: "Напомнить об оплате", sub: "Счёт ЕРИП и ссылка на карту", onClick: function () { K.toast("Напоминание отправлено"); } }));
+    if (live(o) && o.status !== "done") acts.push(ui.item({ icon: "x", title: "Отменить", onClick: function () { K.confirm({ title: "Отменить заявку?", ok: "Отменить", danger: true }).then(function (y) { if (y) set({ status: "cancelled" }, "Отменено"); }); } }));
+    acts.push(ui.item({ icon: "message", title: "Написать родителю", sub: o.phone, onClick: function () { K.toast("Откроется чат с родителем"); } }));
+    return h("div", null, ui.title(o.child + (o.age ? ", " + o.age + " лет" : ""), oTitle(o)),
+      ui.section(null, ui.summary([["Статус", ui.status(o.status)], ["Родитель", o.parent + ", " + o.phone], ["Источник", o.source]].concat(o.date ? [["Когда", upper(fmt.dateLong(o.date)) + ", " + fmt.hour(o.h)]] : [])
+        .concat(o.branch ? [["Филиал", BR[o.branch].name]] : []).concat(o.friend ? [["Скидка", "пришли с другом"]] : []), ["Сумма", fmt.money(o.total)])),
+      ui.section("Действия", ui.group(acts)),
+      o.status === "new" ? ui.section("Родитель получит", ui.tgMessage({ from: "Клевер Кидс", text: "Ждём " + o.child + (o.date ? " " + fmt.dateLong(o.date) + " в " + fmt.hour(o.h) : "") + "!\n" + (o.branch ? BR[o.branch].addr + "\n" : "") + "Возьмите сменную обувь. Если планы изменятся, перенесите запись в боте.", actions: ["Как пройти", "Перенести"] })) : null);
+  }
+  function scInbox() {
+    var list = db.list("inbox");
+    setTimeout(function () { db.put("inbox", list.map(function (m) { return Object.assign({}, m, { read: true }); })); var b = document.querySelector(".tabbar .badge"); if (b) b.remove(); }, 600);
+    return h("div", null, ui.title("Уведомления", "Так администраторы обоих филиалов получают сообщения бота."),
+      list.length ? list.map(function (m) { return h("div", { style: { marginTop: "12px" } }, ui.tgMessage({ from: "Клевер Кидс Bot", text: (m.read ? "" : "🔔 ") + m.title + "\n" + m.text, time: fmt.ago(m.createdAt), actions: m.ref ? ["Подтвердить", "Написать"] : null })); })
+        : ui.empty("Уведомлений нет", "Запишитесь на пробное в режиме «Клиент»."));
+  }
+  function scSettings() {
+    var c = cfg();
+    function upd(fn) { var n = JSON.parse(JSON.stringify(cfg())); fn(n); saveCfg(n); K.refresh(); }
+    return h("div", null, ui.title("Настройки", "Изменения сразу видят родители в режиме «Клиент»."),
+      ui.section("Цены", ui.group([
+        h("label", { class: "item" }, h("span", { class: "ico" }, icon("tag")), h("span", { class: "body" }, h("div", { class: "title" }, "Показывать цены сразу"), h("div", { class: "sub" }, "Если выключить, вернётся «Узнать цену у менеджера»")),
+          h("input", { type: "checkbox", class: "kv-tg", checked: c.pricesOpen, onchange: function (e) { upd(function (n) { n.pricesOpen = e.target.checked; }); } })),
+        ui.item({ icon: "chart", title: "Коэффициент цен", sub: "Занятие 1 час, 2 раза в неделю: " + fmt.money(lp({ lp: 37 })), right: ui.stepper(Math.round(c.k * 100), { min: 80, max: 130, step: 5, format: function (v) { return v + "%"; }, onChange: function (v) { upd(function (n) { n.k = v / 100; }); } }) })
+      ]), { foot: "С нового учебного года можно поднять все цены одной кнопкой." }),
+      ui.section("Скидки", ui.group(c.perks.map(function (x, i) {
+        if (!x.pct && x.id === "none") return null;
+        return ui.item({ icon: "gift", title: x.label, right: ui.stepper(x.pct, { min: 0, max: 30, format: function (v) { return v + "%"; }, onChange: function (v) { upd(function (n) { n.perks[i].pct = v; }); } }) });
+      }))),
+      ui.section("Мастер-классы и лагерь", ui.group(c.mcs.map(function (m, i) {
+        return ui.item({ icon: h("span", { class: "kv-dot", style: { "--c": m.c } }), title: m.title, sub: m.type + ", " + fmt.date(mcDate(m)), right: ui.stepper(m.price, { min: 20, max: 150, step: 5, onChange: function (v) { upd(function (n) { n.mcs[i].price = v; }); } }) });
+      }).concat([ui.item({ icon: "home", title: "Смена лагеря, 5 дней", right: ui.stepper(c.camp.shift, { min: 100, max: 500, step: 10, onChange: function (v) { upd(function (n) { n.camp.shift = v; }); } }) })]))),
+      ui.section("Рассылка", ui.group(ui.item({ icon: "send", title: "Написать всем родителям", sub: "Например, о наборе в новую группу", onClick: function () {
+        var txt = "Открыли ещё одну группу «Лесенки к школе» по субботам в 11:00 на Востоке. Цена и запись на пробное в боте.";
+        K.sheet.open({ title: "Рассылка", body: ui.group(ui.field({ label: "Сообщение", multiline: true, value: txt, onInput: function (v) { txt = v; } })),
+          actions: [{ label: "Отправить 538 родителям", onClick: function () { K.haptic("success"); K.toast("Отправлено 538 родителям"); } }] });
+      } }))));
+  }
+
+  K.start({
+    id: "klever",
+    name: "Клевер Кидс",
+    seed: seed,
+    client: {
+      tabs: [{ id: "week", label: "Неделя и цены", icon: "calendar" }, { id: "events", label: "МК и лагерь", icon: "star" }, { id: "my", label: "Мои записи", icon: "ticket" }],
+      screens: { week: scWeek, course: scCourse, contacts: scContacts, done: scDone, events: scEvents, my: scMy, myorder: scMyOrder }
+    },
+    owner: {
+      tabs: [{ id: "dash", label: "Сводка", icon: "chart" }, { id: "list", label: "Заявки", icon: "list" }, { id: "inbox", label: "Уведомления", icon: "bell", badge: "inbox" }, { id: "settings", label: "Настройки", icon: "settings" }],
+      screens: { dash: scDash, list: scList, oorder: scOOrder, inbox: scInbox, settings: scSettings }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лабиринт загадок — квесты, шоу и дни рождения</title>
+<meta name="theme-color" content="#1a0303">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kelly+Slab&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Showcase kit — shared base for Telegram Mini App showcases.
+   Surfaces follow the Telegram theme; identity comes from --brand,
+   --brand-ink, --font-display set per app. */
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --bg2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+  --section: var(--tg-theme-section-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #15171a);
+  --hint: var(--tg-theme-hint-color, #8a8f98);
+  --subtle: var(--tg-theme-subtitle-text-color, #6c717a);
+  --link: var(--tg-theme-link-color, #2a7bd6);
+  --section-head: var(--tg-theme-section-header-text-color, #6c717a);
+  --danger: var(--tg-theme-destructive-text-color, #d9483b);
+  --sep: color-mix(in srgb, var(--text) 9%, transparent);
+  --ok: #2f9e5b;
+  --wait: #c98a12;
+  --brand: #3d5afe;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 13%, var(--section));
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --pad: 16px;
+  --tabbar-h: 0px;
+  --mainbtn-h: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --bg: #17181b;
+    --bg2: #0f1012;
+    --section: #1f2125;
+    --text: #eef0f3;
+    --hint: #8b9099;
+    --subtle: #a3a8b1;
+    --link: #6aa9ff;
+    --section-head: #8b9099;
+    color-scheme: dark;
+  }
+}
+:root.tg-dark { color-scheme: dark; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg2);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+  font-variant-numeric: lining-nums;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar & role switch ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad);
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.topbar .brandmark {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.role {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--section); border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.role button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--subtle);
+}
+.role button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.demo-tag {
+  font-size: 11px; font-weight: 600; color: var(--hint);
+  padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sep);
+}
+
+/* ---------- screen scaffolding ---------- */
+.screen { padding: 4px 0 8px; animation: kit-in .22s ease-out; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+  margin: 8px var(--pad) 4px;
+}
+.screen-sub { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.pad { padding: 0 var(--pad); }
+.stack > * + * { margin-top: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--subtle); }
+.hint { color: var(--hint); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+
+/* ---------- sections & rows (Telegram-like grouped lists) ---------- */
+.section { margin: 18px 0 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 calc(var(--pad) + 4px) 6px;
+  color: var(--section-head); font-size: 13px; font-weight: 600;
+}
+.section-head a, .section-head button { color: var(--link); background: none; border: 0; font-size: 13px; font-weight: 600; padding: 0; }
+.group {
+  margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m);
+  overflow: hidden;
+}
+.section-foot { padding: 6px calc(var(--pad) + 4px) 0; color: var(--hint); font-size: 13px; }
+.item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; min-height: 48px;
+  background: none; border: 0; text-align: left;
+  position: relative;
+}
+.item + .item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  border-top: 1px solid var(--sep);
+}
+.group.plain .item + .item::before { left: 14px; }
+button.item:active { background: var(--sep); }
+.item .ico {
+  width: 28px; height: 28px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.item .ico svg { width: 17px; height: 17px; }
+.item .body { flex: 1; min-width: 0; }
+.item .title { font-weight: 550; }
+.item .sub { color: var(--subtle); font-size: 13px; margin-top: 1px; }
+.item .val { color: var(--subtle); font-size: 14px; white-space: nowrap; }
+.item .chev { color: var(--hint); width: 16px; height: 16px; flex: none; }
+
+/* ---------- pills, chips, segmented ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--sep); color: var(--subtle); white-space: nowrap;
+}
+.pill.new { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 18%, transparent); color: var(--wait); }
+.pill.cancel { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--section); color: var(--text); font-size: 14px; font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+.seg { display: flex; margin: 0 var(--pad); padding: 3px; background: var(--sep); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--subtle); }
+.seg button[aria-pressed="true"] { background: var(--section); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ---------- date strip & slots ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: none; width: 54px; padding: 8px 0 9px; border: 0; border-radius: var(--r-m);
+  background: var(--section); text-align: center; scroll-snap-align: start;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.day .dw { font-size: 12px; color: var(--hint); font-weight: 600; }
+.day .dw.tdy { font-size: 10.5px; letter-spacing: -.01em; }
+.day .dn { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.day .dm { font-size: 11px; color: var(--hint); }
+.day.off { opacity: .45; }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dm { color: inherit; opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; padding: 0 var(--pad); }
+.slot {
+  border: 0; padding: 10px 0; border-radius: 10px; background: var(--section);
+  font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--sep);
+}
+.slot[disabled] { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+.slot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+
+/* ---------- forms ---------- */
+.field { display: block; padding: 10px 14px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
+.field span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; margin-bottom: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0; background: transparent; padding: 2px 0; outline: none; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; margin: 1px 0 0; }
+
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--sep); border-radius: 999px; padding: 3px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--section); font-size: 18px; font-weight: 600; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--r-m); padding: 12px 16px; font-weight: 650; font-size: 15px;
+  background: var(--brand); color: var(--brand-ink);
+}
+.btn.block { width: 100%; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.ghost { background: var(--brand-soft); color: var(--brand); }
+.btn.quiet { background: var(--section); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.btn.danger { background: color-mix(in srgb, var(--danger) 12%, var(--section)); color: var(--danger); }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn[disabled] { opacity: .45; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+
+/* fallback main button (outside Telegram) */
+.mainbtn {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 30;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.mainbtn .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; padding: 15px; font-size: 16px; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--section) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--sep);
+}
+.tabbar-in { display: flex; width: 100%; max-width: 560px; }
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 4px 0 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 600; color: var(--hint); position: relative;
+}
+.tabbar button svg { width: 23px; height: 23px; }
+.tabbar button[aria-current="page"] { color: var(--brand); }
+.tabbar .badge {
+  position: absolute; top: 0; left: 50%; margin-left: 6px;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; line-height: 17px;
+}
+
+/* ---------- owner widgets ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 var(--pad); }
+.kpi { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.kpi .k-label { font-size: 13px; color: var(--subtle); }
+.kpi .k-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+.kpi .k-delta.down { color: var(--danger); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 14px 0; }
+.bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.bars .bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 3px; }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 35%, var(--section)); }
+.bars .bar b { font-size: 11px; font-weight: 600; color: var(--hint); }
+.bars-foot { display: flex; justify-content: space-between; padding: 8px 14px 12px; font-size: 13px; color: var(--subtle); }
+
+/* occupancy grid: rows = resources, columns = hours */
+.occ { overflow-x: auto; padding: 0 var(--pad); scrollbar-width: thin; }
+.occ table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.occ th { font-weight: 600; color: var(--hint); text-align: left; padding: 0 6px 0 0; white-space: nowrap; }
+.occ thead th { text-align: center; padding: 0; font-variant-numeric: tabular-nums; }
+.occ td { width: 30px; height: 30px; border-radius: 6px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.occ td.b { background: var(--brand); box-shadow: none; }
+.occ td.h { background: color-mix(in srgb, var(--wait) 55%, var(--section)); box-shadow: none; }
+.occ td.x { background: repeating-linear-gradient(45deg, var(--sep) 0 3px, transparent 3px 7px); }
+
+/* chat-notification preview (what the owner receives in Telegram) */
+.tgmsg {
+  margin: 0 var(--pad); padding: 10px 12px 8px; border-radius: 16px 16px 16px 4px;
+  background: var(--section); box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  font-size: 14px; white-space: pre-line; max-width: 92%;
+}
+.tgmsg .from { font-weight: 700; color: var(--link); font-size: 13px; margin-bottom: 2px; }
+.tgmsg .meta { text-align: right; font-size: 11px; color: var(--hint); margin-top: 2px; }
+.tgmsg-actions { display: flex; gap: 4px; margin: 4px var(--pad) 0; max-width: 92%; }
+.tgmsg-actions span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--section) 70%, var(--bg2)); color: var(--link); }
+
+/* ---------- sheet, toast, empty ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.38); animation: kit-fade .18s ease-out; }
+@keyframes kit-fade { from { opacity: 0; } }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-width: 560px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  animation: kit-up .24s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes kit-up { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+.sheet h3 { font-family: var(--font-display); font-size: 20px; margin: 4px var(--pad) 4px; letter-spacing: -0.01em; }
+.sheet .sheet-text { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.sheet .sheet-actions { display: grid; gap: 8px; padding: 14px var(--pad) 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 70; max-width: calc(100% - 32px);
+  background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  animation: kit-up .2s ease-out;
+}
+.empty { text-align: center; padding: 28px var(--pad); color: var(--subtle); }
+.empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+.success { text-align: center; padding: 26px var(--pad) 8px; }
+.success .mark {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok);
+  animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes kit-pop { from { transform: scale(.6); opacity: 0; } }
+.success .mark svg { width: 32px; height: 32px; }
+.success h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+
+.summary { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 4px 14px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.summary div + div { border-top: 1px solid var(--sep); }
+.summary div span:first-child { color: var(--subtle); }
+.summary div span:last-child { text-align: right; font-weight: 550; }
+.summary .total span { font-weight: 700 !important; font-size: 16px; color: var(--text) !important; }
+
+.notice {
+  margin: 12px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--brand-soft); color: var(--text); font-size: 13px;
+}
+.demo-foot { text-align: center; color: var(--hint); font-size: 12px; padding: 22px var(--pad) 0; }
+.demo-foot button { background: none; border: 0; color: var(--link); font-size: 12px; padding: 4px; }
+
+/* ---- app ---- */
+:root {
+  --brand: #d4100f;
+  --brand-ink: #ffffff;
+  --font-display: "Kelly Slab", "Golos Text", serif;
+  --pz-gold: #fdf497;
+  --pz-night: radial-gradient(circle at 0% 0%, #020202 0%, #3c0000 100%);
+}
+.topbar .brandmark, .screen-title, .kpi .k-value, .success h2, .sheet h3 { font-weight: 400; letter-spacing: 0; }
+.topbar .brandmark { font-size: 16px; }
+.screen-title { font-size: 29px; }
+
+/* signature: the box that opens as the party fills up */
+.pbx { position: relative; margin: 8px var(--pad) 0; padding: 62px 16px 16px; border-radius: var(--r-l); background: var(--pz-night); color: #fff; overflow: hidden; }
+.pbx .glow { position: absolute; left: 50%; top: 50px; width: 260px; height: 140px; margin-left: -130px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(253,244,151,.55), rgba(253,244,151,0)); opacity: calc(var(--open) * .25); transition: opacity .3s; pointer-events: none; }
+.pbx .lid { position: absolute; left: 16px; right: 16px; top: 34px; height: 26px; border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(#8c0000, #5a0000); box-shadow: 0 2px 0 #2a0000, inset 0 1px 0 rgba(255,255,255,.18);
+  transform-origin: 6% 100%; transform: rotate(calc(var(--open) * -1.7deg)) translateY(calc(var(--open) * -1px)); transition: transform .35s cubic-bezier(.3,1.4,.5,1);
+  display: flex; align-items: center; justify-content: center; }
+.pbx .lid span { font-family: var(--font-display); font-size: 14px; color: var(--pz-gold); letter-spacing: .04em; }
+.pbx .body { position: relative; border-radius: 4px 4px 10px 10px; background: linear-gradient(#6d0000, #3a0000); padding: 10px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.pbx .cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pbx .cell { border-radius: 8px; padding: 9px 2px 7px; text-align: center; border: 1.5px dashed rgba(255,255,255,.25); color: rgba(255,255,255,.5); font-size: 11px; font-weight: 600; transition: background .25s, color .25s; }
+.pbx .cell svg { display: block; width: 22px; height: 22px; margin: 0 auto 3px; }
+.pbx .cell.on { border: 1.5px solid var(--pz-gold); background: rgba(253,244,151,.14); color: var(--pz-gold); box-shadow: 0 0 14px rgba(253,244,151,.25); }
+.pbx .sum { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.pbx .sum small { color: rgba(255,255,255,.7); font-size: 13px; }
+.pbx .sum b { font-family: var(--font-display); font-weight: 400; font-size: 32px; color: var(--pz-gold); font-variant-numeric: tabular-nums; }
+
+.pz-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 var(--pad); }
+.pz-presets button { border: 0; text-align: left; padding: 12px; border-radius: var(--r-m); background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.pz-presets b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--brand); }
+.pz-presets span { display: block; font-size: 13px; color: var(--subtle); margin-top: 2px; }
+
+.pz-cta { position: sticky; bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom)); z-index: 5; padding: 14px var(--pad) 0; }
+.pz-cta .btn { padding: 15px; font-size: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+
+.pz-plan { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 6px 14px; }
+.pz-plan .r { display: flex; gap: 14px; padding: 8px 0; position: relative; font-size: 14px; }
+.pz-plan .r b { font-variant-numeric: tabular-nums; width: 44px; flex: none; }
+.pz-plan .r + .r { border-top: 1px solid var(--sep); }
+.pz-plan .r.end { color: var(--subtle); }
+
+/* quests: today hero and slot chips */
+.pz-hero { margin: 6px var(--pad) 12px; padding: 16px; border-radius: var(--r-l); background: var(--pz-night); color: #fff; }
+.pz-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: 26px; margin: 0 0 4px; color: var(--pz-gold); }
+.pz-hero p { margin: 0; font-size: 14px; color: rgba(255,255,255,.8); }
+.pz-quests { display: grid; gap: 10px; padding: 12px var(--pad) 0; }
+.pz-q { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.pz-q .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pz-q .hd b { font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 1.2; }
+.pz-q .age { flex: none; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); }
+.pz-q .meta { font-size: 13px; color: var(--subtle); margin-top: 2px; }
+.pz-q .meta.none { margin-top: 8px; }
+.pz-q .times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pz-q .t { border: 0; padding: 7px 10px; border-radius: 8px; font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--bg2); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.pz-q .t.hot { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.pz-q .t small { font-size: 11px; margin-left: 4px; opacity: .9; }
+
+.pz-promo { margin: 4px var(--pad) 0; padding: 14px 16px; border-radius: var(--r-m); background: var(--pz-night); color: #fff; border: 1.5px dashed var(--pz-gold); }
+.pz-promo b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 26px; color: var(--pz-gold); letter-spacing: .06em; }
+.pz-promo span { font-size: 13px; color: rgba(255,255,255,.8); }
+
+/* owner: departure-board style list of the day */
+.pz-board { margin: 0 var(--pad); border-radius: var(--r-m); background: #140202; padding: 6px; display: grid; gap: 4px; }
+.pz-board .row { display: grid; grid-template-columns: 46px 1fr auto; grid-template-areas: "t q s" "t w s"; column-gap: 10px; align-items: center; text-align: left;
+  border: 0; border-radius: 8px; padding: 8px 10px; background: rgba(255,255,255,.05); color: #fff; }
+.pz-board .row b { grid-area: t; font-family: var(--font-display); font-weight: 400; font-size: 19px; color: var(--pz-gold); font-variant-numeric: tabular-nums; }
+.pz-board .row .q { grid-area: q; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pz-board .row .who { grid-area: w; font-size: 12px; color: rgba(255,255,255,.62); }
+.pz-board .row i { grid-area: s; font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+.pz-board .row.new i { background: #e3a10f; color: #1a0a00; }
+.pz-board .row.paid i { background: rgba(253,244,151,.2); color: var(--pz-gold); }
+.pz-board .row.done { opacity: .55; }
+/* Kelly Slab's lowercase «в» reads as a Latin B in names ("Вип", "Выживания"): names use the body face, the display face stays for headings and prices */
+.pz-presets b { font-family: var(--font-body); font-weight: 700; font-size: 18px; }
+.pz-q .hd b { font-family: var(--font-body); font-weight: 700; font-size: 17px; }
+.pz-q .t { min-height: 40px; min-width: 60px; }
+
+/* owner: weekly effect of the showcase */
+.fx-eff { margin: 6px var(--pad) 0; padding: 14px 16px 15px; border-radius: var(--r-l); color: #fff; display: grid; gap: 4px;
+  background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--brand) 45%, #141414) 0%, #141414 62%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.fx-eff > span { font-size: 13px; color: rgba(255,255,255,.72); line-height: 1.35; }
+.fx-eff b { font-size: 22px; line-height: 1.2; font-weight: 750; font-variant-numeric: lining-nums tabular-nums; }
+.fx-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); margin: 6px 0 4px; overflow: hidden; }
+.fx-bar i { display: block; height: 100%; border-radius: 3px; background: var(--brand); }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Showcase kit — Telegram Mini App showcases with a client view and an owner view.
+   Works inside Telegram (WebApp API) and in a normal browser (fallback UI). */
+(function () {
+  "use strict";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var isTG = !!(tg && tg.platform && tg.platform !== "unknown");
+  var qs = new URLSearchParams(location.search);
+  var canSendData = isTG && qs.get("via") === "kb";
+
+  /* ---------------- DOM helper ---------------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") { for (var sk in v) { if (v[sk] == null) continue; if (sk.indexOf("--") === 0) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+        else if (k === "html") el.innerHTML = v;
+        else if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    kids.forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) return append(el, c);
+      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+  }
+
+  /* ---------------- icons (24px stroke) ---------------- */
+  var ICONS = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+    users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.6 14.9c1.9.6 3.1 2.1 3.6 4.6"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    back: '<path d="m15 5-7 7 7 7"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+    gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-5.5-3.8-5.5-1.5 0 1.6 2.6 1.5 5.5 1.5zm0 0c1.5-3.5 5.5-3.8 5.5-1.5 0 1.6-2.6 1.5-5.5 1.5z"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4M4 16.5h16M4 16.5V19h3v-2.5M17 16.5V19h3v-2.5M4 12.5h16"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2.4-2 3-4.5 2.2C10 20 8 19.4 8 17z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><circle cx="16" cy="13.8" r="1.2"/>',
+    ticket: '<path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
+    dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-4.2 4.2-6.4 4.2-10.3 2.7 1.6 4.4 4 4.4 6.3 1-.6 1.6-1.6 1.8-2.8 1.6 1.5 2.6 3.7 2.6 6.4 0 3.8-2.6 6.6-6.5 6.6z"/>',
+    message: '<path d="M4 5.5h16v11H9l-5 4z"/>'
+  };
+  function icon(name, cls) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    s.innerHTML = ICONS[name] || ICONS.spark;
+    return s;
+  }
+
+  /* ---------------- formatting ---------------- */
+  var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  var DOW_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  var MON = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"];
+  var MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDate(d) { return d instanceof Date ? d : typeof d === "string" ? parseKey(d) : new Date(d); }
+  function dkey(d) { d = toDate(d); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { d = new Date(toDate(d)); d.setDate(d.getDate() + n); return d; }
+  function days(n, from) { var s = from ? toDate(from) : today(), out = []; for (var i = 0; i < (n || 14); i++) out.push(addDays(s, i)); return out; }
+  var fmt = {
+    money: function (n, cur) {
+      var s = Math.round(n * 100) / 100;
+      var str = (s % 1 ? s.toFixed(2).replace(".", ",") : String(s)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return str + " " + (cur || "BYN");
+    },
+    time: function (h, m) { return pad2(h % 24) + ":" + pad2(m || 0); },
+    hour: function (x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return pad2(h % 24) + ":" + pad2(m); },
+    date: function (d) { d = toDate(d); return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return d.getDate() + " " + MON_FULL[d.getMonth()] + ", " + DOW_LONG[d.getDay()]; },
+    rel: function (d) {
+      var diff = Math.round((toDate(d) - today()) / 864e5);
+      if (diff === 0) return "сегодня";
+      if (diff === 1) return "завтра";
+      if (diff === -1) return "вчера";
+      return fmt.date(d);
+    },
+    ago: function (ts) {
+      var m = Math.round((Date.now() - ts) / 6e4);
+      if (m < 1) return "только что";
+      if (m < 60) return m + " мин назад";
+      var hh = Math.round(m / 60);
+      if (hh < 24) return hh + " ч назад";
+      return fmt.date(ts);
+    },
+    plural: function (n, forms) {
+      var a = Math.abs(n) % 100, b = a % 10;
+      return forms[a > 10 && a < 20 ? 2 : b > 1 && b < 5 ? 1 : b === 1 ? 0 : 2];
+    },
+    n: function (n, forms) { return n + " " + fmt.plural(n, forms); }
+  };
+
+  /* ---------------- storage ---------------- */
+  var NS = "sc:";
+  var mem = {};
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(NS + k); return v === null ? def : JSON.parse(v); }
+      catch (e) { return k in mem ? mem[k] : def; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    clear: function () {
+      mem = {};
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS) === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+  };
+  function uid() { return Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6); }
+  var db = {
+    list: function (c, filter) { var a = store.get("db:" + c, []); return filter ? a.filter(filter) : a; },
+    get: function (c, id) { return db.list(c).find(function (x) { return x.id === id; }); },
+    add: function (c, obj) {
+      var a = db.list(c);
+      var rec = Object.assign({ id: uid(), createdAt: Date.now() }, obj);
+      a.unshift(rec);
+      store.set("db:" + c, a);
+      return rec;
+    },
+    put: function (c, arr) { store.set("db:" + c, arr); },
+    update: function (c, id, patch) {
+      var a = db.list(c), rec = null;
+      a = a.map(function (x) { if (x.id === id) { rec = Object.assign({}, x, patch); return rec; } return x; });
+      store.set("db:" + c, a);
+      return rec;
+    },
+    remove: function (c, id) { store.set("db:" + c, db.list(c).filter(function (x) { return x.id !== id; })); }
+  };
+
+  /* ---------------- haptics, toast ---------------- */
+  function haptic(kind) {
+    if (!isTG || !tg.HapticFeedback) return;
+    try {
+      if (kind === "success" || kind === "error" || kind === "warning") tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === "select") tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    } catch (e) {}
+  }
+  var toastTimer;
+  function toast(text, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = h("div", { class: "toast", role: "status" }, text);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 2400);
+  }
+
+  /* ---------------- sheet / confirm ---------------- */
+  var sheetEls = null;
+  function closeSheet() {
+    if (!sheetEls) return;
+    sheetEls.forEach(function (e) { e.remove(); });
+    sheetEls = null;
+    syncBack();
+  }
+  function openSheet(opts) {
+    closeSheet();
+    var bd = h("div", { class: "backdrop", onclick: function () { if (opts.dismissible !== false) { closeSheet(); if (opts.onDismiss) opts.onDismiss(); } } });
+    var body = typeof opts.body === "function" ? opts.body() : opts.body;
+    var sh = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": opts.title || "Окно" },
+      h("div", { class: "grab" }),
+      opts.title ? h("h3", null, opts.title) : null,
+      opts.text ? h("p", { class: "sheet-text" }, opts.text) : null,
+      body || null,
+      opts.actions ? h("div", { class: "sheet-actions" }, opts.actions.map(function (a) {
+        return h("button", { class: "btn block " + (a.kind || ""), onclick: function () { if (a.keepOpen !== true) closeSheet(); if (a.onClick) a.onClick(); } }, a.label);
+      })) : null
+    );
+    document.body.appendChild(bd);
+    document.body.appendChild(sh);
+    sheetEls = [bd, sh];
+    syncBack();
+    return sh;
+  }
+  function confirmDlg(o) {
+    return new Promise(function (res) {
+      openSheet({
+        title: o.title, text: o.text,
+        onDismiss: function () { res(false); },
+        actions: [
+          { label: o.ok || "Подтвердить", kind: o.danger ? "danger" : "", onClick: function () { haptic(o.danger ? "warning" : "light"); res(true); } },
+          { label: o.cancel || "Отмена", kind: "quiet", onClick: function () { res(false); } }
+        ]
+      });
+    });
+  }
+
+  /* ---------------- demo payment ---------------- */
+  function pay(o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var methods = [
+        { id: "card", icon: "card", title: "Банковская карта", sub: "Visa, Mastercard, Белкарт через bePaid" },
+        { id: "erip", icon: "wallet", title: "ЕРИП", sub: "Счёт придёт в интернет-банк" }
+      ];
+      if (o.onSite) methods.push({ id: "onsite", icon: "home", title: o.onSiteLabel || "Оплачу на месте", sub: o.onSiteSub || "Бронь держится до подтверждения администратором" });
+      var sh = openSheet({
+        title: o.title || "Оплата",
+        text: (o.purpose ? o.purpose + ". " : "") + "К оплате " + fmt.money(o.amount || 0) + ".",
+        onDismiss: function () { res({ ok: false }); },
+        body: h("div", null,
+          h("div", { class: "group" }, methods.map(function (m) {
+            return h("button", { class: "item", onclick: function () { choose(m); } },
+              h("span", { class: "ico" }, icon(m.icon)),
+              h("span", { class: "body" }, h("div", { class: "title" }, m.title), h("div", { class: "sub" }, m.sub)),
+              icon("chevron", "chev"));
+          })),
+          h("p", { class: "section-foot" }, "Демо-оплата: деньги не списываются. В рабочей версии здесь подключается bePaid или ЕРИП.")
+        )
+      });
+      function choose(m) {
+        haptic("light");
+        if (m.id === "onsite") { closeSheet(); res({ ok: true, method: m.id, paid: false }); return; }
+        sh.querySelector(".group").replaceWith(h("div", { class: "empty" }, h("b", null, m.id === "erip" ? "Выставляем счёт в ЕРИП…" : "Проводим оплату…"), "Обычно это занимает пару секунд"));
+        setTimeout(function () { closeSheet(); haptic("success"); res({ ok: true, method: m.id, paid: true }); }, 1100);
+      }
+    });
+  }
+
+  /* ---------------- phone ---------------- */
+  function requestPhone() {
+    return new Promise(function (res) {
+      if (isTG && tg.requestContact) {
+        try {
+          tg.requestContact(function (sent, ev) {
+            var p = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+            res(sent ? (p ? "+" + String(p).replace(/^\+/, "") : "номер передан") : null);
+          });
+          return;
+        } catch (e) {}
+      }
+      res("+375 29 123-45-67");
+    });
+  }
+  function user() {
+    var u = isTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return u ? { name: [u.first_name, u.last_name].filter(Boolean).join(" "), first: u.first_name, username: u.username } : { name: "Анна", first: "Анна", username: null };
+  }
+
+  /* ---------------- main button ---------------- */
+  var mainHandler = null, mainEl = null;
+  function brandColor() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+  }
+  function brandInk() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : "#ffffff";
+  }
+  var main = {
+    set: function (text, onClick, opt) {
+      opt = opt || {};
+      mainHandler = function () { if (opt.disabled) return; haptic("medium"); onClick(); };
+      if (isTG) {
+        try {
+          tg.MainButton.offClick(main._tgHandler);
+          main._tgHandler = function () { mainHandler && mainHandler(); };
+          tg.MainButton.onClick(main._tgHandler);
+          var p = { text: text, is_visible: true, is_active: !opt.disabled };
+          var c = brandColor();
+          if (c) { p.color = c; p.text_color = brandInk(); }
+          tg.MainButton.setParams(p);
+          return;
+        } catch (e) {}
+      }
+      if (!mainEl) { mainEl = h("div", { class: "mainbtn" }); document.body.appendChild(mainEl); }
+      mainEl.innerHTML = "";
+      mainEl.appendChild(h("button", { class: "btn", disabled: !!opt.disabled, onclick: function () { mainHandler && mainHandler(); } }, text));
+      mainEl.style.display = "";
+      document.documentElement.style.setProperty("--mainbtn-h", "68px");
+    },
+    hide: function () {
+      mainHandler = null;
+      if (isTG) { try { tg.MainButton.hide(); tg.MainButton.offClick(main._tgHandler); } catch (e) {} }
+      if (mainEl) mainEl.style.display = "none";
+      document.documentElement.style.setProperty("--mainbtn-h", "0px");
+    },
+    loading: function (on) {
+      if (isTG) { try { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); } catch (e) {} }
+      if (mainEl) { var b = mainEl.querySelector("button"); if (b) b.disabled = !!on; }
+    },
+    _tgHandler: null
+  };
+
+  /* ---------------- app / router ---------------- */
+  var APP = null;
+  var S = { role: "client", stack: [], tab: null };
+
+  function roleDef() { return APP[S.role]; }
+  function detectRole() {
+    var r = qs.get("role");
+    var sp = isTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (!r && sp && /owner/i.test(sp)) r = "owner";
+    if (r === "owner" || r === "client") return r;
+    return store.get("role", "client");
+  }
+  function resetStack() {
+    var d = roleDef();
+    S.tab = d.tabs ? d.tabs[0].id : d.home;
+    S.stack = [{ name: S.tab, params: {}, state: {} }];
+  }
+  function setRole(r) {
+    if (r === S.role) return;
+    S.role = r;
+    store.set("role", r);
+    haptic("select");
+    resetStack();
+    render(true);
+  }
+  function go(name, params) {
+    haptic("light");
+    S.stack.push({ name: name, params: params || {}, state: {} });
+    render(true);
+  }
+  function back() {
+    if (sheetEls) { closeSheet(); return; }
+    if (S.stack.length > 1) { S.stack.pop(); render(true); }
+  }
+  function home() { resetStack(); render(true); }
+  function setTab(id) {
+    if (S.tab === id && S.stack.length === 1) return;
+    haptic("select");
+    S.tab = id;
+    S.stack = [{ name: id, params: {}, state: {} }];
+    render(true);
+  }
+  function syncBack() {
+    var show = S.stack.length > 1 || !!sheetEls;
+    if (isTG && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  function unread() { return db.list("inbox", function (m) { return !m.read; }).length; }
+
+  function topbar() {
+    var showBack = !isTG && S.stack.length > 1;
+    return h("header", { class: "topbar" },
+      showBack ? h("button", { class: "btn quiet sm", "aria-label": "Назад", onclick: back, style: { padding: "6px 8px" } }, icon("back")) : null,
+      h("div", { class: "brandmark" }, APP.name),
+      h("div", { class: "role", role: "group", "aria-label": "Режим просмотра" },
+        h("button", { "aria-pressed": S.role === "client" ? "true" : "false", onclick: function () { setRole("client"); } }, "Клиент"),
+        h("button", { "aria-pressed": S.role === "owner" ? "true" : "false", onclick: function () { setRole("owner"); } }, "Владелец")
+      )
+    );
+  }
+  function tabbar() {
+    var d = roleDef();
+    if (!d.tabs || S.stack.length > 1) { document.documentElement.style.setProperty("--tabbar-h", "0px"); return null; }
+    document.documentElement.style.setProperty("--tabbar-h", "60px");
+    var n = unread();
+    return h("nav", { class: "tabbar", "aria-label": "Разделы" }, h("div", { class: "tabbar-in" }, d.tabs.map(function (t) {
+      return h("button", { "aria-current": S.tab === t.id ? "page" : null, onclick: function () { setTab(t.id); } },
+        icon(t.icon), t.label,
+        t.badge === "inbox" && n ? h("span", { class: "badge" }, n) : null);
+    })));
+  }
+  function demoFoot() {
+    return h("div", { class: "demo-foot" },
+      "Демо-версия для показа. Данные примерные, оплата не списывается. ",
+      h("button", { onclick: function () {
+        confirmDlg({ title: "Сбросить демо?", text: "Все тестовые брони и изменения удалятся, вернутся исходные примеры.", ok: "Сбросить", danger: true })
+          .then(function (y) { if (y) { store.clear(); seed(); resetStack(); render(true); toast("Демо-данные сброшены"); } });
+      } }, "Сбросить демо-данные"));
+  }
+
+  var root;
+  function render(scrollTop) {
+    var y = window.scrollY;
+    closeSheet();
+    main.hide();
+    var entry = S.stack[S.stack.length - 1];
+    var fn = roleDef().screens[entry.name];
+    var node;
+    try {
+      node = fn ? fn(entry.params, entry.state) : h("div", { class: "empty" }, "Экран не найден: " + entry.name);
+    } catch (e) {
+      console.error(e);
+      node = h("div", { class: "empty" }, h("b", null, "Ошибка экрана"), String(e && e.message || e));
+    }
+    var wrap = h("main", { class: "screen" }, node, S.stack.length === 1 ? demoFoot() : null);
+    root.innerHTML = "";
+    root.appendChild(topbar());
+    root.appendChild(wrap);
+    var oldTab = document.querySelector(".tabbar");
+    if (oldTab) oldTab.remove();
+    var tb = tabbar();
+    if (tb) document.body.appendChild(tb);
+    syncBack();
+    window.scrollTo(0, scrollTop ? 0 : y);
+  }
+  function refresh() { render(false); }
+
+  function seed() {
+    if (store.get("seeded:" + APP.id)) return;
+    if (APP.seed) APP.seed(db, { today: today, addDays: addDays, dkey: dkey, uid: uid });
+    store.set("seeded:" + APP.id, true);
+  }
+
+  /* owner notification: stored in inbox, shown to owner; optionally sent to chat */
+  function notify(n) {
+    return db.add("inbox", Object.assign({ read: false }, n));
+  }
+  function sendToChat(payload) {
+    if (!canSendData) return false;
+    try { tg.sendData(JSON.stringify(Object.assign({ app: APP.id }, payload)).slice(0, 4000)); return true; }
+    catch (e) { return false; }
+  }
+
+  function start(app) {
+    APP = app;
+    NS = "sc:" + app.id + ":";
+    root = document.getElementById("app");
+    if (isTG) {
+      document.documentElement.classList.add("tg");
+      if (tg.colorScheme === "dark") document.documentElement.classList.add("tg-dark");
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+      try { tg.BackButton.onClick(back); } catch (e) {}
+      try { tg.onEvent("themeChanged", function () { document.documentElement.classList.toggle("tg-dark", tg.colorScheme === "dark"); }); } catch (e) {}
+    }
+    seed();
+    S.role = detectRole();
+    store.set("role", S.role);
+    resetStack();
+    render(true);
+  }
+
+  /* ---------------- UI building blocks ---------------- */
+  var STATUS = {
+    new: ["Новая", "new"], confirmed: ["Подтверждена", "ok"], paid: ["Оплачено", "ok"],
+    pending: ["Ждёт оплаты", "wait"], wait: ["Ждёт ответа", "wait"], cancelled: ["Отменена", "cancel"],
+    done: ["Завершена", ""], noshow: ["Не пришёл", "cancel"], waitlist: ["Лист ожидания", "wait"],
+    active: ["Активен", "ok"], expired: ["Истёк", "cancel"], ready: ["Готово", "ok"], inwork: ["В работе", "wait"]
+  };
+  var ui = {
+    title: function (t, sub) { return [h("h1", { class: "screen-title" }, t), sub ? h("p", { class: "screen-sub" }, sub) : null]; },
+    section: function (title, kids, o) {
+      o = o || {};
+      return h("section", { class: "section" },
+        title || o.action ? h("div", { class: "section-head" }, h("span", null, title || ""),
+          o.action ? h("button", { onclick: o.action.onClick }, o.action.label) : null) : null,
+        kids, o.foot ? h("p", { class: "section-foot" }, o.foot) : null);
+    },
+    group: function (kids, o) { return h("div", { class: "group" + (o && o.plain ? " plain" : "") }, kids); },
+    item: function (o) {
+      var tag = o.onClick ? "button" : "div";
+      return h(tag, { class: "item", onclick: o.onClick ? function () { o.onClick(); } : null },
+        o.icon ? h("span", { class: "ico", style: o.iconStyle || null }, typeof o.icon === "string" ? icon(o.icon) : o.icon) : null,
+        h("span", { class: "body" },
+          h("div", { class: "title" }, o.title),
+          o.sub ? h("div", { class: "sub" }, o.sub) : null),
+        o.pill ? ui.pill(o.pill[0], o.pill[1]) : null,
+        o.status ? ui.status(o.status) : null,
+        o.val !== undefined && o.val !== null ? h("span", { class: "val num" }, o.val) : null,
+        o.right || null,
+        o.onClick && o.chev !== false ? icon("chevron", "chev") : null);
+    },
+    pill: function (t, kind) { return h("span", { class: "pill " + (kind || "") }, t); },
+    status: function (s) { var x = STATUS[s] || [s, ""]; return ui.pill(x[0], x[1]); },
+    chips: function (opts, value, onChange) {
+      return h("div", { class: "chips", role: "group" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    seg: function (opts, value, onChange) {
+      return h("div", { class: "seg", role: "group" }, opts.map(function (o) {
+        return h("button", { "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    days: function (o) {
+      var list = days(o.count || 14, o.from);
+      var strip = h("div", { class: "days", role: "group", "aria-label": "Дата" });
+      setTimeout(function () {
+        var on = strip.querySelector('[aria-pressed="true"]');
+        if (on && on.offsetLeft + on.offsetWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - 16;
+      }, 0);
+      return append(strip, [list.map(function (d) {
+        var k = dkey(d), off = o.isOff ? o.isOff(d) : false;
+        return h("button", { class: "day" + (off ? " off" : ""), disabled: off, "aria-pressed": k === o.value ? "true" : "false",
+          onclick: function () { haptic("select"); o.onPick(k); } },
+          (k === dkey(today()) ? h("div", { class: "dw tdy" }, "сегодня") : h("div", { class: "dw" }, DOW[d.getDay()])),
+          h("div", { class: "dn" }, d.getDate()),
+          h("div", { class: "dm" }, MON[d.getMonth()]));
+      })]) || strip;
+    },
+    slots: function (list, value, onPick) {
+      return h("div", { class: "slots" }, list.map(function (s) {
+        return h("button", { class: "slot", disabled: !!s.disabled, "aria-pressed": s.id === value ? "true" : "false",
+          onclick: function () { haptic("select"); onPick(s.id); } }, s.label);
+      }));
+    },
+    field: function (o) {
+      var input;
+      if (o.options) {
+        input = h("select", { onchange: function (e) { o.onInput && o.onInput(e.target.value); } },
+          o.options.map(function (op) { var v = typeof op === "string" ? op : op.id; return h("option", { value: v, selected: v === o.value }, typeof op === "string" ? op : op.label); }));
+      } else if (o.multiline) {
+        input = h("textarea", { placeholder: o.placeholder || "", oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+        input.value = o.value || "";
+      } else {
+        input = h("input", { type: o.type || "text", value: o.value || "", placeholder: o.placeholder || "", inputmode: o.inputmode || null,
+          oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+      }
+      return h("label", { class: "field" }, h("span", null, o.label), input);
+    },
+    check: function (label, checked, onChange) {
+      return h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!checked, onchange: function (e) { onChange(e.target.checked); } }), h("span", null, label));
+    },
+    stepper: function (value, o) {
+      o = o || {};
+      var min = o.min === undefined ? 0 : o.min, max = o.max === undefined ? 99 : o.max;
+      return h("span", { class: "stepper" },
+        h("button", { "aria-label": "Меньше", disabled: value <= min, onclick: function () { haptic("select"); o.onChange(Math.max(min, value - (o.step || 1))); } }, "−"),
+        h("output", null, o.format ? o.format(value) : value),
+        h("button", { "aria-label": "Больше", disabled: value >= max, onclick: function () { haptic("select"); o.onChange(Math.min(max, value + (o.step || 1))); } }, "+"));
+    },
+    kpis: function (arr) {
+      return h("div", { class: "kpis" }, arr.map(function (k) {
+        return h("div", { class: "kpi" }, h("div", { class: "k-label" }, k.label), h("div", { class: "k-value" }, k.value),
+          k.delta ? h("div", { class: "k-delta" + (k.down ? " down" : "") }, k.delta) : null);
+      }));
+    },
+    bars: function (arr, o) {
+      var max = Math.max.apply(null, arr.map(function (a) { return a.value; }).concat([1]));
+      return h("div", { class: "group" },
+        h("div", { class: "bars" }, arr.map(function (a) {
+          return h("div", { class: "bar" + (a.dim ? " dim" : ""), title: a.label + ": " + a.value },
+            h("i", { style: { height: Math.round((a.value / max) * 100) + "%" } }), h("b", null, a.label));
+        })),
+        o && o.foot ? h("div", { class: "bars-foot" }, h("span", null, o.foot[0]), h("span", { class: "strong" }, o.foot[1])) : null);
+    },
+    occ: function (o) {
+      return h("div", { class: "occ" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", null, ""), o.cols.map(function (c) { return h("th", null, c); }))),
+        h("tbody", null, o.rows.map(function (r) {
+          return h("tr", null, h("th", null, r.label), r.cells.map(function (c, i) {
+            return h("td", { class: c || "", title: r.label + ", " + o.cols[i] });
+          }));
+        }))));
+    },
+    summary: function (rows, total) {
+      return h("div", { class: "summary" }, rows.map(function (r) { return h("div", null, h("span", null, r[0]), h("span", null, r[1])); }),
+        total ? h("div", { class: "total" }, h("span", null, total[0]), h("span", { class: "num" }, total[1])) : null);
+    },
+    success: function (o) {
+      return h("div", { class: "success" }, h("div", { class: "mark" }, icon("check")), h("h2", null, o.title), o.text ? h("p", { class: "muted" }, o.text) : null);
+    },
+    empty: function (title, text) { return h("div", { class: "empty" }, h("b", null, title), text || ""); },
+    tgMessage: function (o) {
+      return [h("div", { class: "tgmsg" }, h("div", { class: "from" }, o.from || (APP.name + " Bot")), o.text, h("div", { class: "meta" }, o.time || "сейчас")),
+        o.actions ? h("div", { class: "tgmsg-actions" }, o.actions.map(function (a) { return h("span", null, a); })) : null];
+    },
+    notice: function (text) { return h("div", { class: "notice" }, text); },
+    chatButton: function (payload, label) {
+      if (!canSendData) return null;
+      return h("div", { class: "pad", style: { marginTop: "12px" } },
+        h("button", { class: "btn quiet block", onclick: function () { sendToChat(payload); } }, icon("send"), label || "Показать уведомление владельца в чате"));
+    }
+  };
+
+  window.Kit = {
+    h: h, icon: icon, fmt: fmt, store: store, db: db, ui: ui,
+    tg: tg, isTG: isTG, canSendData: canSendData,
+    dkey: dkey, parseKey: parseKey, today: today, addDays: addDays, days: days,
+    haptic: haptic, toast: toast, sheet: { open: openSheet, close: closeSheet }, confirm: confirmDlg,
+    pay: pay, requestPhone: requestPhone, user: user, main: main,
+    go: go, back: back, home: home, setTab: setTab, refresh: refresh, render: render,
+    notify: notify, sendToChat: sendToChat, unread: unread,
+    get role() { return S.role; }, setRole: setRole,
+    start: start
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var K = Kit, h = K.h, ui = K.ui, fmt = K.fmt, db = K.db, icon = K.icon;
+
+  /* ---------------- business data ---------------- */
+  var LOC = { k: "ул. Немига, 12", b: "ул. Притыцкого, 34", m: "у м. Каменная Горка" };
+  var METRO = { k: "м. Немига", b: "м. Спортивная", m: "м. Каменная Горка" };
+  var SLOTS = [10, 11.5, 13, 14.5, 16, 17.5, 19, 20.5, 22];
+  var QUESTS = [
+    { id: "fort", name: "Крепость испытаний", age: 10, min: 2, max: 5, loc: "b", tags: ["kids"], adv: true },
+    { id: "fortk", name: "Крепость испытаний. Юные рыцари", age: 6, min: 2, max: 12, loc: "b", tags: ["kids", "big"], adv: true },
+    { id: "fortt", name: "Крепость испытаний. Турнир", age: 10, min: 6, max: 18, loc: "b", tags: ["big"], adv: true },
+    { id: "map", name: "Карта пиратского клада", age: 8, min: 2, max: 7, loc: "k", tags: ["kids"], adv: true },
+    { id: "agents", name: "Штаб юных агентов", age: 8, min: 2, max: 7, loc: "k", tags: ["kids"], adv: true },
+    { id: "arena", name: "Арена выживания", age: 12, min: 4, max: 16, loc: "m", tags: ["big"], adv: true },
+    { id: "hotel", name: "Номер 713. Отель с призраками", age: 13, min: 2, max: 5, loc: "k", tags: ["scary"] },
+    { id: "abbey", name: "Заброшенный монастырь", age: 13, min: 2, max: 5, loc: "k", tags: ["scary"] },
+    { id: "park", name: "Ночной лунапарк", age: 13, min: 2, max: 5, loc: "b", tags: ["scary"] },
+    { id: "doll", name: "Кукла Агаты, часть 1", age: 13, min: 2, max: 6, loc: "m", tags: ["scary"] },
+    { id: "doll2", name: "Кукла Агаты, часть 2", age: 13, min: 2, max: 5, loc: "m", tags: ["scary"] },
+    { id: "trap", name: "Ловушка. Начало", age: 13, min: 2, max: 5, loc: "m", tags: ["scary"] },
+    { id: "ritual", name: "Одержимость. Ритуал", age: 14, min: 2, max: 5, loc: "m", tags: ["scary"] },
+    { id: "comedy", name: "Почти не страшный квест", age: 18, min: 2, max: 5, loc: "m", tags: ["fun"] }
+  ];
+  var DEFAULT_CFG = {
+    price: { fort: 90, fortk: 85, fortt: 105, map: 130, agents: 130, arena: 100, hotel: 90, abbey: 80, park: 100, doll: 105, doll2: 115, trap: 85, ritual: 95, comedy: 90 },
+    peak: 20, extraPlayer: 25,
+    azot: 220, slime: 165, pirates: 250, room: 110, extraChild: 15,
+    depositPct: 30, hotPct: 15, repeatPct: 10
+  };
+  var SHOWS = [{ id: "none", label: "Без шоу" }, { id: "azot", label: "Азот-шоу" }, { id: "slime", label: "Слайм-шоу" }];
+  var EXTRA = [{ id: "none", label: "Нет" }, { id: "slime", label: "Слайм-мастер-класс" }, { id: "pirates", label: "Игротека с ведущим" }];
+
+  function cfg() { return K.store.get("cfg", DEFAULT_CFG); }
+  function saveCfg(c) { K.store.set("cfg", c); }
+  function quest(id) { return QUESTS.find(function (q) { return q.id === id; }); }
+  function todayK() { return K.dkey(K.today()); }
+  function isWE(k) { var d = K.parseKey(k).getDay(); return d === 0 || d === 6; }
+  function isPeak(k, t) { return isWE(k) || t >= 17; }
+  function nowH() { var n = new Date(); return n.getHours() + n.getMinutes() / 60; }
+  function slotPast(k, t) { return k < todayK() || (k === todayK() && t < nowH() + 0.25); }
+  function isHot(k, t) { return k === todayK() && t - nowH() <= 3 && !slotPast(k, t); }
+  function active(b) { return b.status !== "cancelled" && b.status !== "noshow"; }
+  function taken(qid, k, except) {
+    var s = {};
+    db.list("bookings", function (b) { return b.quest === qid && b.date === k && active(b) && b.id !== except; }).forEach(function (b) { s[b.time] = b; });
+    return s;
+  }
+  function freeSlots(qid, k) { var t = taken(qid, k); return SLOTS.filter(function (x) { return !t[x] && !slotPast(k, x); }); }
+  function questPrice(q, k, t, players) {
+    var c = cfg();
+    return c.price[q.id] + (isPeak(k, t) ? c.peak : 0) + Math.max(0, players - Math.max(4, q.min)) * c.extraPlayer;
+  }
+  function firstOpen() { var k = todayK(); return nowH() > SLOTS[SLOTS.length - 1] - 0.25 ? K.dkey(K.addDays(K.today(), 1)) : k; }
+  function ppl(n) { return fmt.n(n, ["игрок", "игрока", "игроков"]); }
+  function kids(n) { return fmt.n(n, ["гость", "гостя", "гостей"]); }
+
+  /* ---------------- party price ---------------- */
+  function partyCalc(o) {
+    var c = cfg(), q = quest(o.quest), lines = [], total = 0, slots = [];
+    if (q) { var qp = questPrice(q, o.date || firstOpen(), o.time || 13, Math.min(o.guests, q.max)); lines.push(["Квест «" + q.name + "»", qp]); total += qp; slots.push("quest"); }
+    var extraKids = Math.max(0, o.guests - 6);
+    if (o.show !== "none") { var sp = c[o.show] + extraKids * c.extraChild; lines.push([o.show === "azot" ? "Азот-шоу, 1 час" : "Слайм-шоу, 1 час", sp]); total += sp; slots.push("show"); }
+    if (o.room) { lines.push(["Комната отдыха, " + fmt.n(o.room, ["час", "часа", "часов"]), c.room * o.room]); total += c.room * o.room; slots.push("room"); }
+    if (o.extra !== "none") { var ep = c[o.extra]; lines.push([o.extra === "slime" ? "Слайм-мастер-класс" : "Игротека с ведущим", ep]); total += ep; slots.push("extra"); }
+    var hours = (q ? 1 : 0) + (o.show !== "none" ? 1 : 0) + (o.room || 0) + (o.extra !== "none" ? 1 : 0);
+    return { lines: lines, total: total, hours: hours, filled: slots, deposit: Math.round(total * c.depositPct / 100) };
+  }
+
+  /* ---------------- seed ---------------- */
+  function seed(db, t) {
+    var names = ["Максим", "Анна", "Илья", "Софья", "Егор", "Дарья", "Артём", "Вера", "Глеб", "Алиса", "Тимур", "Ева", "Роман", "Ника"];
+    var src = ["Mini App", "Телефон", "Mini App", "Instagram", "Сайт", "Mini App"];
+    var c = DEFAULT_CFG;
+    var plan = [
+      [0, "hotel", 13, "confirmed", 4], [0, "fort", 16, "confirmed", 5], [0, "trap", 19, "new", 3], [0, "doll", 20.5, "confirmed", 6], [0, "arena", 17.5, "paid", 12],
+      [1, "park", 19, "confirmed", 4], [1, "abbey", 14.5, "new", 3], [2, "ritual", 20.5, "confirmed", 4], [3, "fortt", 13, "paid", 14], [4, "hotel", 22, "paid", 2],
+      [1, "trap", 20.5, "confirmed", 4], [1, "hotel", 19, "paid", 3], [1, "doll", 17.5, "confirmed", 5], [1, "fort", 16, "confirmed", 5], [2, "trap", 19, "confirmed", 3], [2, "park", 20.5, "new", 5],
+      [-1, "trap", 19, "done", 4], [-1, "fort", 11.5, "done", 5], [-2, "doll2", 17.5, "done", 3], [-2, "hotel", 20.5, "noshow", 4], [-3, "park", 16, "done", 5], [-4, "arena", 19, "done", 10], [-5, "abbey", 13, "cancelled", 2]
+    ];
+    var list = plan.map(function (p, i) {
+      var k = t.dkey(t.addDays(t.today(), p[0])), q = QUESTS.find(function (x) { return x.id === p[1]; });
+      var total = c.price[q.id] + (isWE(k) || p[2] >= 17 ? c.peak : 0) + Math.max(0, p[4] - Math.max(4, q.min)) * c.extraPlayer;
+      return { id: "s" + i, kind: "quest", createdAt: Date.now() - (i + 1) * 4.2e6, date: k, quest: p[1], time: p[2], players: p[4], status: p[3],
+        name: names[i % names.length], phone: "+375 29 ***-**-" + (14 + i * 9) % 90, source: src[i % src.length], total: total, deposit: 0, mine: false };
+    });
+    var parties = [
+      [0, "map", 13, "paid", 9, 8, "azot", 1, "none", "Мила"], [2, "agents", 14.5, "new", 11, 10, "azot", 2, "pirates", "Тимофей"],
+      [5, "fort", 13, "paid", 12, 6, "slime", 1, "none", "Лев"], [-3, "map", 11.5, "done", 8, 7, "azot", 1, "none", "Злата"]
+    ];
+    parties.forEach(function (p, i) {
+      var k = t.dkey(t.addDays(t.today(), p[0])), q = QUESTS.find(function (x) { return x.id === p[1]; });
+      var qp = c.price[q.id] + (isWE(k) || p[2] >= 17 ? c.peak : 0) + Math.max(0, Math.min(p[5], q.max) - 4) * c.extraPlayer;
+      var total = qp + (p[6] !== "none" ? c[p[6]] + Math.max(0, p[5] - 6) * c.extraChild : 0) + p[7] * c.room + (p[8] !== "none" ? c[p[8]] : 0);
+      list.push({ id: "p" + i, kind: "party", createdAt: Date.now() - (i + 3) * 7.2e6, date: k, quest: p[1], time: p[2], players: Math.min(p[5], q.max), guests: p[5], age: p[4],
+        show: p[6], room: p[7], extra: p[8], child: p[9], status: p[3], name: names[(i + 5) % names.length], phone: "+375 33 ***-**-" + (31 + i * 11) % 90,
+        source: "Mini App", total: total, deposit: Math.round(total * c.depositPct / 100), depositPaid: p[3] === "paid" || p[3] === "done", mine: false });
+    });
+    db.put("bookings", list);
+    db.put("inbox", [
+      { id: "n1", createdAt: Date.now() - 18 * 6e4, read: false, ref: "p1", title: "Заявка на день рождения", text: "Тимофей, 11 лет, 10 гостей\nШтаб юных агентов + азот-шоу + комната 2 ч + игротека\nПослезавтра 14:30, сумма рассчитана в боте" },
+      { id: "n2", createdAt: Date.now() - 1.6 * 3.6e6, read: true, title: "Бронь на сегодня", text: "Арена выживания, сегодня 17:30\n12 игроков, оплачено онлайн" }
+    ]);
+  }
+
+  /* ---------------- client: birthday builder (signature: the box) ---------------- */
+  var CELL = { quest: ["Квест", "key"], show: ["Шоу", "spark"], room: ["Комната", "cup"], extra: ["Программа", "gift"] };
+  function box(pc) {
+    var n = pc.filled.length;
+    return h("div", { class: "pbx", style: "--open:" + n },
+      h("div", { class: "glow" }),
+      h("div", { class: "lid" }, h("span", null, "Лабиринт загадок")),
+      h("div", { class: "body" },
+        h("div", { class: "cells" }, ["quest", "show", "room", "extra"].map(function (id) {
+          var on = pc.filled.indexOf(id) >= 0;
+          return h("div", { class: "cell" + (on ? " on" : "") }, icon(CELL[id][1]), h("span", null, CELL[id][0]));
+        })),
+        h("div", { class: "sum" }, h("small", null, n ? "Праздник на " + fmt.n(pc.hours, ["час", "часа", "часов"]) : "Соберите праздник"), h("b", null, fmt.money(pc.total)))));
+  }
+  function scParty(p, st) {
+    var c = cfg();
+    if (!st.init) { st.init = true; st.age = 10; st.guests = 8; st.quest = "map"; st.show = "azot"; st.room = 1; st.extra = "none"; st.child = ""; }
+    var ok = QUESTS.filter(function (q) { return q.age <= st.age && q.age >= (st.age >= 13 ? 12 : 0) && q.tags.indexOf("fun") < 0; });
+    if (!ok.find(function (q) { return q.id === st.quest; })) st.quest = ok.length ? ok[0].id : null;
+    var pc = partyCalc(st), q = quest(st.quest);
+    function preset(show, room, extra, qid) { st.show = show; st.room = room; st.extra = extra; if (qid) st.quest = qid; K.haptic("light"); K.refresh(); }
+    function next() {
+      if (!st.quest) { K.toast("Выберите квест"); return; }
+      K.go("pdate", { age: st.age, guests: st.guests, quest: st.quest, show: st.show, room: st.room, extra: st.extra, child: st.child });
+    }
+    return h("div", null,
+      ui.title("День рождения", "Соберите праздник сами: цена считается сразу, без звонка менеджеру."),
+      box(pc),
+      ui.section("Готовые наборы", h("div", { class: "pz-presets" },
+        h("button", { onclick: function () { preset("azot", 1, "none", st.age < 13 ? "map" : st.quest); } }, h("b", null, "Оптима"), h("span", null, "квест, азот-шоу, детская комната, 3 часа")),
+        h("button", { onclick: function () { preset("azot", 1, "pirates", st.age < 13 ? "agents" : st.quest); } }, h("b", null, "Вип"), h("span", null, "как Оптима и ещё час программы, 4 часа"))),
+        { foot: "В каждый набор входит фотосессия в декорациях квеста." }),
+      ui.section("Именинник и гости", ui.group([
+        ui.field({ label: "Имя именинника", value: st.child, placeholder: "Например, Тимофей", onInput: function (v) { st.child = v; } }),
+        ui.item({ icon: "gift", title: "Исполняется", sub: st.age < 13 ? "Приключенческие квесты" : "Мистические квесты, до 14 лет со взрослым", right: ui.stepper(st.age, { min: 6, max: 18, format: function (v) { return v + " " + fmt.plural(v, ["год", "года", "лет"]); }, onChange: function (v) { st.age = v; K.refresh(); } }) }),
+        ui.item({ icon: "users", title: "Детей на празднике", sub: q && st.guests > q.max ? "В квест пойдут " + q.max + ", остальные на шоу" : "Шоу до 15 детей", right: ui.stepper(st.guests, { min: 2, max: 20, onChange: function (v) { st.guests = v; K.refresh(); } }) })
+      ])),
+      ui.section("Квест", ok.length ? ui.group(ok.map(function (x) {
+        return ui.item({ icon: st.quest === x.id ? "check" : "key", title: x.name, sub: x.age + "+, " + x.min + "–" + x.max + " игроков, " + METRO[x.loc],
+          val: "от " + fmt.money(c.price[x.id]), onClick: function () { st.quest = x.id; K.refresh(); }, chev: false });
+      })) : ui.empty("Нет квестов для этого возраста", "Увеличьте возраст или выберите только шоу.")),
+      ui.section("Шоу", ui.seg(SHOWS, st.show, function (v) { st.show = v; K.refresh(); }), { foot: st.show === "azot" ? "Ледяной туман, опыты с жидким азотом и азотное мороженое. 1 час, с ведущим." : st.show === "slime" ? "Слаймы своими руками, каждый уносит свой. 1 час." : "Можно добавить позже." }),
+      ui.section("Комната отдыха", ui.seg([{ id: 0, label: "Не нужна" }, { id: 1, label: "1 час" }, { id: 2, label: "2 часа" }], st.room, function (v) { st.room = v; K.refresh(); }),
+        { foot: "На Немиге: кулер, мини-холодильник и посуда. Торт и закуски приносите с собой." }),
+      ui.section("Ещё час программы", ui.seg(EXTRA, st.extra, function (v) { st.extra = v; K.refresh(); })),
+      pc.lines.length ? ui.section("Расчёт", ui.summary(pc.lines.map(function (l) { return [l[0], fmt.money(l[1])]; }).concat([["Задаток при брони", fmt.money(pc.deposit)]]), ["Итого", fmt.money(pc.total)]),
+        { foot: "Цена квеста без учёта выходных; точная сумма появится после выбора даты." }) : null,
+      h("div", { class: "pz-cta" }, h("button", { class: "btn block", disabled: !st.quest, onclick: next }, "Выбрать дату, " + fmt.money(pc.total)))
+    );
+  }
+  function scPDate(p, st) {
+    var u = K.user();
+    if (!st.init) { st.init = true; st.date = p.date || firstOpen(); st.time = null; st.name = u.first || ""; st.phone = ""; }
+    var q = quest(p.quest), k = st.date, tk = taken(q.id, k);
+    if (st.time !== null && (tk[st.time] || slotPast(k, st.time))) st.time = null;
+    var o = Object.assign({}, p, { date: k, time: st.time === null ? 13 : st.time }), pc = partyCalc(o);
+    if (st.time !== null) K.main.set("Внести задаток " + fmt.money(pc.deposit), function () {
+      if (!st.name.trim() || !st.phone.trim()) { K.toast("Укажите имя и телефон"); K.haptic("error"); return; }
+      K.pay({ amount: pc.deposit, purpose: "День рождения, " + fmt.date(k) + " " + fmt.hour(st.time) }).then(function (res) {
+        if (!res.ok) return;
+        var b = db.add("bookings", { kind: "party", date: k, quest: q.id, time: st.time, players: Math.min(p.guests, q.max), guests: p.guests, age: p.age, show: p.show, room: p.room, extra: p.extra,
+          child: p.child, name: st.name.trim(), phone: st.phone.trim(), source: "Mini App", total: pc.total, deposit: pc.deposit, depositPaid: true, status: "paid", mine: true });
+        K.notify({ title: "День рождения, задаток получен", ref: b.id, text: (p.child || "Именинник") + ", " + p.age + " " + fmt.plural(p.age, ["год", "года", "лет"]) + ", " + kids(p.guests) + "\n" +
+          pc.lines.map(function (l) { return l[0]; }).join(" + ") + "\n" + fmt.rel(k) + " с " + fmt.hour(st.time) + ", сумма " + fmt.money(pc.total) + ", задаток " + fmt.money(pc.deposit) });
+        K.haptic("success"); K.go("done", { id: b.id });
+      });
+    });
+    return h("div", null,
+      ui.title("Дата праздника", "Квест «" + q.name + "», дальше по программе: " + fmt.n(pc.hours, ["час", "часа", "часов"]) + "."),
+      ui.section("Дата", ui.days({ value: k, count: 30, onPick: function (v) { st.date = v; K.refresh(); } }), { foot: "Праздник с шоу лучше бронировать заранее: субботы занимают быстрее всего." }),
+      ui.section("Начало квеста", ui.slots(SLOTS.map(function (x) { return { id: x, label: fmt.hour(x), disabled: !!tk[x] || slotPast(k, x) }; }), st.time, function (v) { st.time = v; K.refresh(); })),
+      st.time !== null ? ui.section("Программа", h("div", { class: "pz-plan" }, plan(o, pc))) : null,
+      ui.section("Контакты родителя", ui.group([
+        ui.field({ label: "Имя", value: st.name, onInput: function (v) { st.name = v; } }),
+        ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+      ])),
+      h("div", { class: "pad", style: { marginTop: "8px" } }, h("button", { class: "btn ghost sm", onclick: function () { K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } }); } }, icon("phone"), "Поделиться номером из Telegram")),
+      st.time !== null ? ui.section("Итого", ui.summary(pc.lines.map(function (l) { return [l[0], fmt.money(l[1])]; }).concat([["Задаток сейчас", fmt.money(pc.deposit)], ["Остаток в день праздника", fmt.money(pc.total - pc.deposit)]]), ["Всего", fmt.money(pc.total)])) : null
+    );
+  }
+  function plan(o, pc) {
+    var t = o.time, rows = [];
+    function add(label, dur) { rows.push(h("div", { class: "r" }, h("b", null, fmt.hour(t)), h("span", null, label))); t += dur; }
+    add("Квест «" + quest(o.quest).name + "», " + LOC[quest(o.quest).loc], 1);
+    if (o.show !== "none") add(o.show === "azot" ? "Азот-шоу" : "Слайм-шоу", 1);
+    if (o.extra !== "none") add(o.extra === "slime" ? "Слайм-мастер-класс" : "Игротека с ведущим", 1);
+    if (o.room) add("Комната отдыха: торт и чай", o.room);
+    rows.push(h("div", { class: "r end" }, h("b", null, fmt.hour(t)), h("span", null, "Конец праздника")));
+    return rows;
+  }
+
+  /* ---------------- client: quests & today's slots ---------------- */
+  function scQuests(p, st) {
+    st.date = st.date || firstOpen(); st.f = st.f || "all";
+    var c = cfg(), k = st.date;
+    var list = QUESTS.filter(function (q) { return st.f === "all" || q.tags.indexOf(st.f) >= 0; });
+    var hotCount = 0;
+    if (k === todayK()) QUESTS.forEach(function (q) { freeSlots(q.id, k).forEach(function (x) { if (isHot(k, x)) hotCount++; }); });
+    return h("div", null,
+      h("div", { class: "pz-hero" }, h("h1", null, k === todayK() ? "Сыграть сегодня" : "Квесты на " + fmt.date(k)),
+        h("p", null, k === todayK() ? (hotCount ? "Свободных слотов в ближайшие 3 часа: " + hotCount + ", на них скидка " + c.hotPct + "%. Бронь сразу, без звонка." : "Свободные слоты бронируются сразу, без звонка администратору.") : todayK() !== k && firstOpen() === k ? "На сегодня игры закончились. Вот свободные слоты на завтра." : "Выберите время: бронь подтверждается сразу.")),
+      ui.days({ value: k, count: 14, onPick: function (v) { st.date = v; K.refresh(); } }),
+      h("div", { style: { marginTop: "8px" } }, ui.chips([{ id: "all", label: "Все" }, { id: "kids", label: "Детям" }, { id: "scary", label: "Страшные" }, { id: "big", label: "Большой компанией" }, { id: "fun", label: "Комедия 18+" }], st.f, function (v) { st.f = v; K.refresh(); })),
+      h("div", { class: "pz-quests" }, list.map(function (q) {
+        var fs = freeSlots(q.id, k);
+        return h("div", { class: "pz-q" },
+          h("div", { class: "hd" }, h("b", null, q.name), h("span", { class: "age" }, q.age + "+")),
+          h("div", { class: "meta" }, q.min + "–" + q.max + " игроков, " + LOC[q.loc] + ", от " + fmt.money(c.price[q.id])),
+          fs.length ? h("div", { class: "times" }, fs.map(function (x) {
+            var hot = isHot(k, x);
+            return h("button", { class: "t" + (hot ? " hot" : ""), onclick: function () { K.go("qbook", { quest: q.id, date: k, time: x }); } }, fmt.hour(x), hot ? h("small", null, "−" + c.hotPct + "%") : null);
+          })) : h("div", { class: "meta none" }, "На эту дату всё занято"));
+      })));
+  }
+  function scQBook(p, st) {
+    var u = K.user(), c = cfg(), q = quest(p.quest);
+    if (!st.init) { st.init = true; st.players = Math.max(q.min, Math.min(4, q.max)); st.name = u.first || ""; st.phone = ""; }
+    var base = questPrice(q, p.date, p.time, st.players), hot = isHot(p.date, p.time);
+    var total = hot ? Math.round(base * (100 - c.hotPct) / 100) : base;
+    var prepay = p.time < 11 || p.time >= 22;
+    K.main.set(prepay ? "Оплатить " + fmt.money(total) : "Забронировать на " + fmt.hour(p.time), function () {
+      if (!st.name.trim() || !st.phone.trim()) { K.toast("Укажите имя и телефон"); K.haptic("error"); return; }
+      if (taken(q.id, p.date)[p.time]) { K.toast("Этот слот только что заняли, выберите другой"); K.back(); return; }
+      K.pay({ amount: total, purpose: q.name + ", " + fmt.date(p.date) + " " + fmt.hour(p.time), onSite: !prepay, onSiteLabel: "Оплачу администратору", onSiteSub: "Перед игрой, наличными или картой" }).then(function (res) {
+        if (!res.ok) return;
+        var b = db.add("bookings", { kind: "quest", date: p.date, quest: q.id, time: p.time, players: st.players, name: st.name.trim(), phone: st.phone.trim(), source: "Mini App",
+          total: total, hot: hot, deposit: 0, status: res.paid ? "paid" : "confirmed", mine: true });
+        K.notify({ title: p.date === todayK() ? "Бронь на сегодня" : "Новая бронь", ref: b.id, text: q.name + ", " + fmt.rel(p.date) + " " + fmt.hour(p.time) + "\n" + b.name + ", " + ppl(st.players) + ", " + b.phone + "\n" + (res.paid ? "Оплачено онлайн " : "Оплата на месте ") + fmt.money(total) + (hot ? ", горящий слот" : "") });
+        K.haptic("success"); K.go("done", { id: b.id });
+      });
+    });
+    return h("div", null,
+      ui.title(q.name, fmt.dateLong(p.date) + ", " + fmt.hour(p.time) + ". " + LOC[q.loc] + "."),
+      hot ? ui.notice("Горящий слот: игра меньше чем через 3 часа, скидка " + c.hotPct + "% уже в цене. Бронь подтверждается сразу.") : null,
+      ui.section("Команда", ui.group(ui.item({ icon: "users", title: "Игроков", sub: q.min + "–" + q.max + ", оптимально 3–4", right: ui.stepper(st.players, { min: q.min, max: q.max, onChange: function (v) { st.players = v; K.refresh(); } }) })),
+        { foot: q.age >= 12 ? "Младше 14 лет только вместе со взрослым. Если опоздаете, игра будет короче." : "Детям младше 6 лет на локацию нельзя. Если опоздаете, игра будет короче." }),
+      ui.section("Контакты", ui.group([
+        ui.field({ label: "Имя", value: st.name, onInput: function (v) { st.name = v; } }),
+        ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+      ])),
+      h("div", { class: "pad", style: { marginTop: "8px" } }, h("button", { class: "btn ghost sm", onclick: function () { K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } }); } }, icon("phone"), "Поделиться номером из Telegram")),
+      ui.section("Итого", ui.summary([["Квест", q.name], ["Время", fmt.date(p.date) + ", " + fmt.hour(p.time)], ["Тариф", isPeak(p.date, p.time) ? "вечер или выходной" : "дневной"]]
+        .concat(hot ? [["Скидка горящего слота", "−" + fmt.money(base - total)]] : []), ["К оплате", fmt.money(total)]),
+        { foot: prepay ? "Первый и последний сеанс дня бронируются по предоплате." : "Оплата администратору перед игрой или онлайн сейчас." })
+    );
+  }
+  function scDone(p) {
+    var b = db.get("bookings", p.id), q = quest(b.quest), party = b.kind === "party";
+    return h("div", null,
+      ui.success({ title: party ? "Праздник забронирован" : "Вы записаны на квест", text: party ? "Задаток получен. За день до праздника напомним программу и что взять с собой." : "Звонить не нужно: бронь уже в системе. За 3 часа напомним адрес и время." }),
+      ui.summary([[party ? "Начало" : "Квест", party ? fmt.dateLong(b.date) + ", " + fmt.hour(b.time) : q.name], [party ? "Квест" : "Когда", party ? q.name : fmt.dateLong(b.date) + ", " + fmt.hour(b.time)], ["Адрес", LOC[q.loc]]]
+        .concat(party ? [["Гостей", b.guests], ["Задаток", fmt.money(b.deposit) + ", внесён"]] : [["Игроков", b.players]]), ["Всего", fmt.money(b.total)]),
+      ui.section("Напоминание придёт в Telegram", ui.tgMessage({ from: "Лабиринт загадок", text: (party ? "Завтра праздник! 🎉\n" : "Через 3 часа квест «" + q.name + "» 🔑\n") + fmt.dateLong(b.date) + ", " + fmt.hour(b.time) + "\n" + LOC[q.loc] + ". Приходите за 10 минут.", actions: ["Как добраться", "Перенести"] })),
+      ui.chatButton({ type: "booking", text: (party ? "ДР: " : "Бронь: ") + q.name + ", " + fmt.date(b.date) + " " + fmt.hour(b.time) + ", " + b.name }),
+      h("div", { class: "pad", style: { marginTop: "12px" } }, h("button", { class: "btn quiet block", onclick: function () { K.setTab("my"); } }, "Мои брони"))
+    );
+  }
+  function scMy() {
+    var list = db.list("bookings", function (b) { return b.mine; }), c = cfg();
+    var played = list.filter(function (b) { return b.status === "done"; });
+    return h("div", null, ui.title("Мои брони"),
+      played.length ? h("div", { class: "pz-promo" }, h("b", null, "RIDDLE" + c.repeatPct), h("span", null, "Ваш промокод на следующую игру, скидка " + c.repeatPct + "%. Пришёл после квеста автоматически.")) : null,
+      list.length ? ui.section(null, ui.group(list.map(function (b) {
+        var q = quest(b.quest);
+        return ui.item({ icon: b.kind === "party" ? "gift" : "key", title: (b.kind === "party" ? "День рождения, " : q.name + ", ") + fmt.rel(b.date), sub: fmt.hour(b.time) + ", " + fmt.money(b.total), status: b.status,
+          onClick: function () { K.go("mybook", { id: b.id }); } });
+      }))) : ui.empty("Пока нет броней", "Выберите квест на сегодня или соберите день рождения."));
+  }
+  function scMyBook(p) {
+    var b = db.get("bookings", p.id), q = quest(b.quest), party = b.kind === "party";
+    var acts = [];
+    if (active(b) && b.status !== "done") {
+      acts.push(ui.item({ icon: "calendar", title: "Перенести", sub: "Выбрать другое время", onClick: function () {
+        var fs = freeSlots(b.quest, b.date).filter(function (x) { return x !== b.time; });
+        K.sheet.open({ title: "Перенести на " + fmt.date(b.date), text: fs.length ? "Свободные слоты квеста «" + q.name + "»" : "Свободных слотов на этот день нет, напишите администратору.",
+          body: fs.length ? ui.slots(fs.map(function (x) { return { id: x, label: fmt.hour(x) }; }), null, function (x) {
+            db.update("bookings", b.id, { time: x }); K.sheet.close();
+            K.notify({ title: "Перенос", ref: b.id, text: q.name + ", " + fmt.rel(b.date) + "\n" + b.name + ": " + fmt.hour(b.time) + " на " + fmt.hour(x) }); K.toast("Перенесено на " + fmt.hour(x)); K.refresh();
+          }) : null });
+      } }));
+      acts.push(ui.item({ icon: "x", title: "Отменить", sub: party ? "Задаток вернём при отмене за 7 дней" : "Слот сразу освободится для других", onClick: function () {
+        K.confirm({ title: "Отменить бронь?", text: "Администратор получит уведомление.", ok: "Отменить", danger: true }).then(function (y) {
+          if (!y) return; db.update("bookings", b.id, { status: "cancelled" });
+          K.notify({ title: "Отмена", ref: b.id, text: (party ? "День рождения, " : "") + q.name + ", " + fmt.rel(b.date) + " " + fmt.hour(b.time) + "\n" + b.name + " отменил бронь" }); K.toast("Бронь отменена"); K.refresh();
+        });
+      } }));
+    }
+    acts.push(ui.item({ icon: "plus", title: "Сыграть ещё раз", sub: "Другой квест со скидкой по промокоду", onClick: function () { K.setTab("quests"); } }));
+    return h("div", null,
+      ui.title(party ? "День рождения" : q.name, fmt.dateLong(b.date) + ", " + fmt.hour(b.time)),
+      ui.section(null, ui.summary([["Статус", ui.status(b.status)], ["Адрес", LOC[q.loc]]].concat(party ? [["Квест", q.name], ["Гостей", b.guests], ["Задаток", fmt.money(b.deposit)]] : [["Игроков", b.players]]), ["Всего", fmt.money(b.total)])),
+      ui.section("Действия", ui.group(acts)));
+  }
+
+  /* ---------------- owner ---------------- */
+  function dayStats(k) {
+    var bs = db.list("bookings", function (b) { return b.date === k && active(b); });
+    var open = QUESTS.length * SLOTS.length;
+    return { list: bs.sort(function (a, b) { return a.time - b.time; }), load: Math.round(bs.length / open * 100), rev: bs.reduce(function (s, b) { return s + b.total; }, 0),
+      parties: bs.filter(function (b) { return b.kind === "party"; }).length };
+  }
+  function boardRow(b) {
+    var q = quest(b.quest);
+    return h("button", { class: "row " + b.status, onclick: function () { K.go("obook", { id: b.id }); } },
+      h("b", null, fmt.hour(b.time)), h("span", { class: "q" }, (b.kind === "party" ? "🎂 " : "") + q.name), h("span", { class: "who" }, b.name + ", " + (b.kind === "party" ? b.guests : b.players)),
+      h("i", null, b.status === "new" ? "ждёт" : b.status === "done" ? "сыграли" : b.status === "paid" ? "оплачено" : "в силе"));
+  }
+  /* owner: what the showcase brought this week (bookings via the bot, share, the pain it removes) */
+  function effect(list, unit, sub) {
+    var wk = list.filter(function (b) { return b.createdAt > Date.now() - 6048e5; }), bot = wk.filter(function (b) { return b.source === "Mini App"; });
+    var pct = wk.length ? Math.round(bot.length / wk.length * 100) : 0;
+    return h("div", { class: "fx-eff" }, h("span", null, "Принесла витрина за 7 дней"),
+      h("b", null, fmt.n(bot.length, unit) + " без звонков"),
+      h("i", { class: "fx-bar" }, h("i", { style: { width: pct + "%" } })),
+      h("span", null, pct + "% всех заявок. " + sub(bot)));
+  }
+  function night(b) { var hr = new Date(b.createdAt).getHours(); return hr >= 21 || hr < 9; }
+  function scToday(p, st) {
+    st.date = st.date || todayK();
+    var k = st.date, s = dayStats(k), week = [];
+    for (var i = -6; i <= 0; i++) { var kk = K.dkey(K.addDays(K.today(), i)); week.push({ label: fmt.date(kk).slice(0, 2), value: dayStats(kk).rev, dim: i < 0 }); }
+    var partiesWeek = db.list("bookings", function (b) { return b.kind === "party" && active(b) && b.date >= todayK() && b.date <= K.dkey(K.addDays(K.today(), 7)); }).length;
+    var pend = db.list("bookings", function (b) { return b.status === "new"; }).length;
+    var freeNow = 0; QUESTS.forEach(function (q) { freeNow += freeSlots(q.id, k).length; });
+    return h("div", null,
+      ui.title(k === todayK() ? "Сегодня" : fmt.dateLong(k), "Табло игр по всем локациям"),
+      ui.days({ value: k, count: 12, from: K.addDays(K.today(), -3), onPick: function (v) { st.date = v; K.refresh(); } }),
+      effect(db.list("bookings"), ["бронь", "брони", "броней"], function (l) { return "Из них дни рождения с ценой, которую клиент посчитал сам: " + l.filter(function (b) { return b.kind === "party"; }).length + "."; }),
+      ui.section(null, ui.kpis([{ label: "Игр и праздников", value: s.list.length }, { label: "Гостей и игроков", value: s.list.reduce(function (a, b) { return a + (b.guests || b.players); }, 0) },
+        { label: "ДР на 7 дней", value: partiesWeek }, { label: "Сумма броней", value: fmt.money(s.rev) }])),
+      pend ? h("div", { class: "pad", style: { marginTop: "12px" } }, h("button", { class: "btn ghost block", onclick: function () { K.setTab("list"); } }, icon("bell"), fmt.n(pend, ["заявка ждёт", "заявки ждут", "заявок ждут"]) + " ответа")) : null,
+      ui.section("Табло", s.list.length ? h("div", { class: "pz-board" }, s.list.map(boardRow)) : ui.empty("Игр нет", "Свободный день: включите скидку на горящие слоты в настройках."),
+        { foot: k === todayK() ? "Свободных слотов до конца дня: " + freeNow + ". Они видны клиентам во вкладке «Квесты» со скидкой " + cfg().hotPct + "% за 3 часа до начала." : null }),
+      ui.section("Выручка за 7 дней", ui.bars(week, { foot: ["Всего", fmt.money(week.reduce(function (a, b) { return a + b.value; }, 0))] })));
+  }
+  function scList(p, st) {
+    st.f = st.f || "party";
+    var all = db.list("bookings").slice().sort(function (a, b) { return (a.date + fmt.hour(a.time)).localeCompare(b.date + fmt.hour(b.time)); });
+    var F = { party: function (b) { return b.kind === "party" && active(b) && b.status !== "done"; }, new: function (b) { return b.status === "new"; },
+      up: function (b) { return (b.status === "confirmed" || b.status === "paid") && b.date >= todayK(); }, past: function (b) { return b.status === "done" || b.status === "noshow" || b.status === "cancelled"; } };
+    var list = all.filter(F[st.f]); if (st.f === "past") list.reverse();
+    return h("div", null, ui.title("Брони"),
+      ui.chips([{ id: "party", label: "Дни рождения" }, { id: "new", label: "Новые" }, { id: "up", label: "Предстоящие" }, { id: "past", label: "Архив" }], st.f, function (v) { st.f = v; K.refresh(); }),
+      ui.section(null, list.length ? ui.group(list.map(function (b) {
+        return ui.item({ icon: b.kind === "party" ? "gift" : "key", title: b.kind === "party" ? (b.child || b.name) + ", " + b.age + " " + fmt.plural(b.age, ["год", "года", "лет"]) : b.name + ", " + quest(b.quest).name,
+          sub: fmt.date(b.date) + ", " + fmt.hour(b.time) + (b.kind === "party" ? ", " + kids(b.guests) + ", " + fmt.money(b.total) : ", " + b.source), status: b.status, onClick: function () { K.go("obook", { id: b.id }); } });
+      })) : ui.empty("Здесь пусто", "Новые заявки появятся здесь и в уведомлениях.")));
+  }
+  function scOBook(p) {
+    var b = db.get("bookings", p.id), q = quest(b.quest), party = b.kind === "party", c = cfg();
+    function set(patch, msg) { db.update("bookings", b.id, patch); K.haptic("success"); K.toast(msg); K.refresh(); }
+    var acts = [];
+    if (b.status === "new") {
+      acts.push(ui.item({ icon: "check", title: "Подтвердить", sub: "Клиент получит сообщение в Telegram", onClick: function () { set({ status: "confirmed" }, "Подтверждено"); } }));
+      acts.push(ui.item({ icon: "x", title: "Отклонить", onClick: function () { K.confirm({ title: "Отклонить?", text: "Клиенту уйдёт сообщение с предложением другого времени.", ok: "Отклонить", danger: true }).then(function (y) { if (y) set({ status: "cancelled" }, "Отклонено"); }); } }));
+    }
+    if (b.status === "confirmed" || b.status === "paid") {
+      acts.push(ui.item({ icon: "check", title: "Сыграли", sub: "Клиенту уйдёт промокод −" + c.repeatPct + "% на следующую игру", onClick: function () { set({ status: "done" }, "Отмечено, промокод отправлен"); } }));
+      acts.push(ui.item({ icon: "x", title: "Не пришли", onClick: function () { set({ status: "noshow" }, "Отмечено: не пришли"); } }));
+    }
+    acts.push(ui.item({ icon: "message", title: "Написать клиенту", sub: b.phone, onClick: function () { K.toast("Откроется чат с клиентом в Telegram"); } }));
+    var rows = [["Статус", ui.status(b.status)], ["Квест", q.name + ", " + fmt.hour(b.time)], ["Адрес", LOC[q.loc]]];
+    if (party) {
+      var pc = partyCalc(b);
+      rows = rows.concat([["Именинник", (b.child || "без имени") + ", " + b.age + " " + fmt.plural(b.age, ["год", "года", "лет"])], ["Гостей", b.guests]],
+        pc.lines.slice(1).map(function (l) { return [l[0], fmt.money(l[1])]; }), [["Задаток", fmt.money(b.deposit) + (b.depositPaid ? ", получен" : ", не внесён")]]);
+    } else rows = rows.concat([["Игроков", b.players], ["Источник", b.source]].concat(b.hot ? [["Горящий слот", "да"]] : []));
+    rows.push(["Телефон", b.phone]);
+    var msg = b.status === "done" ? "Спасибо за игру! 🔑\nВаш промокод RIDDLE" + c.repeatPct + ": −" + c.repeatPct + "% на любой другой квест в течение 30 дней." :
+      (party ? "Праздник подтверждён 🎉\n" : "Бронь подтверждена 🔑\n") + q.name + ", " + fmt.dateLong(b.date) + ", " + fmt.hour(b.time) + "\n" + LOC[q.loc];
+    return h("div", null,
+      ui.title(party ? "День рождения" : b.name, fmt.dateLong(b.date) + ", " + fmt.hour(b.time)),
+      ui.section(null, ui.summary(rows, ["Сумма", fmt.money(b.total)])),
+      ui.section("Действия", ui.group(acts)),
+      ui.section(b.status === "done" ? "Клиент получил после игры" : "Сообщение клиенту", ui.tgMessage({ from: "Лабиринт загадок", text: msg, actions: b.status === "done" ? ["Выбрать квест"] : ["Как добраться", "Перенести"] })));
+  }
+  function scInbox() {
+    var list = db.list("inbox");
+    setTimeout(function () { db.put("inbox", list.map(function (m) { return Object.assign({}, m, { read: true }); })); var t = document.querySelector(".tabbar .badge"); if (t) t.remove(); }, 600);
+    return h("div", null, ui.title("Уведомления", "Так администраторы получают заявки от бота в Telegram."),
+      list.length ? list.map(function (m) {
+        return h("div", { style: { marginTop: "12px" } }, ui.tgMessage({ from: "Лабиринт загадок Bot", text: (m.read ? "" : "🔔 ") + m.title + "\n" + m.text, time: fmt.ago(m.createdAt), actions: m.ref ? ["Подтвердить", "Позвонить"] : null }));
+      }) : ui.empty("Уведомлений нет", "Сделайте тестовую бронь в режиме «Клиент»."));
+  }
+  function scSettings() {
+    var c = cfg();
+    function upd(fn) { var n = JSON.parse(JSON.stringify(cfg())); fn(n); saveCfg(n); K.refresh(); }
+    function st(title, sub, key, o) {
+      return ui.item({ icon: o.icon, title: title, sub: sub, right: ui.stepper(c[key], { min: o.min, max: o.max, step: o.step || 5, format: o.f, onChange: function (v) { upd(function (n) { n[key] = v; }); } }) });
+    }
+    var pct = function (v) { return v + "%"; };
+    return h("div", null, ui.title("Настройки", "Изменения сразу видят клиенты в режиме «Клиент»."),
+      ui.section("День рождения", ui.group([
+        st("Азот-шоу", "До 6 детей, BYN", "azot", { icon: "spark", min: 100, max: 400, step: 10 }),
+        st("Слайм-шоу", "До 6 детей, BYN", "slime", { icon: "spark", min: 100, max: 400, step: 10 }),
+        st("Игротека с ведущим", "Час программы, BYN", "pirates", { icon: "gift", min: 100, max: 400, step: 10 }),
+        st("Комната отдыха", "За час, BYN", "room", { icon: "cup", min: 0, max: 200, step: 10 }),
+        st("Задаток", "От суммы праздника", "depositPct", { icon: "wallet", min: 0, max: 100, step: 10, f: pct })
+      ]), { foot: "Набор «Оптима» сейчас стоит от " + fmt.money(c.price.map + c.azot + c.room) + " в будни." }),
+      ui.section("Квесты, цена от, BYN", ui.group(QUESTS.slice(0, 14).map(function (q) {
+        return ui.item({ icon: "key", title: q.name, right: ui.stepper(c.price[q.id], { min: 40, max: 300, step: 5, onChange: function (v) { upd(function (n) { n.price[q.id] = v; }); } }) });
+      }))),
+      ui.section("Акции", ui.group([
+        st("Наценка в пик", "Вечер будней и выходные, BYN", "peak", { icon: "clock", min: 0, max: 60 }),
+        st("Горящий слот", "Скидка за 3 часа до начала", "hotPct", { icon: "flame", min: 0, max: 50, f: pct }),
+        st("Повторная игра", "Промокод после квеста", "repeatPct", { icon: "tag", min: 0, max: 30, f: pct })
+      ])),
+      ui.section("Рассылка", ui.group(ui.item({ icon: "send", title: "Свободные слоты сегодня", sub: "Отправить игрокам из базы", onClick: function () {
+        var txt = "Сегодня вечером свободны «Ловушка. Начало» и «Номер 713». Бронь в боте за минуту, на горящие слоты −" + c.hotPct + "% 🔑";
+        K.sheet.open({ title: "Рассылка", text: "Получат клиенты, которые играли через бота.", body: ui.group(ui.field({ label: "Сообщение", multiline: true, value: txt, onInput: function (v) { txt = v; } })),
+          actions: [{ label: "Отправить 1 240 клиентам", onClick: function () { K.haptic("success"); K.toast("Рассылка отправлена 1 240 клиентам"); } }] });
+      } }))));
+  }
+
+  K.start({
+    id: "riddle",
+    name: "Лабиринт загадок",
+    seed: seed,
+    client: {
+      tabs: [{ id: "party", label: "День рождения", icon: "gift" }, { id: "quests", label: "Квесты", icon: "key" }, { id: "my", label: "Мои брони", icon: "ticket" }],
+      screens: { party: scParty, pdate: scPDate, quests: scQuests, qbook: scQBook, done: scDone, my: scMy, mybook: scMyBook }
+    },
+    owner: {
+      tabs: [{ id: "today", label: "Сводка", icon: "chart" }, { id: "list", label: "Брони", icon: "list" }, { id: "inbox", label: "Уведомления", icon: "bell", badge: "inbox" }, { id: "settings", label: "Настройки", icon: "settings" }],
+      screens: { today: scToday, list: scList, obook: scOBook, inbox: scInbox, settings: scSettings }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

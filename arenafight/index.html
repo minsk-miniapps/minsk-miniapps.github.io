@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arena Fight Academy — запись, абонементы и шкафчики</title>
+<meta name="theme-color" content="#16181c">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Showcase kit — shared base for Telegram Mini App showcases.
+   Surfaces follow the Telegram theme; identity comes from --brand,
+   --brand-ink, --font-display set per app. */
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --bg2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+  --section: var(--tg-theme-section-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #15171a);
+  --hint: var(--tg-theme-hint-color, #8a8f98);
+  --subtle: var(--tg-theme-subtitle-text-color, #6c717a);
+  --link: var(--tg-theme-link-color, #2a7bd6);
+  --section-head: var(--tg-theme-section-header-text-color, #6c717a);
+  --danger: var(--tg-theme-destructive-text-color, #d9483b);
+  --sep: color-mix(in srgb, var(--text) 9%, transparent);
+  --ok: #2f9e5b;
+  --wait: #c98a12;
+  --brand: #3d5afe;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 13%, var(--section));
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --pad: 16px;
+  --tabbar-h: 0px;
+  --mainbtn-h: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --bg: #17181b;
+    --bg2: #0f1012;
+    --section: #1f2125;
+    --text: #eef0f3;
+    --hint: #8b9099;
+    --subtle: #a3a8b1;
+    --link: #6aa9ff;
+    --section-head: #8b9099;
+    color-scheme: dark;
+  }
+}
+:root.tg-dark { color-scheme: dark; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg2);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+  font-variant-numeric: lining-nums;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar & role switch ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad);
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.topbar .brandmark {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.role {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--section); border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.role button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--subtle);
+}
+.role button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.demo-tag {
+  font-size: 11px; font-weight: 600; color: var(--hint);
+  padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sep);
+}
+
+/* ---------- screen scaffolding ---------- */
+.screen { padding: 4px 0 8px; animation: kit-in .22s ease-out; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+  margin: 8px var(--pad) 4px;
+}
+.screen-sub { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.pad { padding: 0 var(--pad); }
+.stack > * + * { margin-top: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--subtle); }
+.hint { color: var(--hint); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+
+/* ---------- sections & rows (Telegram-like grouped lists) ---------- */
+.section { margin: 18px 0 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 calc(var(--pad) + 4px) 6px;
+  color: var(--section-head); font-size: 13px; font-weight: 600;
+}
+.section-head a, .section-head button { color: var(--link); background: none; border: 0; font-size: 13px; font-weight: 600; padding: 0; }
+.group {
+  margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m);
+  overflow: hidden;
+}
+.section-foot { padding: 6px calc(var(--pad) + 4px) 0; color: var(--hint); font-size: 13px; }
+.item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; min-height: 48px;
+  background: none; border: 0; text-align: left;
+  position: relative;
+}
+.item + .item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  border-top: 1px solid var(--sep);
+}
+.group.plain .item + .item::before { left: 14px; }
+button.item:active { background: var(--sep); }
+.item .ico {
+  width: 28px; height: 28px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.item .ico svg { width: 17px; height: 17px; }
+.item .body { flex: 1; min-width: 0; }
+.item .title { font-weight: 550; }
+.item .sub { color: var(--subtle); font-size: 13px; margin-top: 1px; }
+.item .val { color: var(--subtle); font-size: 14px; white-space: nowrap; }
+.item .chev { color: var(--hint); width: 16px; height: 16px; flex: none; }
+
+/* ---------- pills, chips, segmented ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--sep); color: var(--subtle); white-space: nowrap;
+}
+.pill.new { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 18%, transparent); color: var(--wait); }
+.pill.cancel { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--section); color: var(--text); font-size: 14px; font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+.seg { display: flex; margin: 0 var(--pad); padding: 3px; background: var(--sep); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--subtle); }
+.seg button[aria-pressed="true"] { background: var(--section); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ---------- date strip & slots ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: none; width: 54px; padding: 8px 0 9px; border: 0; border-radius: var(--r-m);
+  background: var(--section); text-align: center; scroll-snap-align: start;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.day .dw { font-size: 12px; color: var(--hint); font-weight: 600; }
+.day .dw.tdy { font-size: 10.5px; letter-spacing: -.01em; }
+.day .dn { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.day .dm { font-size: 11px; color: var(--hint); }
+.day.off { opacity: .45; }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dm { color: inherit; opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; padding: 0 var(--pad); }
+.slot {
+  border: 0; padding: 10px 0; border-radius: 10px; background: var(--section);
+  font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--sep);
+}
+.slot[disabled] { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+.slot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+
+/* ---------- forms ---------- */
+.field { display: block; padding: 10px 14px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
+.field span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; margin-bottom: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0; background: transparent; padding: 2px 0; outline: none; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; margin: 1px 0 0; }
+
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--sep); border-radius: 999px; padding: 3px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--section); font-size: 18px; font-weight: 600; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--r-m); padding: 12px 16px; font-weight: 650; font-size: 15px;
+  background: var(--brand); color: var(--brand-ink);
+}
+.btn.block { width: 100%; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.ghost { background: var(--brand-soft); color: var(--brand); }
+.btn.quiet { background: var(--section); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.btn.danger { background: color-mix(in srgb, var(--danger) 12%, var(--section)); color: var(--danger); }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn[disabled] { opacity: .45; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+
+/* fallback main button (outside Telegram) */
+.mainbtn {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 30;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.mainbtn .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; padding: 15px; font-size: 16px; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--section) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--sep);
+}
+.tabbar-in { display: flex; width: 100%; max-width: 560px; }
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 4px 0 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 600; color: var(--hint); position: relative;
+}
+.tabbar button svg { width: 23px; height: 23px; }
+.tabbar button[aria-current="page"] { color: var(--brand); }
+.tabbar .badge {
+  position: absolute; top: 0; left: 50%; margin-left: 6px;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; line-height: 17px;
+}
+
+/* ---------- owner widgets ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 var(--pad); }
+.kpi { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.kpi .k-label { font-size: 13px; color: var(--subtle); }
+.kpi .k-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+.kpi .k-delta.down { color: var(--danger); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 14px 0; }
+.bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.bars .bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 3px; }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 35%, var(--section)); }
+.bars .bar b { font-size: 11px; font-weight: 600; color: var(--hint); }
+.bars-foot { display: flex; justify-content: space-between; padding: 8px 14px 12px; font-size: 13px; color: var(--subtle); }
+
+/* occupancy grid: rows = resources, columns = hours */
+.occ { overflow-x: auto; padding: 0 var(--pad); scrollbar-width: thin; }
+.occ table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.occ th { font-weight: 600; color: var(--hint); text-align: left; padding: 0 6px 0 0; white-space: nowrap; }
+.occ thead th { text-align: center; padding: 0; font-variant-numeric: tabular-nums; }
+.occ td { width: 30px; height: 30px; border-radius: 6px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.occ td.b { background: var(--brand); box-shadow: none; }
+.occ td.h { background: color-mix(in srgb, var(--wait) 55%, var(--section)); box-shadow: none; }
+.occ td.x { background: repeating-linear-gradient(45deg, var(--sep) 0 3px, transparent 3px 7px); }
+
+/* chat-notification preview (what the owner receives in Telegram) */
+.tgmsg {
+  margin: 0 var(--pad); padding: 10px 12px 8px; border-radius: 16px 16px 16px 4px;
+  background: var(--section); box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  font-size: 14px; white-space: pre-line; max-width: 92%;
+}
+.tgmsg .from { font-weight: 700; color: var(--link); font-size: 13px; margin-bottom: 2px; }
+.tgmsg .meta { text-align: right; font-size: 11px; color: var(--hint); margin-top: 2px; }
+.tgmsg-actions { display: flex; gap: 4px; margin: 4px var(--pad) 0; max-width: 92%; }
+.tgmsg-actions span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--section) 70%, var(--bg2)); color: var(--link); }
+
+/* ---------- sheet, toast, empty ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.38); animation: kit-fade .18s ease-out; }
+@keyframes kit-fade { from { opacity: 0; } }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-width: 560px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  animation: kit-up .24s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes kit-up { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+.sheet h3 { font-family: var(--font-display); font-size: 20px; margin: 4px var(--pad) 4px; letter-spacing: -0.01em; }
+.sheet .sheet-text { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.sheet .sheet-actions { display: grid; gap: 8px; padding: 14px var(--pad) 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 70; max-width: calc(100% - 32px);
+  background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  animation: kit-up .2s ease-out;
+}
+.empty { text-align: center; padding: 28px var(--pad); color: var(--subtle); }
+.empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+.success { text-align: center; padding: 26px var(--pad) 8px; }
+.success .mark {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok);
+  animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes kit-pop { from { transform: scale(.6); opacity: 0; } }
+.success .mark svg { width: 32px; height: 32px; }
+.success h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+
+.summary { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 4px 14px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.summary div + div { border-top: 1px solid var(--sep); }
+.summary div span:first-child { color: var(--subtle); }
+.summary div span:last-child { text-align: right; font-weight: 550; }
+.summary .total span { font-weight: 700 !important; font-size: 16px; color: var(--text) !important; }
+
+.notice {
+  margin: 12px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--brand-soft); color: var(--text); font-size: 13px;
+}
+.demo-foot { text-align: center; color: var(--hint); font-size: 12px; padding: 22px var(--pad) 0; }
+.demo-foot button { background: none; border: 0; color: var(--link); font-size: 12px; padding: 4px; }
+
+/* ---- app ---- */
+:root {
+  --brand: #16181c;
+  --brand-ink: #c8f03c;
+  --volt: #c8f03c;
+  --carbon: #16181c;
+  --font-display: "Oswald", "Golos Text", sans-serif;
+  --brand-soft: color-mix(in srgb, #16181c 8%, var(--section));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) { --brand: #c8f03c; --brand-ink: #15170f; --brand-soft: color-mix(in srgb, #c8f03c 12%, var(--section)); }
+}
+:root.tg-dark { --brand: #c8f03c; --brand-ink: #15170f; --brand-soft: color-mix(in srgb, #c8f03c 12%, var(--section)); }
+
+.topbar .brandmark { font-weight: 600; font-size: 18px; letter-spacing: .01em; }
+.screen-title, .sheet h3, .success h2, .kpi .k-value { font-weight: 600; letter-spacing: 0; }
+.screen-title { font-size: 27px; }
+.kpi .k-value { font-size: 23px; }
+
+/* ---------- hero ---------- */
+.af-hero { position: relative; overflow: hidden; margin: 6px var(--pad) 0; padding: 16px 16px 14px; border-radius: var(--r-l); color: #f2f4ee;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(200, 240, 60, .16), rgba(200, 240, 60, 0) 55%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, rgba(0,0,0,0) 2px 4px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.025) 0 2px, rgba(0,0,0,0) 2px 4px),
+    #16181c;
+  box-shadow: 0 8px 24px rgba(10, 12, 14, .22); }
+.af-oct svg { display: block; }
+.af-oct { position: absolute; right: -26px; top: -22px; width: 150px; height: 150px; color: var(--volt); opacity: .45; }
+.af-hero-k { position: relative; font-size: 13px; color: rgba(242,244,238,.62); }
+.af-hero h1 { position: relative; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.12; margin: 4px 0 12px; max-width: 80%; }
+.af-next { position: relative; display: block; width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 10px 12px 10px 14px; color: #f2f4ee;
+  background: rgba(255,255,255,.07); box-shadow: inset 3px 0 0 var(--volt); }
+.af-next span { display: block; font-size: 12px; color: rgba(242,244,238,.6); }
+.af-next b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 18px; margin-top: 1px; }
+.af-next em { display: block; font-style: normal; font-size: 13px; color: var(--volt); margin-top: 2px; }
+.af-mem-mini { position: relative; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: rgba(242,244,238,.78); }
+.af-mem-mini svg { width: 16px; height: 16px; color: var(--volt); }
+
+/* ---------- schedule rows ---------- */
+.af-cl { align-items: flex-start; }
+.af-cl + .af-cl::before { left: 74px; }
+.af-cl.past { opacity: .45; }
+.af-cl .chev { align-self: center; }
+.af-time { width: 48px; flex: none; display: flex; flex-direction: column; }
+.af-time b { font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.af-time small { font-size: 11px; color: var(--hint); }
+.af-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); margin: 0 8px 1px 1px; background: var(--tone); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); }
+.af-dot.big { width: 12px; height: 12px; margin: 0; }
+.af-note { font-weight: 450; color: var(--subtle); }
+.af-spots { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; font-weight: 600; color: var(--subtle); }
+.af-spots i, .af-load i { display: block; width: 74px; height: 5px; border-radius: 3px; background: var(--sep); overflow: hidden; }
+.af-spots u, .af-load u { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--text) 55%, transparent); }
+.af-spots.few span { color: var(--wait); }
+.af-spots.full span { color: var(--danger); }
+.af-spots.full u { background: var(--danger); }
+.af-load { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.af-load i { width: 54px; }
+.af-load b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.af-ava { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 500; font-size: 12px;
+  background: var(--carbon); color: var(--volt); }
+.item .ico:has(.af-ava), .item .ico:has(.af-dot) { background: none; }
+
+/* ---------- signature: changing-room locker wall ---------- */
+.af-wall { margin: 0 var(--pad); padding: 12px 12px 12px; border-radius: var(--r-l); color: #e9ebe4;
+  background: linear-gradient(180deg, #2a2d33 0%, #1d1f23 78%, #17191c 100%); box-shadow: 0 6px 20px rgba(10, 12, 14, .18); }
+.af-wall-head { display: flex; justify-content: space-between; font-size: 12px; color: rgba(233,235,228,.62); margin-bottom: 10px; }
+.af-wall-head span:first-child { font-family: var(--font-display); font-weight: 500; font-size: 15px; color: #e9ebe4; }
+.af-lockers { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; padding: 6px; border-radius: 8px; background: #101114;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+.af-lk { position: relative; aspect-ratio: .6; min-width: 0; border: 0; padding: 4px 0 0; border-radius: 3px; display: flex; flex-direction: column; align-items: center;
+  background: linear-gradient(90deg, #8a9099 0%, #cfd4da 38%, #b4bac2 62%, #8f959e 100%); color: #1d2024;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25); transition: transform .12s; }
+.af-lk:not([disabled]):active { transform: scale(.94); }
+.af-lk .vent { display: block; width: 58%; height: 9px; background: repeating-linear-gradient(180deg, rgba(20,22,25,.55) 0 1.4px, rgba(0,0,0,0) 1.4px 3px); border-radius: 1px; }
+.af-lk b { margin-top: 4px; min-width: 15px; padding: 0 2px; border-radius: 2px; font-family: var(--font-display); font-weight: 500; font-size: 10px; line-height: 13px;
+  background: rgba(255,255,255,.78); color: #1d2024; font-variant-numeric: tabular-nums; }
+.af-lk .knob { position: absolute; right: 3px; top: 56%; width: 3px; height: 9px; border-radius: 2px; background: #2d3137; box-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.af-lk[disabled] { cursor: default; }
+.af-lk.busy { background: linear-gradient(90deg, #33373e 0%, #4c525b 40%, #41464e 62%, #30343a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(0,0,0,.3); }
+.af-lk.busy b { background: rgba(255,255,255,.14); color: rgba(255,255,255,.5); }
+.af-lk.busy .knob { background: #7d838c; box-shadow: none; }
+.af-lk.off { background: repeating-linear-gradient(135deg, #3a3c40 0 5px, #2a2c30 5px 10px); opacity: .7; box-shadow: none; }
+.af-lk.off b { background: transparent; color: rgba(255,255,255,.35); text-decoration: line-through; }
+.af-lk.off .knob, .af-lk.off .vent { opacity: .3; }
+.af-lk.key { background: linear-gradient(90deg, #c77d0d 0%, #ffbf47 40%, #f0a42a 62%, #c27a10 100%); }
+.af-lk.me, .af-lk.sel { background: linear-gradient(90deg, #8fbf12 0%, #dcff6a 40%, #c8f03c 62%, #93c218 100%);
+  box-shadow: 0 0 0 2px #c8f03c, 0 0 14px rgba(200, 240, 60, .55); z-index: 1; }
+.af-bench { height: 11px; margin: 10px 4px 0; border-radius: 3px; background: linear-gradient(180deg, #b98552 0%, #8d5c2f 100%);
+  box-shadow: 0 6px 6px -3px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25); }
+.af-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: rgba(233,235,228,.62); }
+.af-legend span::before { content: ""; display: inline-block; width: 9px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; }
+.af-legend .f::before { background: linear-gradient(90deg, #8a9099, #cfd4da); }
+.af-legend .b::before { background: #4c525b; }
+.af-legend .s::before { background: #c8f03c; }
+.af-legend .k::before { background: #ffbf47; }
+.af-legend .o::before { background: repeating-linear-gradient(135deg, #55575c 0 2px, #2a2c30 2px 4px); }
+
+/* ---------- prices ---------- */
+.af-plans { display: grid; gap: 10px; padding: 0 var(--pad); }
+.af-plan { border: 0; text-align: left; padding: 14px 14px 12px; border-radius: var(--r-l); background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.af-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.af-plan-top b { font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 1.2; }
+.af-plan-perks { font-size: 13px; color: var(--subtle); margin-top: 4px; }
+.af-plan-bot { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+.af-price { font-family: var(--font-display); font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; }
+.af-per { font-size: 12px; color: var(--hint); flex: 1; }
+.af-buy { align-self: center; font-size: 13px; font-weight: 650; padding: 7px 14px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); }
+.af-plan.vip { color: #f2f4ee; box-shadow: none;
+  background: radial-gradient(100% 120% at 100% 0%, rgba(200, 240, 60, .2), rgba(200, 240, 60, 0) 60%), #16181c; }
+.af-plan.vip .af-plan-perks, .af-plan.vip .af-per { color: rgba(242,244,238,.66); }
+.af-plan.vip .af-buy { background: var(--volt); color: #15170f; }
+.af-plan.vip .af-price { color: var(--volt); }
+
+/* ---------- membership card & key ---------- */
+.af-card { margin: 6px var(--pad) 0; padding: 14px 16px; border-radius: var(--r-l); color: #f2f4ee;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, rgba(0,0,0,0) 2px 4px), linear-gradient(135deg, #24272d, #121316);
+  box-shadow: 0 8px 22px rgba(10, 12, 14, .2); }
+.af-card.off { filter: grayscale(1); opacity: .8; }
+.af-card.empty { display: grid; gap: 4px; }
+.af-card.empty span { font-size: 13px; color: rgba(242,244,238,.66); }
+.af-card-top { display: flex; justify-content: space-between; font-size: 12px; color: rgba(242,244,238,.6); }
+.af-card-top span:last-child { color: var(--volt); font-weight: 600; }
+.af-card-name { font-family: var(--font-display); font-weight: 500; font-size: 22px; margin: 6px 0 10px; }
+.af-ticks { display: flex; gap: 4px; }
+.af-ticks i { flex: 1; height: 22px; border-radius: 3px; background: rgba(255,255,255,.1); }
+.af-ticks i.on { background: linear-gradient(180deg, #dcff6a, #a9d41c); box-shadow: 0 0 8px rgba(200, 240, 60, .35); }
+.af-unl { font-family: var(--font-display); font-size: 30px; color: var(--volt); line-height: 1; }
+.af-card-bot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; color: rgba(242,244,238,.78); }
+
+.af-key { position: relative; display: flex; margin: 14px var(--pad) 0; border-radius: var(--r-l); overflow: hidden; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.af-key::before, .af-key::after { content: ""; position: absolute; left: 92px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg2); }
+.af-key::before { top: -8px; } .af-key::after { bottom: -8px; }
+.af-key-l { width: 100px; flex: none; padding: 14px 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #dcff6a, #b4e02a); color: #15170f; }
+.af-key-l small { font-size: 12px; font-weight: 600; opacity: .7; }
+.af-key-l b { font-family: var(--font-display); font-weight: 600; font-size: 34px; line-height: 1.05; }
+.af-key-r { flex: 1; padding: 12px 14px 12px 22px; font-size: 14px; border-left: 2px dashed var(--sep); }
+.af-code { margin-top: 6px; color: var(--subtle); font-size: 13px; }
+.af-code b { font-family: var(--font-display); font-weight: 500; font-size: 20px; letter-spacing: .12em; color: var(--text); margin-left: 4px; }
+.af-key-t { margin-top: 4px; font-size: 13px; color: var(--hint); }
+.af-hero.own h1 { font-size: 25px; margin-bottom: 14px; }
+.af-stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.af-stats div { padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.07); }
+.af-stats b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.1; color: var(--volt); font-variant-numeric: tabular-nums; }
+.af-stats span { display: block; font-size: 12px; line-height: 1.25; color: rgba(242,244,238,.66); margin-top: 2px; }
+.af-stats .warn b { color: #ffbf47; }
+.af-mini { display: grid; grid-template-columns: repeat(var(--cols, 18), 1fr); gap: 2px; margin-top: 10px; }
+.af-mini i { display: block; height: 15px; border-radius: 2px; background: linear-gradient(90deg, #8a9099, #d3d8de 45%, #9aa0a8); }
+.af-mini i.busy { background: #3c4148; }
+.af-mini i.off { background: repeating-linear-gradient(135deg, #3a3c40 0 2px, #26282c 2px 4px); }
+.af-mini i.me { background: var(--volt); }
+.af-hero h1 { font-size: 30px; max-width: 86%; }
+.af-due { font-size: 12px; font-weight: 650; padding: 3px 8px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--wait) 16%, transparent); color: var(--wait); }
+.af-due.late { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.af-due.soon { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.af-go { position: absolute; right: 10px; top: 10px; font-style: normal; font-size: 13px; font-weight: 650; padding: 6px 12px; border-radius: 999px;
+  background: var(--volt); color: #15170f; box-shadow: 0 0 16px rgba(200, 240, 60, .35); }
+.af-stats div { background: #232529; position: relative; }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Showcase kit — Telegram Mini App showcases with a client view and an owner view.
+   Works inside Telegram (WebApp API) and in a normal browser (fallback UI). */
+(function () {
+  "use strict";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var isTG = !!(tg && tg.platform && tg.platform !== "unknown");
+  var qs = new URLSearchParams(location.search);
+  var canSendData = isTG && qs.get("via") === "kb";
+
+  /* ---------------- DOM helper ---------------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") { for (var sk in v) { if (v[sk] == null) continue; if (sk.indexOf("--") === 0) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+        else if (k === "html") el.innerHTML = v;
+        else if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    kids.forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) return append(el, c);
+      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+  }
+
+  /* ---------------- icons (24px stroke) ---------------- */
+  var ICONS = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+    users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.6 14.9c1.9.6 3.1 2.1 3.6 4.6"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    back: '<path d="m15 5-7 7 7 7"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+    gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-5.5-3.8-5.5-1.5 0 1.6 2.6 1.5 5.5 1.5zm0 0c1.5-3.5 5.5-3.8 5.5-1.5 0 1.6-2.6 1.5-5.5 1.5z"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4M4 16.5h16M4 16.5V19h3v-2.5M17 16.5V19h3v-2.5M4 12.5h16"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2.4-2 3-4.5 2.2C10 20 8 19.4 8 17z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><circle cx="16" cy="13.8" r="1.2"/>',
+    ticket: '<path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
+    dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-4.2 4.2-6.4 4.2-10.3 2.7 1.6 4.4 4 4.4 6.3 1-.6 1.6-1.6 1.8-2.8 1.6 1.5 2.6 3.7 2.6 6.4 0 3.8-2.6 6.6-6.5 6.6z"/>',
+    message: '<path d="M4 5.5h16v11H9l-5 4z"/>'
+  };
+  function icon(name, cls) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    s.innerHTML = ICONS[name] || ICONS.spark;
+    return s;
+  }
+
+  /* ---------------- formatting ---------------- */
+  var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  var DOW_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  var MON = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"];
+  var MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDate(d) { return d instanceof Date ? d : typeof d === "string" ? parseKey(d) : new Date(d); }
+  function dkey(d) { d = toDate(d); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { d = new Date(toDate(d)); d.setDate(d.getDate() + n); return d; }
+  function days(n, from) { var s = from ? toDate(from) : today(), out = []; for (var i = 0; i < (n || 14); i++) out.push(addDays(s, i)); return out; }
+  var fmt = {
+    money: function (n, cur) {
+      var s = Math.round(n * 100) / 100;
+      var str = (s % 1 ? s.toFixed(2).replace(".", ",") : String(s)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return str + " " + (cur || "BYN");
+    },
+    time: function (h, m) { return pad2(h % 24) + ":" + pad2(m || 0); },
+    hour: function (x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return pad2(h % 24) + ":" + pad2(m); },
+    date: function (d) { d = toDate(d); return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return d.getDate() + " " + MON_FULL[d.getMonth()] + ", " + DOW_LONG[d.getDay()]; },
+    rel: function (d) {
+      var diff = Math.round((toDate(d) - today()) / 864e5);
+      if (diff === 0) return "сегодня";
+      if (diff === 1) return "завтра";
+      if (diff === -1) return "вчера";
+      return fmt.date(d);
+    },
+    ago: function (ts) {
+      var m = Math.round((Date.now() - ts) / 6e4);
+      if (m < 1) return "только что";
+      if (m < 60) return m + " мин назад";
+      var hh = Math.round(m / 60);
+      if (hh < 24) return hh + " ч назад";
+      return fmt.date(ts);
+    },
+    plural: function (n, forms) {
+      var a = Math.abs(n) % 100, b = a % 10;
+      return forms[a > 10 && a < 20 ? 2 : b > 1 && b < 5 ? 1 : b === 1 ? 0 : 2];
+    },
+    n: function (n, forms) { return n + " " + fmt.plural(n, forms); }
+  };
+
+  /* ---------------- storage ---------------- */
+  var NS = "sc:";
+  var mem = {};
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(NS + k); return v === null ? def : JSON.parse(v); }
+      catch (e) { return k in mem ? mem[k] : def; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    clear: function () {
+      mem = {};
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS) === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+  };
+  function uid() { return Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6); }
+  var db = {
+    list: function (c, filter) { var a = store.get("db:" + c, []); return filter ? a.filter(filter) : a; },
+    get: function (c, id) { return db.list(c).find(function (x) { return x.id === id; }); },
+    add: function (c, obj) {
+      var a = db.list(c);
+      var rec = Object.assign({ id: uid(), createdAt: Date.now() }, obj);
+      a.unshift(rec);
+      store.set("db:" + c, a);
+      return rec;
+    },
+    put: function (c, arr) { store.set("db:" + c, arr); },
+    update: function (c, id, patch) {
+      var a = db.list(c), rec = null;
+      a = a.map(function (x) { if (x.id === id) { rec = Object.assign({}, x, patch); return rec; } return x; });
+      store.set("db:" + c, a);
+      return rec;
+    },
+    remove: function (c, id) { store.set("db:" + c, db.list(c).filter(function (x) { return x.id !== id; })); }
+  };
+
+  /* ---------------- haptics, toast ---------------- */
+  function haptic(kind) {
+    if (!isTG || !tg.HapticFeedback) return;
+    try {
+      if (kind === "success" || kind === "error" || kind === "warning") tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === "select") tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    } catch (e) {}
+  }
+  var toastTimer;
+  function toast(text, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = h("div", { class: "toast", role: "status" }, text);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 2400);
+  }
+
+  /* ---------------- sheet / confirm ---------------- */
+  var sheetEls = null;
+  function closeSheet() {
+    if (!sheetEls) return;
+    sheetEls.forEach(function (e) { e.remove(); });
+    sheetEls = null;
+    syncBack();
+  }
+  function openSheet(opts) {
+    closeSheet();
+    var bd = h("div", { class: "backdrop", onclick: function () { if (opts.dismissible !== false) { closeSheet(); if (opts.onDismiss) opts.onDismiss(); } } });
+    var body = typeof opts.body === "function" ? opts.body() : opts.body;
+    var sh = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": opts.title || "Окно" },
+      h("div", { class: "grab" }),
+      opts.title ? h("h3", null, opts.title) : null,
+      opts.text ? h("p", { class: "sheet-text" }, opts.text) : null,
+      body || null,
+      opts.actions ? h("div", { class: "sheet-actions" }, opts.actions.map(function (a) {
+        return h("button", { class: "btn block " + (a.kind || ""), onclick: function () { if (a.keepOpen !== true) closeSheet(); if (a.onClick) a.onClick(); } }, a.label);
+      })) : null
+    );
+    document.body.appendChild(bd);
+    document.body.appendChild(sh);
+    sheetEls = [bd, sh];
+    syncBack();
+    return sh;
+  }
+  function confirmDlg(o) {
+    return new Promise(function (res) {
+      openSheet({
+        title: o.title, text: o.text,
+        onDismiss: function () { res(false); },
+        actions: [
+          { label: o.ok || "Подтвердить", kind: o.danger ? "danger" : "", onClick: function () { haptic(o.danger ? "warning" : "light"); res(true); } },
+          { label: o.cancel || "Отмена", kind: "quiet", onClick: function () { res(false); } }
+        ]
+      });
+    });
+  }
+
+  /* ---------------- demo payment ---------------- */
+  function pay(o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var methods = [
+        { id: "card", icon: "card", title: "Банковская карта", sub: "Visa, Mastercard, Белкарт через bePaid" },
+        { id: "erip", icon: "wallet", title: "ЕРИП", sub: "Счёт придёт в интернет-банк" }
+      ];
+      if (o.onSite) methods.push({ id: "onsite", icon: "home", title: o.onSiteLabel || "Оплачу на месте", sub: o.onSiteSub || "Бронь держится до подтверждения администратором" });
+      var sh = openSheet({
+        title: o.title || "Оплата",
+        text: (o.purpose ? o.purpose + ". " : "") + "К оплате " + fmt.money(o.amount || 0) + ".",
+        onDismiss: function () { res({ ok: false }); },
+        body: h("div", null,
+          h("div", { class: "group" }, methods.map(function (m) {
+            return h("button", { class: "item", onclick: function () { choose(m); } },
+              h("span", { class: "ico" }, icon(m.icon)),
+              h("span", { class: "body" }, h("div", { class: "title" }, m.title), h("div", { class: "sub" }, m.sub)),
+              icon("chevron", "chev"));
+          })),
+          h("p", { class: "section-foot" }, "Демо-оплата: деньги не списываются. В рабочей версии здесь подключается bePaid или ЕРИП.")
+        )
+      });
+      function choose(m) {
+        haptic("light");
+        if (m.id === "onsite") { closeSheet(); res({ ok: true, method: m.id, paid: false }); return; }
+        sh.querySelector(".group").replaceWith(h("div", { class: "empty" }, h("b", null, m.id === "erip" ? "Выставляем счёт в ЕРИП…" : "Проводим оплату…"), "Обычно это занимает пару секунд"));
+        setTimeout(function () { closeSheet(); haptic("success"); res({ ok: true, method: m.id, paid: true }); }, 1100);
+      }
+    });
+  }
+
+  /* ---------------- phone ---------------- */
+  function requestPhone() {
+    return new Promise(function (res) {
+      if (isTG && tg.requestContact) {
+        try {
+          tg.requestContact(function (sent, ev) {
+            var p = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+            res(sent ? (p ? "+" + String(p).replace(/^\+/, "") : "номер передан") : null);
+          });
+          return;
+        } catch (e) {}
+      }
+      res("+375 29 123-45-67");
+    });
+  }
+  function user() {
+    var u = isTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return u ? { name: [u.first_name, u.last_name].filter(Boolean).join(" "), first: u.first_name, username: u.username } : { name: "Анна", first: "Анна", username: null };
+  }
+
+  /* ---------------- main button ---------------- */
+  var mainHandler = null, mainEl = null;
+  function brandColor() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+  }
+  function brandInk() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : "#ffffff";
+  }
+  var main = {
+    set: function (text, onClick, opt) {
+      opt = opt || {};
+      mainHandler = function () { if (opt.disabled) return; haptic("medium"); onClick(); };
+      if (isTG) {
+        try {
+          tg.MainButton.offClick(main._tgHandler);
+          main._tgHandler = function () { mainHandler && mainHandler(); };
+          tg.MainButton.onClick(main._tgHandler);
+          var p = { text: text, is_visible: true, is_active: !opt.disabled };
+          var c = brandColor();
+          if (c) { p.color = c; p.text_color = brandInk(); }
+          tg.MainButton.setParams(p);
+          return;
+        } catch (e) {}
+      }
+      if (!mainEl) { mainEl = h("div", { class: "mainbtn" }); document.body.appendChild(mainEl); }
+      mainEl.innerHTML = "";
+      mainEl.appendChild(h("button", { class: "btn", disabled: !!opt.disabled, onclick: function () { mainHandler && mainHandler(); } }, text));
+      mainEl.style.display = "";
+      document.documentElement.style.setProperty("--mainbtn-h", "68px");
+    },
+    hide: function () {
+      mainHandler = null;
+      if (isTG) { try { tg.MainButton.hide(); tg.MainButton.offClick(main._tgHandler); } catch (e) {} }
+      if (mainEl) mainEl.style.display = "none";
+      document.documentElement.style.setProperty("--mainbtn-h", "0px");
+    },
+    loading: function (on) {
+      if (isTG) { try { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); } catch (e) {} }
+      if (mainEl) { var b = mainEl.querySelector("button"); if (b) b.disabled = !!on; }
+    },
+    _tgHandler: null
+  };
+
+  /* ---------------- app / router ---------------- */
+  var APP = null;
+  var S = { role: "client", stack: [], tab: null };
+
+  function roleDef() { return APP[S.role]; }
+  function detectRole() {
+    var r = qs.get("role");
+    var sp = isTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (!r && sp && /owner/i.test(sp)) r = "owner";
+    if (r === "owner" || r === "client") return r;
+    return store.get("role", "client");
+  }
+  function resetStack() {
+    var d = roleDef();
+    S.tab = d.tabs ? d.tabs[0].id : d.home;
+    S.stack = [{ name: S.tab, params: {}, state: {} }];
+  }
+  function setRole(r) {
+    if (r === S.role) return;
+    S.role = r;
+    store.set("role", r);
+    haptic("select");
+    resetStack();
+    render(true);
+  }
+  function go(name, params) {
+    haptic("light");
+    S.stack.push({ name: name, params: params || {}, state: {} });
+    render(true);
+  }
+  function back() {
+    if (sheetEls) { closeSheet(); return; }
+    if (S.stack.length > 1) { S.stack.pop(); render(true); }
+  }
+  function home() { resetStack(); render(true); }
+  function setTab(id) {
+    if (S.tab === id && S.stack.length === 1) return;
+    haptic("select");
+    S.tab = id;
+    S.stack = [{ name: id, params: {}, state: {} }];
+    render(true);
+  }
+  function syncBack() {
+    var show = S.stack.length > 1 || !!sheetEls;
+    if (isTG && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  function unread() { return db.list("inbox", function (m) { return !m.read; }).length; }
+
+  function topbar() {
+    var showBack = !isTG && S.stack.length > 1;
+    return h("header", { class: "topbar" },
+      showBack ? h("button", { class: "btn quiet sm", "aria-label": "Назад", onclick: back, style: { padding: "6px 8px" } }, icon("back")) : null,
+      h("div", { class: "brandmark" }, APP.name),
+      h("div", { class: "role", role: "group", "aria-label": "Режим просмотра" },
+        h("button", { "aria-pressed": S.role === "client" ? "true" : "false", onclick: function () { setRole("client"); } }, "Клиент"),
+        h("button", { "aria-pressed": S.role === "owner" ? "true" : "false", onclick: function () { setRole("owner"); } }, "Владелец")
+      )
+    );
+  }
+  function tabbar() {
+    var d = roleDef();
+    if (!d.tabs || S.stack.length > 1) { document.documentElement.style.setProperty("--tabbar-h", "0px"); return null; }
+    document.documentElement.style.setProperty("--tabbar-h", "60px");
+    var n = unread();
+    return h("nav", { class: "tabbar", "aria-label": "Разделы" }, h("div", { class: "tabbar-in" }, d.tabs.map(function (t) {
+      return h("button", { "aria-current": S.tab === t.id ? "page" : null, onclick: function () { setTab(t.id); } },
+        icon(t.icon), t.label,
+        t.badge === "inbox" && n ? h("span", { class: "badge" }, n) : null);
+    })));
+  }
+  function demoFoot() {
+    return h("div", { class: "demo-foot" },
+      "Демо-версия для показа. Данные примерные, оплата не списывается. ",
+      h("button", { onclick: function () {
+        confirmDlg({ title: "Сбросить демо?", text: "Все тестовые брони и изменения удалятся, вернутся исходные примеры.", ok: "Сбросить", danger: true })
+          .then(function (y) { if (y) { store.clear(); seed(); resetStack(); render(true); toast("Демо-данные сброшены"); } });
+      } }, "Сбросить демо-данные"));
+  }
+
+  var root;
+  function render(scrollTop) {
+    var y = window.scrollY;
+    closeSheet();
+    main.hide();
+    var entry = S.stack[S.stack.length - 1];
+    var fn = roleDef().screens[entry.name];
+    var node;
+    try {
+      node = fn ? fn(entry.params, entry.state) : h("div", { class: "empty" }, "Экран не найден: " + entry.name);
+    } catch (e) {
+      console.error(e);
+      node = h("div", { class: "empty" }, h("b", null, "Ошибка экрана"), String(e && e.message || e));
+    }
+    var wrap = h("main", { class: "screen" }, node, S.stack.length === 1 ? demoFoot() : null);
+    root.innerHTML = "";
+    root.appendChild(topbar());
+    root.appendChild(wrap);
+    var oldTab = document.querySelector(".tabbar");
+    if (oldTab) oldTab.remove();
+    var tb = tabbar();
+    if (tb) document.body.appendChild(tb);
+    syncBack();
+    window.scrollTo(0, scrollTop ? 0 : y);
+  }
+  function refresh() { render(false); }
+
+  function seed() {
+    if (store.get("seeded:" + APP.id)) return;
+    if (APP.seed) APP.seed(db, { today: today, addDays: addDays, dkey: dkey, uid: uid });
+    store.set("seeded:" + APP.id, true);
+  }
+
+  /* owner notification: stored in inbox, shown to owner; optionally sent to chat */
+  function notify(n) {
+    return db.add("inbox", Object.assign({ read: false }, n));
+  }
+  function sendToChat(payload) {
+    if (!canSendData) return false;
+    try { tg.sendData(JSON.stringify(Object.assign({ app: APP.id }, payload)).slice(0, 4000)); return true; }
+    catch (e) { return false; }
+  }
+
+  function start(app) {
+    APP = app;
+    NS = "sc:" + app.id + ":";
+    root = document.getElementById("app");
+    if (isTG) {
+      document.documentElement.classList.add("tg");
+      if (tg.colorScheme === "dark") document.documentElement.classList.add("tg-dark");
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+      try { tg.BackButton.onClick(back); } catch (e) {}
+      try { tg.onEvent("themeChanged", function () { document.documentElement.classList.toggle("tg-dark", tg.colorScheme === "dark"); }); } catch (e) {}
+    }
+    seed();
+    S.role = detectRole();
+    store.set("role", S.role);
+    resetStack();
+    render(true);
+  }
+
+  /* ---------------- UI building blocks ---------------- */
+  var STATUS = {
+    new: ["Новая", "new"], confirmed: ["Подтверждена", "ok"], paid: ["Оплачено", "ok"],
+    pending: ["Ждёт оплаты", "wait"], wait: ["Ждёт ответа", "wait"], cancelled: ["Отменена", "cancel"],
+    done: ["Завершена", ""], noshow: ["Не пришёл", "cancel"], waitlist: ["Лист ожидания", "wait"],
+    active: ["Активен", "ok"], expired: ["Истёк", "cancel"], ready: ["Готово", "ok"], inwork: ["В работе", "wait"]
+  };
+  var ui = {
+    title: function (t, sub) { return [h("h1", { class: "screen-title" }, t), sub ? h("p", { class: "screen-sub" }, sub) : null]; },
+    section: function (title, kids, o) {
+      o = o || {};
+      return h("section", { class: "section" },
+        title || o.action ? h("div", { class: "section-head" }, h("span", null, title || ""),
+          o.action ? h("button", { onclick: o.action.onClick }, o.action.label) : null) : null,
+        kids, o.foot ? h("p", { class: "section-foot" }, o.foot) : null);
+    },
+    group: function (kids, o) { return h("div", { class: "group" + (o && o.plain ? " plain" : "") }, kids); },
+    item: function (o) {
+      var tag = o.onClick ? "button" : "div";
+      return h(tag, { class: "item", onclick: o.onClick ? function () { o.onClick(); } : null },
+        o.icon ? h("span", { class: "ico", style: o.iconStyle || null }, typeof o.icon === "string" ? icon(o.icon) : o.icon) : null,
+        h("span", { class: "body" },
+          h("div", { class: "title" }, o.title),
+          o.sub ? h("div", { class: "sub" }, o.sub) : null),
+        o.pill ? ui.pill(o.pill[0], o.pill[1]) : null,
+        o.status ? ui.status(o.status) : null,
+        o.val !== undefined && o.val !== null ? h("span", { class: "val num" }, o.val) : null,
+        o.right || null,
+        o.onClick && o.chev !== false ? icon("chevron", "chev") : null);
+    },
+    pill: function (t, kind) { return h("span", { class: "pill " + (kind || "") }, t); },
+    status: function (s) { var x = STATUS[s] || [s, ""]; return ui.pill(x[0], x[1]); },
+    chips: function (opts, value, onChange) {
+      return h("div", { class: "chips", role: "group" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    seg: function (opts, value, onChange) {
+      return h("div", { class: "seg", role: "group" }, opts.map(function (o) {
+        return h("button", { "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    days: function (o) {
+      var list = days(o.count || 14, o.from);
+      var strip = h("div", { class: "days", role: "group", "aria-label": "Дата" });
+      setTimeout(function () {
+        var on = strip.querySelector('[aria-pressed="true"]');
+        if (on && on.offsetLeft + on.offsetWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - 16;
+      }, 0);
+      return append(strip, [list.map(function (d) {
+        var k = dkey(d), off = o.isOff ? o.isOff(d) : false;
+        return h("button", { class: "day" + (off ? " off" : ""), disabled: off, "aria-pressed": k === o.value ? "true" : "false",
+          onclick: function () { haptic("select"); o.onPick(k); } },
+          (k === dkey(today()) ? h("div", { class: "dw tdy" }, "сегодня") : h("div", { class: "dw" }, DOW[d.getDay()])),
+          h("div", { class: "dn" }, d.getDate()),
+          h("div", { class: "dm" }, MON[d.getMonth()]));
+      })]) || strip;
+    },
+    slots: function (list, value, onPick) {
+      return h("div", { class: "slots" }, list.map(function (s) {
+        return h("button", { class: "slot", disabled: !!s.disabled, "aria-pressed": s.id === value ? "true" : "false",
+          onclick: function () { haptic("select"); onPick(s.id); } }, s.label);
+      }));
+    },
+    field: function (o) {
+      var input;
+      if (o.options) {
+        input = h("select", { onchange: function (e) { o.onInput && o.onInput(e.target.value); } },
+          o.options.map(function (op) { var v = typeof op === "string" ? op : op.id; return h("option", { value: v, selected: v === o.value }, typeof op === "string" ? op : op.label); }));
+      } else if (o.multiline) {
+        input = h("textarea", { placeholder: o.placeholder || "", oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+        input.value = o.value || "";
+      } else {
+        input = h("input", { type: o.type || "text", value: o.value || "", placeholder: o.placeholder || "", inputmode: o.inputmode || null,
+          oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+      }
+      return h("label", { class: "field" }, h("span", null, o.label), input);
+    },
+    check: function (label, checked, onChange) {
+      return h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!checked, onchange: function (e) { onChange(e.target.checked); } }), h("span", null, label));
+    },
+    stepper: function (value, o) {
+      o = o || {};
+      var min = o.min === undefined ? 0 : o.min, max = o.max === undefined ? 99 : o.max;
+      return h("span", { class: "stepper" },
+        h("button", { "aria-label": "Меньше", disabled: value <= min, onclick: function () { haptic("select"); o.onChange(Math.max(min, value - (o.step || 1))); } }, "−"),
+        h("output", null, o.format ? o.format(value) : value),
+        h("button", { "aria-label": "Больше", disabled: value >= max, onclick: function () { haptic("select"); o.onChange(Math.min(max, value + (o.step || 1))); } }, "+"));
+    },
+    kpis: function (arr) {
+      return h("div", { class: "kpis" }, arr.map(function (k) {
+        return h("div", { class: "kpi" }, h("div", { class: "k-label" }, k.label), h("div", { class: "k-value" }, k.value),
+          k.delta ? h("div", { class: "k-delta" + (k.down ? " down" : "") }, k.delta) : null);
+      }));
+    },
+    bars: function (arr, o) {
+      var max = Math.max.apply(null, arr.map(function (a) { return a.value; }).concat([1]));
+      return h("div", { class: "group" },
+        h("div", { class: "bars" }, arr.map(function (a) {
+          return h("div", { class: "bar" + (a.dim ? " dim" : ""), title: a.label + ": " + a.value },
+            h("i", { style: { height: Math.round((a.value / max) * 100) + "%" } }), h("b", null, a.label));
+        })),
+        o && o.foot ? h("div", { class: "bars-foot" }, h("span", null, o.foot[0]), h("span", { class: "strong" }, o.foot[1])) : null);
+    },
+    occ: function (o) {
+      return h("div", { class: "occ" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", null, ""), o.cols.map(function (c) { return h("th", null, c); }))),
+        h("tbody", null, o.rows.map(function (r) {
+          return h("tr", null, h("th", null, r.label), r.cells.map(function (c, i) {
+            return h("td", { class: c || "", title: r.label + ", " + o.cols[i] });
+          }));
+        }))));
+    },
+    summary: function (rows, total) {
+      return h("div", { class: "summary" }, rows.map(function (r) { return h("div", null, h("span", null, r[0]), h("span", null, r[1])); }),
+        total ? h("div", { class: "total" }, h("span", null, total[0]), h("span", { class: "num" }, total[1])) : null);
+    },
+    success: function (o) {
+      return h("div", { class: "success" }, h("div", { class: "mark" }, icon("check")), h("h2", null, o.title), o.text ? h("p", { class: "muted" }, o.text) : null);
+    },
+    empty: function (title, text) { return h("div", { class: "empty" }, h("b", null, title), text || ""); },
+    tgMessage: function (o) {
+      return [h("div", { class: "tgmsg" }, h("div", { class: "from" }, o.from || (APP.name + " Bot")), o.text, h("div", { class: "meta" }, o.time || "сейчас")),
+        o.actions ? h("div", { class: "tgmsg-actions" }, o.actions.map(function (a) { return h("span", null, a); })) : null];
+    },
+    notice: function (text) { return h("div", { class: "notice" }, text); },
+    chatButton: function (payload, label) {
+      if (!canSendData) return null;
+      return h("div", { class: "pad", style: { marginTop: "12px" } },
+        h("button", { class: "btn quiet block", onclick: function () { sendToChat(payload); } }, icon("send"), label || "Показать уведомление владельца в чате"));
+    }
+  };
+
+  window.Kit = {
+    h: h, icon: icon, fmt: fmt, store: store, db: db, ui: ui,
+    tg: tg, isTG: isTG, canSendData: canSendData,
+    dkey: dkey, parseKey: parseKey, today: today, addDays: addDays, days: days,
+    haptic: haptic, toast: toast, sheet: { open: openSheet, close: closeSheet }, confirm: confirmDlg,
+    pay: pay, requestPhone: requestPhone, user: user, main: main,
+    go: go, back: back, home: home, setTab: setTab, refresh: refresh, render: render,
+    notify: notify, sendToChat: sendToChat, unread: unread,
+    get role() { return S.role; }, setRole: setRole,
+    start: start
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var K = Kit, h = K.h, ui = K.ui, fmt = K.fmt, db = K.db, icon = K.icon;
+
+  /* ---------------- business data (demo, fictional) ---------------- */
+  var CLUB = { addr: "ул. Короля, 12, вход со двора", phone: "+375 29 548-31-70", hours: "пн–пт 7:00–22:30, сб 10:00–20:00, вс 10:00–16:00" };
+  var DISC = {
+    mma: { name: "MMA", tone: "#c8f03c" }, box: { name: "Бокс", tone: "#ff7a45" }, thai: { name: "Тайский бокс", tone: "#ffb02e" },
+    kick: { name: "Кикбоксинг", tone: "#ff5d73" }, pankr: { name: "Панкратион", tone: "#5fd3c6" }, grap: { name: "Грэпплинг", tone: "#7ea8ff" },
+    women: { name: "Женский зал", tone: "#e58cff" }
+  };
+  var PROS = [
+    { id: "c1", name: "Денис Карпович", role: "MMA, панкратион", title: "Старший тренер, мастер спорта", kind: "coach" },
+    { id: "c2", name: "Артур Мельник", role: "Бокс", title: "Тренер, КМС по боксу", kind: "coach" },
+    { id: "c3", name: "Глеб Савицкий", role: "Тайский бокс, кикбоксинг", title: "Тренер, 9 лет в ринге", kind: "coach" },
+    { id: "c4", name: "Тимур Ярошевич", role: "Грэпплинг", title: "Тренер, коричневый пояс", kind: "coach" },
+    { id: "c5", name: "Ирина Лосева", role: "Женский зал, бокс для девушек", title: "Тренер женских групп", kind: "coach" },
+    { id: "m1", name: "Ольга Шевчик", role: "Спортивный врач", title: "Допуск, травмы, восстановление", kind: "med" },
+    { id: "m2", name: "Марина Зуева", role: "Диетолог", title: "Сгонка веса, питание под нагрузку", kind: "med" }
+  ];
+  /* weekly group timetable: days of week, start hour, discipline, hall, coach, places */
+  var SCHED = [
+    { d: [1, 3, 5], t: 7.5, disc: "mma", hall: "Октагон", coach: "c1", cap: 14 },
+    { d: [2, 4, 6], t: 10.5, disc: "women", hall: "Женский зал", coach: "c5", cap: 12 },
+    { d: [1, 3, 5], t: 17, disc: "pankr", hall: "Октагон", coach: "c1", cap: 16, note: "подростки 12–16 лет" },
+    { d: [1, 3, 5], t: 18.5, disc: "box", hall: "Ринг", coach: "c2", cap: 16 },
+    { d: [2, 4], t: 18.5, disc: "thai", hall: "Ринг", coach: "c3", cap: 16 },
+    { d: [1, 2, 3, 4, 5], t: 19, disc: "mma", hall: "Октагон", coach: "c1", cap: 16 },
+    { d: [1, 3], t: 19.5, disc: "women", hall: "Женский зал", coach: "c5", cap: 12 },
+    { d: [2, 4, 6], t: 20, disc: "grap", hall: "Татами", coach: "c4", cap: 14 },
+    { d: [1, 3, 5], t: 20.5, disc: "kick", hall: "Ринг", coach: "c3", cap: 16 },
+    { d: [2, 4], t: 20.5, disc: "pankr", hall: "Октагон", coach: "c1", cap: 14 },
+    { d: [6], t: 12, disc: "mma", hall: "Октагон", coach: "c1", cap: 16, note: "спарринги" },
+    { d: [6], t: 13.5, disc: "box", hall: "Ринг", coach: "c2", cap: 16 },
+    { d: [0], t: 11, disc: "grap", hall: "Татами", coach: "c4", cap: 14, note: "открытый ковёр" }
+  ];
+  var DEFAULT_CFG = {
+    plans: [
+      { id: "vip", name: "VIP безлимит", price: 210, days: 30, visits: 0, covers: "all", perks: "Все направления и женский зал, закреплённый шкафчик на месяц, осмотр спортивного врача" },
+      { id: "mma12", name: "Группа MMA, 12 занятий", price: 185, days: 45, visits: 12, covers: ["mma", "pankr", "grap"], perks: "MMA, панкратион и грэпплинг, срок 45 дней" },
+      { id: "family", name: "Семейный безлимит", price: 220, days: 30, visits: 0, covers: "all", perks: "Двое из одной семьи, все направления, можно вместе с ребёнком от 12 лет" },
+      { id: "any8", name: "8 занятий, любое направление", price: 145, days: 30, visits: 8, covers: "all", perks: "Бокс, тайский, кикбоксинг, MMA, грэпплинг или женский зал" }
+    ],
+    single: 24,
+    rates: { c1: 70, c2: 60, c3: 60, c4: 55, c5: 55, m1: 45, m2: 50 },
+    lockers: { m: 36, w: 18 },
+    broken: { m: [7, 22], w: [5] },
+    replyMin: 15
+  };
+  var ROOM = { m: "Мужская раздевалка", w: "Женская раздевалка" };
+  var QTY = [{ n: 1, off: 0 }, { n: 5, off: 5 }, { n: 10, off: 10 }];
+  var PRO_SLOTS = [9, 10, 11, 12, 14, 15, 16, 17, 18];
+
+  function cfg() { return K.store.get("cfg", null) || JSON.parse(JSON.stringify(DEFAULT_CFG)); }
+  function saveCfg(c) { K.store.set("cfg", c); }
+  function plan(id) { return cfg().plans.find(function (p) { return p.id === id; }); }
+  function pro(id) { return PROS.find(function (p) { return p.id === id; }); }
+  function todayK() { return K.dkey(K.today()); }
+  function dow(k) { return K.parseKey(k).getDay(); }
+  function hsh(s) { var x = 7; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x); }
+  function nowH() { var n = new Date(); return n.getHours() + n.getMinutes() / 60; }
+  function classesOn(k) {
+    var d = dow(k);
+    return SCHED.map(function (s, i) { return Object.assign({ sid: "s" + i, date: k }, s); })
+      .filter(function (s) { return s.d.indexOf(d) >= 0; }).sort(function (a, b) { return a.t - b.t; });
+  }
+  function classById(sid, k) { return classesOn(k).find(function (c) { return c.sid === sid; }); }
+  function isPast(c) { return c.date < todayK() || (c.date === todayK() && c.t <= nowH()); }
+  function firstOpenDate() {
+    var k = todayK();
+    return classesOn(k).some(function (c) { return !isPast(c); }) ? k : K.dkey(K.addDays(K.today(), 1));
+  }
+  function covers(p, disc) { return p.covers === "all" || p.covers.indexOf(disc) >= 0; }
+  function money(n) { return fmt.money(n); }
+  function active(r) { return r.status !== "cancelled" && r.status !== "noshow"; }
+
+  /* places taken: regulars (stable per class/date) + bookings from the bot */
+  function booked(c) {
+    return db.list("reqs", function (r) { return r.type === "class" && r.sid === c.sid && r.date === c.date && active(r); });
+  }
+  function taken(c) { return Math.min(c.cap, 4 + hsh(c.sid + c.date) % (c.cap - 5) + booked(c).length); }
+
+  /* lockers: who holds which locker during a class window */
+  function lockerMap(room, c) {
+    var conf = cfg(), n = conf.lockers[room], m = {}, i;
+    (conf.broken[room] || []).forEach(function (x) { m[x] = "off"; });
+    var fill = Math.round(n * (0.35 + (hsh(room + c.sid + c.date) % 30) / 100));
+    var seedN = hsh(c.date + room + c.t);
+    for (i = 0; i < n * 3 && fill > 0; i++) { var x = 1 + (seedN + i * 17) % n; if (!m[x]) { m[x] = "busy"; fill--; } }
+    booked(c).forEach(function (r) { if (r.room === room && r.locker) m[r.locker] = r.mine ? "me" : "busy"; });
+    return m;
+  }
+  function freeLockers(room, c) { var m = lockerMap(room, c), out = []; for (var i = 1; i <= cfg().lockers[room]; i++) if (!m[i]) out.push(i); return out; }
+
+  function miniWall(room, c) {
+    var m = lockerMap(room, c), n = cfg().lockers[room], out = [];
+    for (var i = 1; i <= n; i++) out.push(h("i", { class: m[i] || "" }));
+    return h("div", { class: "af-mini", style: "--cols:" + Math.ceil(n / 2) }, out);
+  }
+    function lockerWall(room, m, o) {
+    o = o || {};
+    var n = cfg().lockers[room], cells = [];
+    for (var i = 1; i <= n; i++) {
+      var st = m[i] || "", sel = o.value === i;
+      cells.push(h("button", { class: "af-lk " + st + (sel ? " sel" : ""), disabled: !o.onPick || (st && st !== "key" && !o.any) ? true : null,
+        "aria-label": "Шкафчик " + i + (st === "off" ? ", не работает" : st ? ", занят" : ", свободен"),
+        onclick: o.onPick ? function (x) { return function () { K.haptic("select"); o.onPick(x); }; }(i) : null },
+        h("i", { class: "vent" }), h("b", null, i), h("i", { class: "knob" })));
+    }
+    return h("div", { class: "af-wall" + (o.compact ? " compact" : "") },
+      h("div", { class: "af-wall-head" }, h("span", null, ROOM[room]), h("span", null, o.caption || "")),
+      h("div", { class: "af-lockers" }, cells),
+      h("div", { class: "af-bench" }),
+      h("div", { class: "af-legend" }, h("span", { class: "f" }, "свободен"), h("span", { class: "b" }, "занят"),
+        o.keys ? h("span", { class: "k" }, "ключ не сдан") : h("span", { class: "s" }, "ваш"), h("span", { class: "o" }, "ремонт")));
+  }
+
+  /* ---------------- my profile & membership ---------------- */
+  function me() { return K.store.get("me", { name: "", phone: "", room: "m" }); }
+  function mem() { return K.store.get("mem", null); }
+  function memValid(m) { return m && m.until >= todayK() && (m.left === null || m.left > 0); }
+
+  /* ---------------- seed ---------------- */
+  function seed(db, t) {
+    var names = ["Максим", "Илья", "Кирилл", "Анастасия", "Владислав", "Егор", "Алина", "Роман", "Сергей", "Виктория", "Даниил", "Андрей"];
+    var list = [], i = 0;
+    function k(off) { return t.dkey(t.addDays(t.today(), off)); }
+    function add(o) { o.id = "q" + (i++); o.createdAt = o.createdAt || Date.now() - i * 2.7e6; o.phone = o.phone || "+375 29 ***-**-" + (11 + i * 7) % 90; list.push(o); }
+    var plan0 = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 3], [2, 0], [2, 2], [-1, 0], [-1, 1], [-2, 0], [-3, 1]];
+    plan0.forEach(function (p, j) {
+      var cl = classesOn(k(p[0])); if (!cl.length) return;
+      var c = cl[(p[1] + 3) % cl.length], room = c.disc === "women" || names[j].match(/а$|я$/) ? "w" : "m";
+      add({ type: "class", sid: c.sid, date: c.date, t: c.t, disc: c.disc, room: room, locker: 3 + (j * 5) % 15, name: names[j],
+        status: p[0] < 0 ? (j === 10 ? "noshow" : "done") : "confirmed", pay: j % 3 ? "Абонемент" : "Разовое, онлайн", amount: j % 3 ? 0 : 24 });
+    });
+    [[0, "vip", "paid"], [0, "mma12", "pending"], [-1, "any8", "paid"], [-2, "family", "paid"], [-3, "mma12", "paid"], [-4, "vip", "paid"], [-5, "any8", "paid"], [-6, "mma12", "paid"]]
+      .forEach(function (p, j) {
+        var pl = DEFAULT_CFG.plans.find(function (x) { return x.id === p[1]; });
+        add({ type: "plan", plan: p[1], date: k(p[0]), name: names[(j + 4) % names.length], amount: pl.price, status: p[2], pay: p[2] === "paid" ? "bePaid" : "ЕРИП, счёт выставлен",
+          createdAt: t.addDays(t.today(), p[0]).getTime() + (10 + j) * 3.6e6 });
+      });
+    add({ type: "personal", pro: "c3", qty: 5, split: false, date: k(1), hour: 15, name: "Егор", amount: 285, status: "new", pay: "bePaid", createdAt: Date.now() - 4 * 6e4 });
+    add({ type: "personal", pro: "m2", qty: 1, split: false, date: k(2), hour: 11, name: "Алина", amount: 50, status: "confirmed", pay: "На ресепшене" });
+    add({ type: "feedback", topic: "Шкафчики и ключи", text: "Вчера после MMA не было свободных шкафчиков, вещи оставил на лавке.", name: "Кирилл", status: "new", createdAt: Date.now() - 9 * 6e4 });
+    add({ type: "feedback", topic: "Тренировка", text: "Можно добавить утреннюю группу по боксу?", name: "Сергей", status: "done", createdAt: Date.now() - 26 * 3.6e6, answer: "Спасибо, соберём 8 желающих и откроем." });
+    db.put("inbox", [
+      { id: "n1", createdAt: Date.now() - 9 * 6e4, read: false, title: "Жалоба: шкафчики и ключи", text: "Кирилл: «Вчера после MMA не было свободных шкафчиков, вещи оставил на лавке.»\nОтветить нужно в течение 15 минут" },
+      { id: "n2", createdAt: Date.now() - 3 * 3.6e6, read: true, title: "Оплачен абонемент", text: "VIP безлимит, 210 BYN через bePaid\nМаксим, шкафчик №9 закреплён на месяц" }
+    ]);
+    var nx = classesOn(k(1)).filter(function (c) { return c.disc === "mma" || c.disc === "grap" || c.disc === "pankr"; }).pop();
+    if (nx) add({ type: "class", sid: nx.sid, date: nx.date, t: nx.t, disc: nx.disc, room: "m", locker: 18, code: "4821", name: "Анна", mine: true, usedMem: true, status: "confirmed", pay: "Абонемент", amount: 0, createdAt: Date.now() - 20 * 3.6e6 });
+    db.put("reqs", list);
+    K.store.set("mem", { plan: "mma12", left: 7, until: k(18), name: "Группа MMA, 12 занятий" });
+    K.store.set("keys", [{ room: "m", num: 14, name: "Владислав", since: "MMA 07:30" }, { room: "w", num: 9, name: "Анастасия", since: "Женский зал 10:30" }]);
+  }
+
+  /* ---------------- client: schedule ---------------- */
+  function spotsBar(c) {
+    var tk = taken(c), left = c.cap - tk;
+    return h("div", { class: "af-spots" + (left <= 0 ? " full" : left <= 3 ? " few" : "") },
+      h("i", null, h("u", { style: { width: Math.round(tk / c.cap * 100) + "%" } })),
+      h("span", null, left <= 0 ? "мест нет" : fmt.n(left, ["место", "места", "мест"])));
+  }
+  function classRow(c, onClick) {
+    var p = pro(c.coach), past = isPast(c);
+    return h("button", { class: "item af-cl" + (past ? " past" : ""), disabled: past || null, onclick: onClick, style: "--tone:" + DISC[c.disc].tone },
+      h("span", { class: "af-time" }, h("b", null, fmt.hour(c.t)), h("small", null, "90 мин")),
+      h("span", { class: "body" },
+        h("div", { class: "title" }, h("span", { class: "af-dot" }), DISC[c.disc].name, c.note ? h("span", { class: "af-note" }, ", " + c.note) : null),
+        h("div", { class: "sub" }, c.hall + ", " + p.name),
+        past ? h("div", { class: "sub" }, "уже идёт или закончилась") : spotsBar(c)),
+      past ? null : icon("chevron", "chev"));
+  }
+  function scSchedule(p, st) {
+    st.date = st.date || firstOpenDate();
+    st.disc = st.disc || "all";
+    var k = st.date, all = classesOn(k), list = all.filter(function (c) { return st.disc === "all" || c.disc === st.disc; });
+    var next = all.filter(function (c) { return !isPast(c); })[0];
+    var m = mem(), conf = cfg();
+    var freeNow = next ? freeLockers(me().room, next).length : conf.lockers[me().room];
+    return h("div", null,
+      h("div", { class: "af-hero" },
+        h("div", { class: "af-oct", "aria-hidden": "true", html: '<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M30 3h40l27 27v40L70 97H30L3 70V30z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M34 13h32l21 21v32L66 87H34L13 66V34z" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="2 2.4"/></svg>' }),
+        h("div", { class: "af-hero-k" }, CLUB.addr),
+        h("h1", null, "Место в группе и шкафчик — за минуту"),
+        next ? h("button", { class: "af-next", onclick: function () { K.go("class", { sid: next.sid, date: next.date }); } },
+          h("span", null, "Ближайшая тренировка"), h("i", { class: "af-go" }, "Записаться"), h("b", null, fmt.hour(next.t) + ", " + DISC[next.disc].name + ", " + next.hall),
+          h("em", null, fmt.n(next.cap - taken(next), ["место", "места", "мест"]) + ", " + fmt.n(freeNow, ["шкафчик", "шкафчика", "шкафчиков"]) + " свободно"),
+          miniWall(me().room, next)) : null,
+        m && memValid(m) ? h("div", { class: "af-mem-mini" }, icon("ticket"), m.name + (m.left !== null ? ", осталось " + m.left : ", до " + fmt.date(m.until))) : null),
+      ui.section("Дата", ui.days({ value: k, count: 14, onPick: function (v) { st.date = v; K.refresh(); } })),
+      h("div", { style: { marginTop: "8px" } }, ui.chips([{ id: "all", label: "Все" }].concat(Object.keys(DISC).map(function (d) { return { id: d, label: DISC[d].name }; })), st.disc,
+        function (v) { st.disc = v; K.refresh(); })),
+      ui.section(fmt.dateLong(k), list.length ? ui.group(list.map(function (c) {
+        return classRow(c, function () { K.go("class", { sid: c.sid, date: c.date }); });
+      })) : ui.empty("В этот день нет групп по направлению", "Выберите другой день или «Все»."),
+      { foot: "Работаем " + CLUB.hours + ". Запись закрывается в момент начала тренировки." })
+    );
+  }
+
+  /* class card: coach, places, locker pick, how it will be paid */
+  function scClass(p, st) {
+    var c = classById(p.sid, p.date), pr = pro(c.coach), conf = cfg(), my = me(), m = mem();
+    if (!st.init) { st.init = true; st.room = c.disc === "women" ? "w" : my.room; st.locker = null; st.payWith = null; }
+    var map = lockerMap(st.room, c), free = freeLockers(st.room, c);
+    if (st.locker && map[st.locker]) st.locker = null;
+    if (!st.locker && free.length) st.locker = free[Math.floor(free.length / 2)];
+    var left = c.cap - taken(c), full = left <= 0;
+    var memOk = memValid(m) && covers(plan(m.plan) || { covers: "all" }, c.disc);
+    if (!st.payWith) st.payWith = memOk ? "mem" : "single";
+    var already = booked(c).some(function (r) { return r.mine; });
+    var body = [
+      ui.title(DISC[c.disc].name + (c.note ? ", " + c.note : ""), fmt.dateLong(c.date) + ", " + fmt.hour(c.t) + "–" + fmt.hour(c.t + 1.5) + ", зал «" + c.hall + "»"),
+      ui.section(null, ui.group([
+        ui.item({ icon: h("span", { class: "af-ava" }, pr.name.split(" ").map(function (x) { return x[0]; }).join("")), title: pr.name, sub: pr.title }),
+        ui.item({ icon: "users", title: full ? "Мест нет" : "Свободно " + fmt.n(left, ["место", "места", "мест"]) + " из " + c.cap, sub: "Группа ограничена по размеру зала, чтобы хватало пар для работы" })
+      ]))
+    ];
+    if (already) {
+      body.push(ui.notice("Вы уже записаны на эту тренировку. Шкафчик и код смотрите в «Мой клуб»."));
+      return h("div", null, body);
+    }
+    if (full) {
+      body.push(ui.section(null, ui.empty("Группа заполнена", "Включите уведомление: напишем, как только кто-то отменит запись."), {}));
+      body.push(h("div", { class: "pad" }, h("button", { class: "btn ghost block", onclick: function () { K.toast("Сообщим в Telegram, если место освободится"); } }, icon("bell"), "Сообщить, если освободится место")));
+      return h("div", null, body);
+    }
+    body.push(ui.section("Шкафчик на время тренировки", h("div", null,
+      c.disc === "women" ? null : h("div", { style: { marginBottom: "10px" } }, ui.seg([{ id: "m", label: "Мужская" }, { id: "w", label: "Женская" }], st.room, function (v) { st.room = v; st.locker = null; K.refresh(); })),
+      lockerWall(st.room, map, { value: st.locker, onPick: function (x) { st.locker = x; K.refresh(); }, caption: fmt.n(free.length, ["свободен", "свободно", "свободно"]) })),
+      { foot: st.locker ? "Шкафчик №" + st.locker + " держим за вами с " + fmt.hour(c.t - 0.25) + " до " + fmt.hour(c.t + 1.75) + ". Ключ-браслет выдадут по коду из бота." : "Свободных шкафчиков нет, вещи можно оставить на ресепшене." }));
+    var opts = [];
+    if (memOk) opts.push({ id: "mem", label: "Абонемент" });
+    opts.push({ id: "single", label: "Разовое " + money(conf.single) });
+    body.push(ui.section("Оплата", h("div", null, ui.chips(opts, st.payWith, function (v) { st.payWith = v; K.refresh(); }),
+      ui.section(null, ui.summary(st.payWith === "mem"
+        ? [["Спишем", "1 занятие из «" + m.name + "»"], ["Останется", m.left === null ? "безлимит до " + fmt.date(m.until) : fmt.n(m.left - 1, ["занятие", "занятия", "занятий"])]]
+        : [["Разовое занятие", money(conf.single)], ["Абонемент", m && memValid(m) ? "не покрывает " + DISC[c.disc].name : "нет активного"]]))),
+      { foot: st.payWith === "single" ? "Ходите чаще двух раз в неделю? Абонемент выгоднее, смотрите вкладку «Цены»." : "Отмена без списания не позднее чем за 2 часа." }));
+    K.main.set(st.payWith === "mem" ? "Записаться на " + fmt.hour(c.t) : "Дальше: оплата " + money(conf.single), function () {
+      K.go("checkout", { kind: "class", sid: c.sid, date: c.date, room: st.room, locker: st.locker, payWith: st.payWith });
+    });
+    return h("div", null, body);
+  }
+
+  /* ---------------- client: prices ---------------- */
+  function scPrices() {
+    var conf = cfg(), m = mem();
+    return h("div", null,
+      ui.title("Цены", "Все цены открыты. Абонемент и персональные оплачиваются здесь, без звонка администратору."),
+      h("div", { class: "af-plans" }, conf.plans.map(function (pl) {
+        var cur = m && m.plan === pl.id && memValid(m);
+        return h("button", { class: "af-plan" + (pl.id === "vip" ? " vip" : ""), onclick: function () { K.go("checkout", { kind: "plan", plan: pl.id }); } },
+          h("div", { class: "af-plan-top" }, h("b", null, pl.name), cur ? ui.pill("ваш", "ok") : null),
+          h("div", { class: "af-plan-perks" }, pl.perks),
+          h("div", { class: "af-plan-bot" }, h("span", { class: "af-price" }, money(pl.price)),
+            h("span", { class: "af-per" }, pl.visits ? (Math.round(pl.price / pl.visits * 10) / 10 + " BYN за занятие").replace(".", ",") : "на " + pl.days + " дней"),
+            h("span", { class: "af-buy" }, "Купить")));
+      })),
+      ui.section("Разовые", ui.group([
+        ui.item({ icon: "ticket", title: "Разовое занятие в группе", sub: "Любое направление, оплата при записи", val: money(conf.single) })
+      ])),
+      ui.section("Персональные тренировки", ui.group(PROS.filter(function (x) { return x.kind === "coach"; }).map(function (x) {
+        return ui.item({ icon: h("span", { class: "af-ava" }, x.name.split(" ").map(function (y) { return y[0]; }).join("")), title: x.name, sub: x.role, val: money(conf.rates[x.id]),
+          onClick: function () { K.go("personal", { pro: x.id }); } });
+      })), { foot: "Цена за 60 минут. Пакет из 5 тренировок минус 5%, из 10 минус 10%. Вдвоём с другом: в 1,5 раза дороже на двоих." }),
+      ui.section("Спортивная медицина", ui.group(PROS.filter(function (x) { return x.kind === "med"; }).map(function (x) {
+        return ui.item({ icon: x.id === "m1" ? "shield" : "heart", title: x.role, sub: x.name + ". " + x.title, val: money(conf.rates[x.id]),
+          onClick: function () { K.go("personal", { pro: x.id }); } });
+      }))),
+      ui.section(null, null, { foot: CLUB.addr + ", " + CLUB.phone + ". " + CLUB.hours + "." })
+    );
+  }
+
+  function proBusy(id, k, hr) {
+    if (dow(k) === 0) return true;
+    if (db.list("reqs", function (r) { return r.type === "personal" && r.pro === id && r.date === k && r.hour === hr && active(r); }).length) return true;
+    return hsh(id + k + hr) % 3 === 0;
+  }
+  function personalPrice(id, qty, split) {
+    var rate = cfg().rates[id], q = QTY.find(function (x) { return x.n === qty; }) || QTY[0];
+    var one = Math.round(rate * (split ? 1.5 : 1) * (100 - q.off) / 100);
+    return { one: one, total: one * q.n, full: Math.round(rate * (split ? 1.5 : 1)) * q.n };
+  }
+  function scPersonal(p, st) {
+    var x = pro(p.pro), coach = x.kind === "coach";
+    if (!st.init) { st.init = true; st.qty = 1; st.split = false; st.date = K.dkey(K.addDays(K.today(), nowH() > 17 ? 1 : 0)); st.hour = null; }
+    var pr = personalPrice(x.id, st.qty, st.split), k = st.date, cut = k === todayK() ? nowH() : -1;
+    var slots = PRO_SLOTS.map(function (hr) { return { id: hr, label: fmt.hour(hr), disabled: hr <= cut || proBusy(x.id, k, hr) }; });
+    if (st.hour !== null && slots.find(function (s) { return s.id === st.hour && s.disabled; })) st.hour = null;
+    if (st.hour !== null) K.main.set("Дальше: " + money(pr.total), function () {
+      K.go("checkout", { kind: "personal", pro: x.id, qty: st.qty, split: st.split, date: k, hour: st.hour, amount: pr.total });
+    });
+    return h("div", null,
+      ui.title(x.name, x.role + ". " + x.title + "."),
+      coach ? ui.section("Сколько тренировок", h("div", null, ui.seg(QTY.map(function (q) { return { id: q.n, label: q.n === 1 ? "Одна" : q.n + (q.off ? ", −" + q.off + "%" : "") }; }), st.qty, function (v) { st.qty = v; K.refresh(); }),
+        ui.section(null, ui.group(ui.check("Тренируемся вдвоём с другом или партнёром по спаррингу", st.split, function (v) { st.split = v; K.refresh(); }), { plain: true })))) : null,
+      ui.section("Расчёт", ui.summary([
+        ["Цена за 60 минут", money(cfg().rates[x.id]) + (st.split ? " × 1,5 на двоих" : "")],
+        coach && st.qty > 1 ? ["Скидка за пакет", "−" + QTY.find(function (q) { return q.n === st.qty; }).off + "%, экономия " + money(pr.full - pr.total)] : null,
+        coach ? ["За тренировку", money(pr.one)] : ["Формат", x.id === "m1" ? "Осмотр, допуск к спаррингам, рекомендации" : "Разбор питания и план на 2 недели"]
+      ].filter(Boolean), ["Итого", money(pr.total)])),
+      ui.section(coach ? "Первая тренировка" : "Время приёма", ui.days({ value: k, count: 10, isOff: function (d) { return d.getDay() === 0; }, onPick: function (v) { st.date = v; st.hour = null; K.refresh(); } })),
+      slots.some(function (s) { return !s.disabled; }) ? h("div", { style: { marginTop: "10px" } }, ui.slots(slots, st.hour, function (v) { st.hour = v; K.refresh(); }))
+        : ui.empty("Свободного времени нет", "Выберите другой день."),
+      coach && st.qty > 1 ? ui.section(null, null, { foot: "Остальные тренировки пакета назначаете с тренером, они видны в «Мой клуб»." }) : null
+    );
+  }
+
+  /* ---------------- client: checkout (contacts + pay) ---------------- */
+  function scCheckout(p, st) {
+    var my = me(), conf = cfg();
+    if (!st.init) { st.init = true; st.name = my.name || K.user().first || ""; st.phone = my.phone || ""; }
+    var c, title, rows, amount, purpose;
+    if (p.kind === "class") {
+      c = classById(p.sid, p.date);
+      title = DISC[c.disc].name + ", " + fmt.rel(c.date) + " в " + fmt.hour(c.t);
+      amount = p.payWith === "mem" ? 0 : conf.single;
+      rows = [["Тренировка", DISC[c.disc].name + ", зал «" + c.hall + "»"], ["Когда", fmt.dateLong(c.date) + ", " + fmt.hour(c.t)],
+        ["Шкафчик", p.locker ? "№" + p.locker + ", " + ROOM[p.room].toLowerCase() : "без шкафчика"], ["Оплата", p.payWith === "mem" ? "с абонемента" : "разовое занятие"]];
+      purpose = title;
+    } else if (p.kind === "plan") {
+      var pl = plan(p.plan), m = mem(), from = m && memValid(m) && m.plan === pl.id ? K.addDays(K.parseKey(m.until), 1) : K.today();
+      title = pl.name; amount = pl.price;
+      rows = [["Абонемент", pl.name], ["Что входит", pl.perks], ["Действует", "с " + fmt.date(from) + " по " + fmt.date(K.addDays(from, pl.days - 1))],
+        ["Занятий", pl.visits ? pl.visits : "без ограничений"]];
+      purpose = "Абонемент «" + pl.name + "»";
+    } else {
+      var x = pro(p.pro);
+      title = x.kind === "coach" ? "Персональные: " + x.name : x.role + ": " + x.name; amount = p.amount;
+      rows = [["Специалист", x.name + ", " + x.role], ["Первая встреча", fmt.dateLong(p.date) + ", " + fmt.hour(p.hour)]]
+        .concat(x.kind === "coach" ? [["Пакет", fmt.n(p.qty, ["тренировка", "тренировки", "тренировок"]) + (p.split ? ", вдвоём" : "")]] : []);
+      purpose = title;
+    }
+    function submit() {
+      if (!st.name.trim() || !st.phone.trim()) { K.toast("Укажите имя и телефон"); K.haptic("error"); return; }
+      K.store.set("me", Object.assign({}, my, { name: st.name.trim(), phone: st.phone.trim() }));
+      if (!amount) return finish({ ok: true, paid: false, method: "mem" });
+      K.pay({ amount: amount, purpose: purpose, onSite: p.kind !== "class", onSiteLabel: "Оплачу на ресепшене", onSiteSub: "Заявка придёт администратору, оплата при визите" }).then(finish);
+    }
+    function finish(res) {
+      if (!res.ok) return;
+      var base = { name: st.name.trim(), phone: st.phone.trim(), mine: true, amount: amount,
+        pay: res.method === "mem" ? "Абонемент" : res.method === "card" ? "bePaid" : res.method === "erip" ? "ЕРИП" : "На ресепшене" }, r, note;
+      if (p.kind === "class") {
+        var m = mem();
+        if (p.payWith === "mem" && m.left !== null) K.store.set("mem", Object.assign({}, m, { left: m.left - 1 }));
+        r = db.add("reqs", Object.assign(base, { type: "class", sid: c.sid, date: c.date, t: c.t, disc: c.disc, room: p.room, locker: p.locker,
+          code: String(1000 + hsh(c.sid + c.date + Date.now()) % 9000), status: "confirmed", usedMem: p.payWith === "mem" }));
+        note = { title: "Запись на тренировку", text: DISC[c.disc].name + ", " + fmt.rel(c.date) + " " + fmt.hour(c.t) + ", " + c.hall + "\n" + r.name + ", " + r.phone + "\nШкафчик " + (p.locker ? "№" + p.locker + " (" + (p.room === "m" ? "М" : "Ж") + ")" : "не нужен") + ", " + (r.usedMem ? "списано с абонемента" : "оплачено " + money(amount)) };
+      } else if (p.kind === "plan") {
+        var pl = plan(p.plan), m0 = mem(), ext = m0 && memValid(m0) && m0.plan === pl.id;
+        r = db.add("reqs", Object.assign(base, { type: "plan", plan: pl.id, date: todayK(), status: res.paid ? "paid" : "pending" }));
+        if (res.paid) K.store.set("mem", { plan: pl.id, name: pl.name, left: pl.visits ? pl.visits + (ext && m0.left ? m0.left : 0) : null,
+          until: K.dkey(K.addDays(ext ? K.addDays(K.parseKey(m0.until), 1) : K.today(), pl.days - 1)) });
+        note = { title: res.paid ? "Оплачен абонемент" : "Заявка на абонемент", text: pl.name + ", " + money(pl.price) + "\n" + r.name + ", " + r.phone + "\n" + (res.paid ? "Оплата " + r.pay + ", абонемент активен" : "Оплатит на ресепшене") };
+      } else {
+        var x = pro(p.pro);
+        r = db.add("reqs", Object.assign(base, { type: "personal", pro: x.id, qty: p.qty, split: p.split, date: p.date, hour: p.hour, status: "new" }));
+        note = { title: x.kind === "coach" ? "Покупка персональных" : "Запись к специалисту", text: x.name + ", " + fmt.rel(p.date) + " " + fmt.hour(p.hour) + "\n" + (x.kind === "coach" ? fmt.n(p.qty, ["тренировка", "тренировки", "тренировок"]) + (p.split ? " вдвоём" : "") + ", " : "") + money(amount) + ", " + r.pay + "\n" + r.name + ", " + r.phone };
+      }
+      K.notify(Object.assign({ ref: r.id }, note));
+      K.haptic("success");
+      K.go("done", { id: r.id });
+    }
+    K.main.set(amount ? "Оплатить " + money(amount) : "Записаться", submit);
+    return h("div", null,
+      ui.title("Проверьте и подтвердите", title),
+      ui.section(null, ui.summary(rows, amount ? ["К оплате", money(amount)] : ["К оплате", "0 BYN"])),
+      ui.section("Контакты", ui.group([
+        ui.field({ label: "Имя", value: st.name, onInput: function (v) { st.name = v; } }),
+        ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+      ]), { foot: "Номер нужен только тренеру и администратору. Напоминания придут сюда, в Telegram." }),
+      h("div", { class: "pad", style: { marginTop: "10px" } }, h("button", { class: "btn ghost sm", onclick: function () {
+        K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } });
+      } }, icon("phone"), "Поделиться номером из Telegram"))
+    );
+  }
+
+  function keyCard(r) {
+    return h("div", { class: "af-key" },
+      h("div", { class: "af-key-l" }, h("small", null, "Шкафчик"), h("b", null, r.locker ? "№" + r.locker : "нет")),
+      h("div", { class: "af-key-r" }, h("div", null, r.locker ? ROOM[r.room] : "Вещи можно оставить на ресепшене"),
+        h("div", { class: "af-code" }, "Код для браслета ", h("b", null, r.code || "—")),
+        h("div", { class: "af-key-t" }, "с " + fmt.hour(r.t - 0.25) + " до " + fmt.hour(r.t + 1.75) + ", " + fmt.rel(r.date))));
+  }
+  function scDone(p) {
+    var r = db.get("reqs", p.id);
+    var head = r.type === "class" ? { title: "Вы записаны", text: "Назовите код администратору или покажите этот экран: браслет-ключ выдадут без очереди. Напомним за 2 часа." }
+      : r.type === "plan" ? { title: r.status === "paid" ? "Абонемент активен" : "Заявка отправлена", text: r.status === "paid" ? "Чек пришёл в этот чат. Записывайтесь на тренировки во вкладке «Расписание»." : "Администратор ждёт вас на ресепшене, абонемент включится после оплаты." }
+      : { title: "Заявка принята", text: "Специалист подтвердит время в течение " + cfg().replyMin + " минут, ответ придёт в этот чат." };
+    return h("div", null,
+      ui.success(head),
+      r.type === "class" ? keyCard(r) : null,
+      r.type === "class" ? ui.section(null, ui.summary([["Тренировка", DISC[r.disc].name + ", " + fmt.rel(r.date) + " в " + fmt.hour(r.t)], ["Тренер", pro(classById(r.sid, r.date).coach).name],
+        ["Оплата", r.usedMem ? "списано с абонемента" : money(r.amount) + ", " + r.pay]])) : null,
+      r.type === "plan" && r.status === "paid" ? memCard() : null,
+      ui.chatButton({ type: r.type, text: r.name + ": " + (r.type === "class" ? DISC[r.disc].name + " " + fmt.date(r.date) + " " + fmt.hour(r.t) : r.type) }),
+      h("div", { class: "pad", style: { marginTop: "14px" } }, h("button", { class: "btn quiet block", onclick: function () { K.setTab("my"); } }, "Открыть «Мой клуб»"))
+    );
+  }
+
+  /* ---------------- client: my club ---------------- */
+  function memCard() {
+    var m = mem(), pl = m && plan(m.plan);
+    if (!m) return h("div", { class: "af-card empty" }, h("b", null, "Абонемента пока нет"), h("span", null, "Купите во вкладке «Цены», он появится здесь."));
+    var ok = memValid(m), total = pl && pl.visits ? pl.visits : 0;
+    return h("div", { class: "af-card" + (ok ? "" : " off") },
+      h("div", { class: "af-card-top" }, h("span", null, "Arena Fight Academy"), h("span", null, ok ? "активен" : "закончился")),
+      h("div", { class: "af-card-name" }, m.name),
+      total ? h("div", { class: "af-ticks" }, Array.apply(null, Array(Math.max(total, m.left || 0))).map(function (_, i) { return h("i", { class: i < m.left ? "on" : "" }); })) : h("div", { class: "af-unl" }, "безлимит"),
+      h("div", { class: "af-card-bot" }, h("span", null, total ? "Осталось " + fmt.n(m.left, ["занятие", "занятия", "занятий"]) : "Все направления"), h("span", null, "до " + fmt.date(m.until))));
+  }
+  function scMy() {
+    var mine = db.list("reqs", function (r) { return r.mine; });
+    var up = mine.filter(function (r) { return r.type === "class" && active(r) && r.date >= todayK() && r.status !== "done"; }).sort(function (a, b) { return (a.date + fmt.hour(a.t)).localeCompare(b.date + fmt.hour(b.t)); });
+    var other = mine.filter(function (r) { return up.indexOf(r) < 0; });
+    return h("div", null,
+      ui.title("Мой клуб"),
+      memCard(),
+      h("div", { class: "pad btn-row", style: { marginTop: "10px" } },
+        h("button", { class: "btn quiet sm", onclick: function () { K.setTab("prices"); } }, "Продлить или сменить"),
+        h("button", { class: "btn quiet sm", onclick: function () { K.go("feedback"); } }, icon("message"), "Написать в клуб")),
+      ui.section("Ближайшие тренировки", up.length ? ui.group(up.map(function (r) {
+        return ui.item({ icon: h("span", { class: "af-dot big", style: "--tone:" + DISC[r.disc].tone }), title: DISC[r.disc].name + ", " + fmt.rel(r.date) + " в " + fmt.hour(r.t),
+          sub: r.locker ? "Шкафчик №" + r.locker + ", код " + r.code : "Без шкафчика", onClick: function () { K.go("myclass", { id: r.id }); } });
+      })) : ui.empty("Записей нет", "Откройте «Расписание» и выберите тренировку.")),
+      other.length ? ui.section("История и заявки", ui.group(other.map(function (r) {
+        return ui.item({ icon: r.type === "plan" ? "ticket" : r.type === "personal" ? "user" : r.type === "feedback" ? "message" : "calendar",
+          title: r.type === "plan" ? plan(r.plan).name : r.type === "personal" ? pro(r.pro).name : r.type === "feedback" ? r.topic : DISC[r.disc].name + ", " + fmt.date(r.date),
+          sub: r.type === "feedback" ? (r.answer ? "Ответ: " + r.answer : "Ответим до " + fmt.hour(new Date(r.createdAt).getHours() + new Date(r.createdAt).getMinutes() / 60 + cfg().replyMin / 60)) : r.amount ? money(r.amount) + ", " + r.pay : r.pay,
+          status: r.type === "feedback" ? (r.status === "done" ? "ready" : "wait") : r.status });
+      }))) : null
+    );
+  }
+  function scMyClass(p) {
+    var r = db.get("reqs", p.id), c = classById(r.sid, r.date), canCancel = c && (c.t - (r.date === todayK() ? nowH() : -99)) >= 2;
+    return h("div", null,
+      ui.title(DISC[r.disc].name, fmt.dateLong(r.date) + ", " + fmt.hour(r.t) + (c ? ", зал «" + c.hall + "»" : "")),
+      keyCard(r),
+      ui.section("Действия", ui.group([
+        ui.item({ icon: "clock", title: "Опаздываю", sub: "Тренер и администратор увидят, шкафчик подержим", onClick: function () {
+          K.notify({ title: "Опаздывает", text: r.name + ", " + DISC[r.disc].name + " " + fmt.hour(r.t) + "\nПросит подержать шкафчик №" + r.locker });
+          K.toast("Предупредили тренера и администратора"); } }),
+        ui.item({ icon: "x", title: "Отменить запись", sub: canCancel ? (r.usedMem ? "Занятие вернётся на абонемент" : "Деньги вернутся на карту") : "Позже чем за 2 часа занятие сгорает", onClick: function () {
+          K.confirm({ title: "Отменить запись?", text: "Место и шкафчик №" + r.locker + " освободятся для других.", ok: "Отменить запись", danger: true }).then(function (y) {
+            if (!y) return;
+            db.update("reqs", r.id, { status: "cancelled" });
+            var m = mem(); if (r.usedMem && canCancel && m && m.left !== null) K.store.set("mem", Object.assign({}, m, { left: m.left + 1 }));
+            K.notify({ title: "Отмена записи", text: r.name + " отменил " + DISC[r.disc].name + ", " + fmt.rel(r.date) + " " + fmt.hour(r.t) + "\nШкафчик №" + r.locker + " свободен" });
+            K.toast("Запись отменена"); K.back();
+          });
+        } })
+      ]))
+    );
+  }
+  var TOPICS = ["Шкафчики и ключи", "Чистота и душевые", "Тренировка и тренер", "Оплата", "Другое"];
+  function scFeedback(p, st) {
+    if (!st.init) { st.init = true; st.topic = TOPICS[0]; st.text = ""; }
+    var conf = cfg();
+    K.main.set("Отправить владельцу", function () {
+      if (st.text.trim().length < 5) { K.toast("Напишите пару слов"); return; }
+      var my = me(), r = db.add("reqs", { type: "feedback", topic: st.topic, text: st.text.trim(), name: my.name || K.user().first, phone: my.phone || "", status: "new", mine: true });
+      K.notify({ title: "Сообщение: " + st.topic.toLowerCase(), ref: r.id, text: r.name + ": «" + r.text + "»\nОтветить до " + fmt.hour(nowH() + conf.replyMin / 60) });
+      K.haptic("success"); K.toast("Отправлено, ответим до " + fmt.hour(nowH() + conf.replyMin / 60)); K.back();
+    });
+    return h("div", null,
+      ui.title("Написать в клуб", "Сообщение сразу видит владелец, не только администратор. Ответ придёт в этот чат за " + conf.replyMin + " минут."),
+      ui.section("Тема", ui.chips(TOPICS.map(function (t) { return { id: t, label: t }; }), st.topic, function (v) { st.topic = v; K.refresh(); })),
+      ui.section("Сообщение", ui.group(ui.field({ label: "Что случилось или что улучшить", multiline: true, value: st.text, placeholder: "Например: в 19:00 не хватило шкафчиков", onInput: function (v) { st.text = v; } })))
+    );
+  }
+
+  /* ---------------- owner ---------------- */
+  function salesOn(k) {
+    var app = db.list("reqs", function (r) { return r.date === k && r.amount && r.type !== "feedback" && (r.status === "paid" || r.status === "confirmed" || r.status === "done" || r.status === "new"); })
+      .reduce(function (s, r) { return s + r.amount; }, 0);
+    return app;
+  }
+  function currentClass() {
+    var k = todayK(), list = classesOn(k), n = nowH();
+    return list.filter(function (c) { return c.t + 1.5 > n; })[0] || list[list.length - 1] || null;
+  }
+  function scToday(p, st) {
+    st.room = st.room || "m";
+    var k = todayK(), cls = classesOn(k), conf = cfg(), cur = currentClass();
+    var keys = K.store.get("keys", []);
+    var map = cur ? lockerMap(st.room, cur) : {};
+    keys.forEach(function (x) { if (x.room === st.room) map[x.num] = "key"; });
+    var visits = cls.reduce(function (s, c) { return s + (isPast(c) || c === cur ? taken(c) : 0); }, 0);
+    var wl = db.list("reqs", function (r) { return r.status === "new" || r.status === "pending"; }).sort(function (a, b) { return a.createdAt - b.createdAt; }), waiting = wl.length;
+    var over = cur && cur.t + 1.5 <= nowH();
+    var week = [], wsum = 0;
+    for (var i = -6; i <= 0; i++) {
+      var kk = K.dkey(K.addDays(K.today(), i)), v = salesOn(kk);
+      wsum += v; week.push({ label: "вс пн вт ср чт пт сб".split(" ")[dow(kk)], value: v, dim: i < 0 });
+    }
+    return h("div", null,
+      h("div", { class: "af-hero own" },
+        h("div", { class: "af-oct", "aria-hidden": "true", html: '<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M30 3h40l27 27v40L70 97H30L3 70V30z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>' }),
+        h("div", { class: "af-hero-k" }, fmt.dateLong(k) + ", " + fmt.n(cls.length, ["группа", "группы", "групп"])),
+        h("h1", null, !cur ? "Сегодня групп нет" : over ? "Группы на сегодня закончились" : (isPast(cur) ? "Сейчас: " : "Дальше: ") + fmt.hour(cur.t) + ", " + DISC[cur.disc].name),
+        h("div", { class: "af-stats" },
+          h("div", null, h("b", null, visits), h("span", null, "пришли на группы")),
+          h("div", null, h("b", null, cur && !over ? freeLockers("m", cur).length + freeLockers("w", cur).length : conf.lockers.m + conf.lockers.w - conf.broken.m.length - conf.broken.w.length - keys.length), h("span", null, "шкафчиков свободно")),
+          h("div", { class: keys.length ? "warn" : "" }, h("b", null, keys.length), h("span", null, fmt.plural(keys.length, ["ключ не сдан", "ключа не сдано", "ключей не сдано"]))))),
+      ui.section(null, ui.kpis([
+        { label: "Продажи в боте сегодня", value: money(salesOn(k)) },
+        { label: "Записались сами", value: db.list("reqs", function (r) { return r.type === "class" && r.date === k && active(r); }).length, delta: "без звонка на ресепшен" }
+      ])),
+      waiting ? ui.section("Ответить сейчас", ui.group(wl.slice(0, 3).map(function (r) {
+        var left = Math.ceil((r.createdAt + conf.replyMin * 6e4 - Date.now()) / 6e4), pend = r.status === "pending";
+        return ui.item({ icon: reqIcon(r), title: r.name + ", " + reqTitle(r),
+          sub: r.type === "feedback" ? "«" + r.text.slice(0, 46) + (r.text.length > 46 ? "…" : "") + "»" : (r.amount ? money(r.amount) + ", " : "") + r.pay,
+          right: h("span", { class: "af-due" + (pend ? "" : left <= 0 ? " late" : " soon") }, pend ? "ждёт оплаты" : left <= 0 ? "просрочено" : "ещё " + left + " мин"),
+          onClick: function () { K.go("req", { id: r.id }); } });
+      })), { action: waiting > 3 ? { label: "Все " + waiting, onClick: function () { K.setTab("reqs"); } } : null,
+        foot: "Клиент видит в боте, что ответ придёт за " + conf.replyMin + " минут. Срок идёт с момента заявки." }) : null,
+      ui.section("Раздевалки " + (cur ? (over ? "после " : "на ") + fmt.hour(cur.t) + ", " + DISC[cur.disc].name : "сейчас"), h("div", null,
+        h("div", { style: { marginBottom: "10px" } }, ui.seg([{ id: "m", label: "Мужская" }, { id: "w", label: "Женская" }], st.room, function (v) { st.room = v; K.refresh(); })),
+        lockerWall(st.room, map, { keys: true, any: true, caption: keys.filter(function (x) { return x.room === st.room; }).length ? "есть несданные ключи" : "",
+          onPick: function (n) { lockerSheet(st.room, n, map[n]); } })),
+        { foot: "Нажмите на шкафчик: кто занял, вернуть ключ, отправить в ремонт. Шкафчики закрепляются при записи в боте." }),
+      ui.section("Группы сегодня", cls.length ? ui.group(cls.map(function (c) {
+        var tk = taken(c), pr = pro(c.coach);
+        return ui.item({ icon: h("span", { class: "af-dot big", style: "--tone:" + DISC[c.disc].tone }), title: fmt.hour(c.t) + ", " + DISC[c.disc].name, sub: c.hall + ", " + pr.name.split(" ")[0] + (booked(c).length ? ", из бота " + booked(c).length : ""),
+          right: h("span", { class: "af-load" }, h("i", null, h("u", { style: { width: Math.round(tk / c.cap * 100) + "%" } })), h("b", null, tk + "/" + c.cap)) });
+      })) : ui.empty("Сегодня групп нет", "Можно открыть зал для персональных.")),
+      ui.section("Продажи в боте за 7 дней", ui.bars(week, { foot: ["Всего за неделю", money(wsum)] }))
+    );
+  }
+  function lockerSheet(room, n, state) {
+    var keys = K.store.get("keys", []), key = keys.find(function (x) { return x.room === room && x.num === n; });
+    var conf = cfg(), broken = (conf.broken[room] || []).indexOf(n) >= 0;
+    var who = db.list("reqs", function (r) { return r.type === "class" && r.room === room && r.locker === n && r.date === todayK() && active(r); })[0];
+    var text = key ? key.name + " не сдал ключ после «" + key.since + "»." : broken ? "Шкафчик в ремонте, в боте его не выбрать." : who ? "Занят: " + who.name + ", " + DISC[who.disc].name + " " + fmt.hour(who.t) + "." : state ? "Занят посетителем с ресепшена." : "Свободен.";
+    var acts = [];
+    if (key) acts.push({ label: "Ключ сдан", onClick: function () { K.store.set("keys", keys.filter(function (x) { return x !== key; })); K.toast("Шкафчик №" + n + " свободен"); K.refresh(); } },
+      { label: "Напомнить " + key.name, kind: "ghost", onClick: function () { K.toast("Клиенту ушло напоминание вернуть ключ"); } });
+    acts.push({ label: broken ? "Вернуть в работу" : "Отправить в ремонт", kind: broken ? "" : "quiet", onClick: function () {
+      var c2 = JSON.parse(JSON.stringify(cfg())), arr = c2.broken[room] || [];
+      c2.broken[room] = broken ? arr.filter(function (x) { return x !== n; }) : arr.concat([n]);
+      saveCfg(c2); K.toast(broken ? "Шкафчик снова доступен в боте" : "Шкафчик скрыт из записи"); K.refresh();
+    } });
+    K.sheet.open({ title: "Шкафчик №" + n + ", " + ROOM[room].toLowerCase(), text: text, actions: acts });
+  }
+
+  var FILTERS = [{ id: "new", label: "Ждут ответа" }, { id: "class", label: "Записи" }, { id: "buy", label: "Покупки" }, { id: "feedback", label: "Обратная связь" }];
+  function reqTitle(r) {
+    return r.type === "class" ? DISC[r.disc].name + ", " + fmt.date(r.date) + " " + fmt.hour(r.t)
+      : r.type === "plan" ? plan(r.plan).name : r.type === "personal" ? (pro(r.pro).kind === "coach" ? "Персональные, " : "") + pro(r.pro).name : r.topic;
+  }
+  function reqIcon(r) { return r.type === "class" ? "calendar" : r.type === "plan" ? "ticket" : r.type === "personal" ? "user" : "message"; }
+  function scReqs(p, st) {
+    st.f = st.f || "new";
+    var all = db.list("reqs").slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    var f = {
+      new: function (r) { return r.status === "new" || r.status === "pending"; },
+      class: function (r) { return r.type === "class"; },
+      buy: function (r) { return r.type === "plan" || r.type === "personal"; },
+      feedback: function (r) { return r.type === "feedback"; }
+    };
+    var list = all.filter(f[st.f]);
+    return h("div", null,
+      ui.title("Заявки"),
+      ui.chips(FILTERS.map(function (x) { var n = all.filter(f[x.id]).length; return { id: x.id, label: x.label + (x.id === "new" && n ? " " + n : "") }; }), st.f, function (v) { st.f = v; K.refresh(); }),
+      ui.section(null, list.length ? ui.group(list.map(function (r) {
+        return ui.item({ icon: reqIcon(r), title: r.name + ", " + reqTitle(r), sub: r.type === "feedback" ? "«" + r.text.slice(0, 54) + (r.text.length > 54 ? "…" : "") + "»" : (r.amount ? money(r.amount) + ", " : "") + r.pay + (r.locker ? ", шкафчик №" + r.locker : ""),
+          status: r.type === "feedback" ? (r.status === "done" ? "ready" : "new") : r.status, onClick: function () { K.go("req", { id: r.id }); } });
+      })) : ui.empty("Здесь пусто", st.f === "new" ? "Все заявки обработаны, клиенты не ждут." : "Появится после первой заявки из бота."))
+    );
+  }
+  function scReq(p, st) {
+    var r = db.get("reqs", p.id);
+    function set(patch, msg) { db.update("reqs", r.id, patch); K.haptic("success"); K.toast(msg); K.refresh(); }
+    var acts = [], preview = null, rows = [["Статус", ui.status(r.type === "feedback" ? (r.status === "done" ? "ready" : "new") : r.status)], ["Телефон", r.phone || "не указан"]];
+    if (r.type === "class") {
+      rows.push(["Шкафчик", r.locker ? "№" + r.locker + ", " + ROOM[r.room].toLowerCase() : "нет"], ["Оплата", r.amount ? money(r.amount) + ", " + r.pay : r.pay]);
+      if (r.status === "confirmed") {
+        acts.push(ui.item({ icon: "check", title: "Пришёл", onClick: function () { set({ status: "done" }, "Отмечено"); } }));
+        acts.push(ui.item({ icon: "x", title: "Не пришёл", sub: "Занятие списывается, шкафчик освобождается", onClick: function () { set({ status: "noshow" }, "Отмечено: не пришёл"); } }));
+      }
+    } else if (r.type === "plan") {
+      rows.push(["Абонемент", plan(r.plan).name], ["Сумма", money(r.amount)], ["Оплата", r.pay]);
+      if (r.status === "pending") {
+        acts.push(ui.item({ icon: "check", title: "Оплата получена", sub: "Абонемент активируется, клиенту уйдёт чек", onClick: function () { set({ status: "paid", pay: "На ресепшене" }, "Абонемент активирован"); } }));
+        preview = "Абонемент «" + plan(r.plan).name + "» активен ✅\nОплата " + money(r.amount) + " получена.\nЗаписывайтесь на тренировки прямо здесь.";
+      }
+    } else if (r.type === "personal") {
+      var x = pro(r.pro);
+      rows.push(["Специалист", x.name], ["Первая встреча", fmt.dateLong(r.date) + ", " + fmt.hour(r.hour)]);
+      if (x.kind === "coach") rows.push(["Пакет", fmt.n(r.qty, ["тренировка", "тренировки", "тренировок"]) + (r.split ? ", вдвоём" : "")]);
+      rows.push(["Сумма", money(r.amount) + ", " + r.pay]);
+      if (r.status === "new") {
+        acts.push(ui.item({ icon: "check", title: "Подтвердить время", sub: x.name.split(" ")[0] + " получит запись в календарь", onClick: function () { set({ status: "confirmed" }, "Подтверждено, клиент получил сообщение"); } }));
+        acts.push(ui.item({ icon: "clock", title: "Предложить другое время", onClick: function () { K.toast("Клиенту ушли 3 свободных окна " + x.name.split(" ")[0]); } }));
+        preview = "Тренировка подтверждена ✅\n" + x.name + ", " + fmt.dateLong(r.date) + " в " + fmt.hour(r.hour) + "\n" + CLUB.addr + "\nНапомним за 2 часа.";
+      }
+    } else {
+      rows.push(["Тема", r.topic], ["Сообщение", r.text]);
+      if (r.answer) rows.push(["Ваш ответ", r.answer]);
+      if (r.status !== "done") {
+        st.ans = st.ans === undefined ? (r.topic === "Шкафчики и ключи" ? "Спасибо, что написали. Теперь шкафчик закрепляется при записи в боте, выбирайте его заранее." : "Спасибо, разберёмся сегодня и напишем.") : st.ans;
+        acts.push(h("div", null, ui.field({ label: "Ответ клиенту", multiline: true, value: st.ans, onInput: function (v) { st.ans = v; } })));
+        acts.push(ui.item({ icon: "send", title: "Отправить ответ", onClick: function () { set({ status: "done", answer: st.ans }, "Ответ отправлен в Telegram"); } }));
+      }
+    }
+    acts.push(ui.item({ icon: "message", title: "Написать клиенту", sub: r.phone, onClick: function () { K.toast("Откроется чат с клиентом в Telegram"); } }));
+    return h("div", null,
+      ui.title(r.name, reqTitle(r)),
+      ui.section(null, ui.summary(rows)),
+      ui.section("Действия", ui.group(acts)),
+      preview ? ui.section("Клиент получит", ui.tgMessage({ text: preview, actions: ["Мой клуб", "Перенести"] })) : null
+    );
+  }
+  function scInbox() {
+    var list = db.list("inbox");
+    setTimeout(function () { db.put("inbox", list.map(function (m) { return Object.assign({}, m, { read: true }); })); var b = document.querySelector(".tabbar .badge"); if (b) b.remove(); }, 600);
+    return h("div", null,
+      ui.title("Уведомления", "Так владелец и администраторы получают сообщения бота в Telegram."),
+      list.length ? list.map(function (m) {
+        return h("div", { style: { marginTop: "12px" } }, ui.tgMessage({ text: (m.read ? "" : "🔔 ") + m.title + "\n" + m.text, time: fmt.ago(m.createdAt), actions: m.ref ? ["Открыть заявку", "Позвонить"] : null }));
+      }) : ui.empty("Уведомлений нет", "Запишитесь на тренировку в режиме «Клиент».")
+    );
+  }
+  function scSettings() {
+    var c = cfg();
+    function upd(fn) { var n = JSON.parse(JSON.stringify(cfg())); fn(n); saveCfg(n); K.refresh(); }
+    return h("div", null,
+      ui.title("Настройки", "Изменения сразу видят клиенты в режиме «Клиент»."),
+      ui.section("Абонементы", ui.group(c.plans.map(function (pl, i) {
+        return ui.item({ icon: "ticket", title: pl.name, sub: pl.visits ? pl.visits + " занятий, " + pl.days + " дней" : "безлимит, " + pl.days + " дней",
+          right: ui.stepper(pl.price, { min: 50, max: 400, step: 5, format: function (v) { return v; }, onChange: function (v) { upd(function (n) { n.plans[i].price = v; }); } }) });
+      }).concat([ui.item({ icon: "calendar", title: "Разовое занятие", right: ui.stepper(c.single, { min: 10, max: 60, onChange: function (v) { upd(function (n) { n.single = v; }); } }) })])), { foot: "Цены в BYN." }),
+      ui.section("Персональные, за 60 минут", ui.group(PROS.map(function (x) {
+        return ui.item({ icon: x.kind === "coach" ? "user" : "heart", title: x.name, sub: x.role,
+          right: ui.stepper(c.rates[x.id], { min: 20, max: 150, step: 5, onChange: function (v) { upd(function (n) { n.rates[x.id] = v; }); } }) });
+      }))),
+      ui.section("Шкафчики и ответы", ui.group([
+        ui.item({ icon: "key", title: "Мужская раздевалка", sub: "Шкафчиков", right: ui.stepper(c.lockers.m, { min: 9, max: 54, step: 9, onChange: function (v) { upd(function (n) { n.lockers.m = v; }); } }) }),
+        ui.item({ icon: "key", title: "Женская раздевалка", sub: "Шкафчиков", right: ui.stepper(c.lockers.w, { min: 9, max: 36, step: 9, onChange: function (v) { upd(function (n) { n.lockers.w = v; }); } }) }),
+        ui.item({ icon: "clock", title: "Отвечать клиентам за", sub: "Срок, который клиент видит в боте", right: ui.stepper(c.replyMin, { min: 5, max: 60, step: 5, format: function (v) { return v + " мин"; }, onChange: function (v) { upd(function (n) { n.replyMin = v; }); } }) })
+      ]), { foot: "Шкафчики в ремонте отмечаются на схеме раздевалки во вкладке «Сегодня»." }),
+      ui.section("Рассылка", ui.group(ui.item({ icon: "send", title: "Написать всем ученикам", sub: "Например, об открытом ковре или смене тренера", onClick: function () {
+        var txt = "В субботу в 12:00 спарринги MMA для всех уровней. Запись в боте, шкафчик закрепим сразу.";
+        K.sheet.open({ title: "Рассылка", text: "Получат все, кто записывался через бота.", body: ui.group(ui.field({ label: "Сообщение", multiline: true, value: txt, onInput: function (v) { txt = v; } })),
+          actions: [{ label: "Отправить 412 ученикам", onClick: function () { K.haptic("success"); K.toast("Рассылка отправлена 412 ученикам"); } }] });
+      } })))
+    );
+  }
+
+  K.start({
+    id: "arenafight",
+    name: "Arena Fight Academy",
+    seed: seed,
+    client: {
+      tabs: [{ id: "schedule", label: "Расписание", icon: "calendar" }, { id: "prices", label: "Цены", icon: "tag" }, { id: "my", label: "Мой клуб", icon: "key" }],
+      screens: { schedule: scSchedule, "class": scClass, prices: scPrices, personal: scPersonal, checkout: scCheckout, done: scDone, my: scMy, myclass: scMyClass, feedback: scFeedback }
+    },
+    owner: {
+      tabs: [{ id: "today", label: "Сегодня", icon: "chart" }, { id: "reqs", label: "Заявки", icon: "list" }, { id: "inbox", label: "Уведомления", icon: "bell", badge: "inbox" }, { id: "settings", label: "Настройки", icon: "settings" }],
+      screens: { today: scToday, reqs: scReqs, req: scReq, inbox: scInbox, settings: scSettings }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

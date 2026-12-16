@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nest Apartments — квартиры на сутки в центре Минска</title>
+<meta name="theme-color" content="#16130e">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Showcase kit — shared base for Telegram Mini App showcases.
+   Surfaces follow the Telegram theme; identity comes from --brand,
+   --brand-ink, --font-display set per app. */
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --bg2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+  --section: var(--tg-theme-section-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #15171a);
+  --hint: var(--tg-theme-hint-color, #8a8f98);
+  --subtle: var(--tg-theme-subtitle-text-color, #6c717a);
+  --link: var(--tg-theme-link-color, #2a7bd6);
+  --section-head: var(--tg-theme-section-header-text-color, #6c717a);
+  --danger: var(--tg-theme-destructive-text-color, #d9483b);
+  --sep: color-mix(in srgb, var(--text) 9%, transparent);
+  --ok: #2f9e5b;
+  --wait: #c98a12;
+  --brand: #3d5afe;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 13%, var(--section));
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --pad: 16px;
+  --tabbar-h: 0px;
+  --mainbtn-h: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --bg: #17181b;
+    --bg2: #0f1012;
+    --section: #1f2125;
+    --text: #eef0f3;
+    --hint: #8b9099;
+    --subtle: #a3a8b1;
+    --link: #6aa9ff;
+    --section-head: #8b9099;
+    color-scheme: dark;
+  }
+}
+:root.tg-dark { color-scheme: dark; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg2);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+  font-variant-numeric: lining-nums;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar & role switch ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad);
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.topbar .brandmark {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.role {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--section); border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.role button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--subtle);
+}
+.role button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.demo-tag {
+  font-size: 11px; font-weight: 600; color: var(--hint);
+  padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sep);
+}
+
+/* ---------- screen scaffolding ---------- */
+.screen { padding: 4px 0 8px; animation: kit-in .22s ease-out; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+  margin: 8px var(--pad) 4px;
+}
+.screen-sub { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.pad { padding: 0 var(--pad); }
+.stack > * + * { margin-top: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--subtle); }
+.hint { color: var(--hint); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+
+/* ---------- sections & rows (Telegram-like grouped lists) ---------- */
+.section { margin: 18px 0 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 calc(var(--pad) + 4px) 6px;
+  color: var(--section-head); font-size: 13px; font-weight: 600;
+}
+.section-head a, .section-head button { color: var(--link); background: none; border: 0; font-size: 13px; font-weight: 600; padding: 0; }
+.group {
+  margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m);
+  overflow: hidden;
+}
+.section-foot { padding: 6px calc(var(--pad) + 4px) 0; color: var(--hint); font-size: 13px; }
+.item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; min-height: 48px;
+  background: none; border: 0; text-align: left;
+  position: relative;
+}
+.item + .item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  border-top: 1px solid var(--sep);
+}
+.group.plain .item + .item::before { left: 14px; }
+button.item:active { background: var(--sep); }
+.item .ico {
+  width: 28px; height: 28px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.item .ico svg { width: 17px; height: 17px; }
+.item .body { flex: 1; min-width: 0; }
+.item .title { font-weight: 550; }
+.item .sub { color: var(--subtle); font-size: 13px; margin-top: 1px; }
+.item .val { color: var(--subtle); font-size: 14px; white-space: nowrap; }
+.item .chev { color: var(--hint); width: 16px; height: 16px; flex: none; }
+
+/* ---------- pills, chips, segmented ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--sep); color: var(--subtle); white-space: nowrap;
+}
+.pill.new { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 18%, transparent); color: var(--wait); }
+.pill.cancel { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--section); color: var(--text); font-size: 14px; font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+.seg { display: flex; margin: 0 var(--pad); padding: 3px; background: var(--sep); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--subtle); }
+.seg button[aria-pressed="true"] { background: var(--section); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ---------- date strip & slots ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: none; width: 54px; padding: 8px 0 9px; border: 0; border-radius: var(--r-m);
+  background: var(--section); text-align: center; scroll-snap-align: start;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.day .dw { font-size: 12px; color: var(--hint); font-weight: 600; }
+.day .dw.tdy { font-size: 10.5px; letter-spacing: -.01em; }
+.day .dn { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.day .dm { font-size: 11px; color: var(--hint); }
+.day.off { opacity: .45; }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dm { color: inherit; opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; padding: 0 var(--pad); }
+.slot {
+  border: 0; padding: 10px 0; border-radius: 10px; background: var(--section);
+  font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--sep);
+}
+.slot[disabled] { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+.slot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+
+/* ---------- forms ---------- */
+.field { display: block; padding: 10px 14px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
+.field span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; margin-bottom: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0; background: transparent; padding: 2px 0; outline: none; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; margin: 1px 0 0; }
+
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--sep); border-radius: 999px; padding: 3px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--section); font-size: 18px; font-weight: 600; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--r-m); padding: 12px 16px; font-weight: 650; font-size: 15px;
+  background: var(--brand); color: var(--brand-ink);
+}
+.btn.block { width: 100%; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.ghost { background: var(--brand-soft); color: var(--brand); }
+.btn.quiet { background: var(--section); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.btn.danger { background: color-mix(in srgb, var(--danger) 12%, var(--section)); color: var(--danger); }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn[disabled] { opacity: .45; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+
+/* fallback main button (outside Telegram) */
+.mainbtn {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 30;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.mainbtn .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; padding: 15px; font-size: 16px; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--section) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--sep);
+}
+.tabbar-in { display: flex; width: 100%; max-width: 560px; }
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 4px 0 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 600; color: var(--hint); position: relative;
+}
+.tabbar button svg { width: 23px; height: 23px; }
+.tabbar button[aria-current="page"] { color: var(--brand); }
+.tabbar .badge {
+  position: absolute; top: 0; left: 50%; margin-left: 6px;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; line-height: 17px;
+}
+
+/* ---------- owner widgets ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 var(--pad); }
+.kpi { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.kpi .k-label { font-size: 13px; color: var(--subtle); }
+.kpi .k-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+.kpi .k-delta.down { color: var(--danger); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 14px 0; }
+.bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.bars .bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 3px; }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 35%, var(--section)); }
+.bars .bar b { font-size: 11px; font-weight: 600; color: var(--hint); }
+.bars-foot { display: flex; justify-content: space-between; padding: 8px 14px 12px; font-size: 13px; color: var(--subtle); }
+
+/* occupancy grid: rows = resources, columns = hours */
+.occ { overflow-x: auto; padding: 0 var(--pad); scrollbar-width: thin; }
+.occ table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.occ th { font-weight: 600; color: var(--hint); text-align: left; padding: 0 6px 0 0; white-space: nowrap; }
+.occ thead th { text-align: center; padding: 0; font-variant-numeric: tabular-nums; }
+.occ td { width: 30px; height: 30px; border-radius: 6px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.occ td.b { background: var(--brand); box-shadow: none; }
+.occ td.h { background: color-mix(in srgb, var(--wait) 55%, var(--section)); box-shadow: none; }
+.occ td.x { background: repeating-linear-gradient(45deg, var(--sep) 0 3px, transparent 3px 7px); }
+
+/* chat-notification preview (what the owner receives in Telegram) */
+.tgmsg {
+  margin: 0 var(--pad); padding: 10px 12px 8px; border-radius: 16px 16px 16px 4px;
+  background: var(--section); box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  font-size: 14px; white-space: pre-line; max-width: 92%;
+}
+.tgmsg .from { font-weight: 700; color: var(--link); font-size: 13px; margin-bottom: 2px; }
+.tgmsg .meta { text-align: right; font-size: 11px; color: var(--hint); margin-top: 2px; }
+.tgmsg-actions { display: flex; gap: 4px; margin: 4px var(--pad) 0; max-width: 92%; }
+.tgmsg-actions span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--section) 70%, var(--bg2)); color: var(--link); }
+
+/* ---------- sheet, toast, empty ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.38); animation: kit-fade .18s ease-out; }
+@keyframes kit-fade { from { opacity: 0; } }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-width: 560px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  animation: kit-up .24s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes kit-up { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+.sheet h3 { font-family: var(--font-display); font-size: 20px; margin: 4px var(--pad) 4px; letter-spacing: -0.01em; }
+.sheet .sheet-text { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.sheet .sheet-actions { display: grid; gap: 8px; padding: 14px var(--pad) 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 70; max-width: calc(100% - 32px);
+  background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  animation: kit-up .2s ease-out;
+}
+.empty { text-align: center; padding: 28px var(--pad); color: var(--subtle); }
+.empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+.success { text-align: center; padding: 26px var(--pad) 8px; }
+.success .mark {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok);
+  animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes kit-pop { from { transform: scale(.6); opacity: 0; } }
+.success .mark svg { width: 32px; height: 32px; }
+.success h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+
+.summary { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 4px 14px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.summary div + div { border-top: 1px solid var(--sep); }
+.summary div span:first-child { color: var(--subtle); }
+.summary div span:last-child { text-align: right; font-weight: 550; }
+.summary .total span { font-weight: 700 !important; font-size: 16px; color: var(--text) !important; }
+
+.notice {
+  margin: 12px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--brand-soft); color: var(--text); font-size: 13px;
+}
+.demo-foot { text-align: center; color: var(--hint); font-size: 12px; padding: 22px var(--pad) 0; }
+.demo-foot button { background: none; border: 0; color: var(--link); font-size: 12px; padding: 4px; }
+
+/* ---- app ---- */
+:root {
+  --brand: #d4ae52;
+  --brand-ink: #1c1912;
+  --brand-text: #7a5c12;
+  --brand-soft: color-mix(in srgb, #d4ae52 18%, var(--section));
+  --font-display: "Literata", Georgia, serif;
+  --occ: color-mix(in srgb, var(--text) 24%, var(--section));
+}
+@media (prefers-color-scheme: dark) { :root:not(.tg) { --brand-text: #e2c172; --brand-soft: color-mix(in srgb, #d4ae52 13%, var(--section)); --occ: color-mix(in srgb, var(--text) 30%, var(--section)); } }
+:root.tg-dark { --brand-text: #e2c172; --brand-soft: color-mix(in srgb, #d4ae52 13%, var(--section)); --occ: color-mix(in srgb, var(--text) 30%, var(--section)); }
+
+/* gold is too light as text on white: route brand text colour locally (kit untouched) */
+.item .ico, .btn.ghost, .tabbar button[aria-current="page"], .pill.new { color: var(--brand-text); }
+.pill.new { background: color-mix(in srgb, var(--brand) 24%, transparent); }
+.occ td.b { background: color-mix(in srgb, var(--text) 62%, var(--section)); }
+.occ td.h { background: var(--brand); }
+.bars .bar i { background: var(--brand-text); }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 45%, var(--section)); }
+/* kit: fallback main button covers the tab bar on tab roots; lift it */
+.mainbtn { bottom: var(--tabbar-h); }
+
+.topbar .brandmark { font-size: 17px; letter-spacing: 0; font-weight: 700; }
+.screen-title { font-size: 25px; font-weight: 700; letter-spacing: -0.015em; }
+.kpi .k-value { font-size: 23px; }
+
+.ha-hero { margin: 6px var(--pad) 4px; padding: 20px 16px 16px; border-radius: var(--r-l); color: #f4efe4; position: relative; overflow: hidden;
+  background: linear-gradient(170deg, #221d14 0%, #14110c 100%); box-shadow: inset 0 0 0 1px rgba(212,174,82,.18); }
+.ha-hero-k { font-size: 12px; font-weight: 600; color: #d4ae52; }
+.ha-hero h1 { font-family: var(--font-display); font-size: 24px; line-height: 1.2; margin: 6px 0 8px; font-weight: 700; }
+.ha-hero p { margin: 0; color: rgba(244,239,228,.72); font-size: 14px; }
+.ha-hero-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ha-hero-row span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(244,239,228,.09); font-size: 12px; font-weight: 600; }
+.ha-hero-row svg { width: 14px; height: 14px; color: #d4ae52; }
+
+.ha-list { display: grid; gap: 10px; padding: 0 var(--pad); }
+.ha-apt { border: 0; text-align: left; padding: 14px; border-radius: var(--r-l); background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); display: grid; gap: 4px; }
+.ha-apt-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.ha-rooms { font-weight: 700; color: var(--brand-text); }
+.ha-area { color: var(--hint); }
+.ha-apt-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.25; }
+.ha-apt-meta { font-size: 13px; color: var(--subtle); }
+.ha-strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; margin: 8px 0 4px; }
+.ha-strip i { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 45%, var(--section)); }
+.ha-strip i.b { background: var(--occ); }
+.ha-apt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ha-price { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ha-price small { font-weight: 500; font-size: 12px; color: var(--subtle); }
+.ha-when { font-size: 12px; font-weight: 600; color: var(--subtle); }
+.ha-when.ok { color: var(--ok); }
+
+/* signature: split-day calendar */
+.ha-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 var(--pad); padding: 10px 8px; background: var(--section); border-radius: var(--r-m); }
+.ha-dow { text-align: center; font-size: 11px; color: var(--hint); font-weight: 600; }
+.ha-day { --c: var(--section); border: 0; min-height: 50px; border-radius: 8px; padding: 6px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: color-mix(in srgb, var(--text) 4%, var(--section)); color: var(--text); position: relative; }
+.ha-day span { font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; position: relative; }
+.ha-day small { font-size: 10px; color: var(--hint); font-variant-numeric: tabular-nums; position: relative; }
+.ha-day.past { opacity: .35; background: none; }
+.ha-day.am { background: linear-gradient(135deg, var(--occ) 0 50%, color-mix(in srgb, var(--text) 4%, var(--section)) 50%); }
+.ha-day.pm { background: linear-gradient(135deg, color-mix(in srgb, var(--text) 4%, var(--section)) 50%, var(--occ) 50%); }
+.ha-day.am.pm { background: var(--occ); }
+.ha-day.pm span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text) 40%, transparent); }
+.ha-day.in { background: var(--brand); }
+.ha-day.from { background: linear-gradient(135deg, color-mix(in srgb, var(--text) 4%, var(--section)) 50%, var(--brand) 50%); }
+.ha-day.from.am { background: linear-gradient(135deg, var(--occ) 50%, var(--brand) 50%); }
+.ha-day.to { background: linear-gradient(135deg, var(--brand) 50%, color-mix(in srgb, var(--text) 4%, var(--section)) 50%); }
+.ha-day.to.pm { background: linear-gradient(135deg, var(--brand) 50%, var(--occ) 50%); }
+.ha-day.in span, .ha-day.in small { color: var(--brand-ink); }
+.ha-day.from, .ha-day.to { box-shadow: inset 0 0 0 2px var(--brand); }
+.ha-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px calc(var(--pad) + 4px) 0; font-size: 12px; color: var(--hint); }
+.ha-legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+.ha-legend .l-pm::before { background: linear-gradient(135deg, transparent 50%, var(--occ) 50%); box-shadow: inset 0 0 0 1px var(--sep); }
+.ha-legend .l-am::before { background: linear-gradient(135deg, var(--occ) 50%, transparent 50%); box-shadow: inset 0 0 0 1px var(--sep); }
+
+/* check-in card */
+.ha-instr { margin: 0 var(--pad); padding: 6px 14px 12px; background: var(--section); border-radius: var(--r-m); border-left: 3px solid var(--brand); }
+.ha-instr div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--sep); font-size: 14px; }
+.ha-instr div span { color: var(--subtle); }
+.ha-instr div b { text-align: right; font-weight: 650; }
+.ha-instr b.code { font-family: var(--font-display); font-size: 20px; letter-spacing: .12em; }
+.ha-instr small { font-weight: 500; color: var(--subtle); }
+.ha-instr p { margin: 10px 0 0; font-size: 13px; color: var(--subtle); }
+
+/* deposit track */
+.ha-dep { margin: 0 var(--pad); padding: 8px 14px; background: var(--section); border-radius: var(--r-m); }
+.ha-dep div { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; color: var(--hint); }
+.ha-dep i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sep); flex: none; }
+.ha-dep div.on { color: var(--text); font-weight: 550; }
+.ha-dep div.on i { background: var(--ok); box-shadow: none; }
+.ha-dep p { margin: 4px 0 4px 22px; font-size: 13px; color: var(--subtle); }
+
+.ha-phs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px var(--pad) 0; }
+.ha-phs div { aspect-ratio: 4 / 3; border-radius: 10px; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 12px; color: var(--hint);
+  background: repeating-linear-gradient(135deg, var(--section) 0 8px, color-mix(in srgb, var(--text) 5%, var(--section)) 8px 16px); box-shadow: inset 0 0 0 1px var(--sep); }
+.ha-phs svg { width: 20px; height: 20px; }
+.ha-steps { display: grid; gap: 6px; justify-items: end; }
+.ha-steps output { min-width: 40px; }
+/* equal day columns in the chessboard (single-digit dates were squeezed) */
+.occ td, .occ thead th { min-width: 17px; }
+.occ th { font-size: 11px; }
+/* hero: night facade, one window per apartment */
+.ha-hero { background: radial-gradient(120% 90% at 100% 0%, #2f2716 0%, #1b170f 45%, #12100b 100%); }
+.ha-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1px 1px at 20% 18%, #fff8, transparent), radial-gradient(1px 1px at 46% 9%, #fff6, transparent), radial-gradient(1.2px 1.2px at 63% 24%, #fff7, transparent); pointer-events: none; }
+.ha-facade { position: absolute; right: 10px; top: 14px; width: 104px; }
+.ha-facade svg { display: block; width: 100%; height: auto; }
+.ha-hero-top { position: relative; padding-right: 112px; min-height: 150px; }
+.ha-hero h1 { font-size: 17px; font-weight: 600; margin: 8px 0 6px; color: rgba(244,239,228,.85); }
+.ha-hero h1 b { display: block; font-size: 38px; line-height: 1.05; color: #fff; font-variant-numeric: lining-nums; margin: 2px 0; }
+.ha-hero-lit { display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(244,239,228,.6); }
+.ha-hero-lit i { width: 9px; height: 11px; border-radius: 5px 5px 1px 1px; background: #f0b84f; box-shadow: 0 0 8px #f0b84f; flex: none; }
+.ha-hero p { position: relative; margin-top: 10px; }
+
+/* owner: weekly effect of the showcase */
+.fx-eff { margin: 6px var(--pad) 0; padding: 14px 16px 15px; border-radius: var(--r-l); color: #fff; display: grid; gap: 4px;
+  background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--brand) 45%, #141414) 0%, #141414 62%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.fx-eff > span { font-size: 13px; color: rgba(255,255,255,.72); line-height: 1.35; }
+.fx-eff b { font-size: 22px; line-height: 1.2; font-weight: 750; font-variant-numeric: lining-nums tabular-nums; }
+.fx-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); margin: 6px 0 4px; overflow: hidden; }
+.fx-bar i { display: block; height: 100%; border-radius: 3px; background: var(--brand); }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Showcase kit — Telegram Mini App showcases with a client view and an owner view.
+   Works inside Telegram (WebApp API) and in a normal browser (fallback UI). */
+(function () {
+  "use strict";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var isTG = !!(tg && tg.platform && tg.platform !== "unknown");
+  var qs = new URLSearchParams(location.search);
+  var canSendData = isTG && qs.get("via") === "kb";
+
+  /* ---------------- DOM helper ---------------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") { for (var sk in v) { if (v[sk] == null) continue; if (sk.indexOf("--") === 0) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+        else if (k === "html") el.innerHTML = v;
+        else if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    kids.forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) return append(el, c);
+      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+  }
+
+  /* ---------------- icons (24px stroke) ---------------- */
+  var ICONS = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+    users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.6 14.9c1.9.6 3.1 2.1 3.6 4.6"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    back: '<path d="m15 5-7 7 7 7"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+    gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-5.5-3.8-5.5-1.5 0 1.6 2.6 1.5 5.5 1.5zm0 0c1.5-3.5 5.5-3.8 5.5-1.5 0 1.6-2.6 1.5-5.5 1.5z"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4M4 16.5h16M4 16.5V19h3v-2.5M17 16.5V19h3v-2.5M4 12.5h16"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2.4-2 3-4.5 2.2C10 20 8 19.4 8 17z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><circle cx="16" cy="13.8" r="1.2"/>',
+    ticket: '<path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
+    dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-4.2 4.2-6.4 4.2-10.3 2.7 1.6 4.4 4 4.4 6.3 1-.6 1.6-1.6 1.8-2.8 1.6 1.5 2.6 3.7 2.6 6.4 0 3.8-2.6 6.6-6.5 6.6z"/>',
+    message: '<path d="M4 5.5h16v11H9l-5 4z"/>'
+  };
+  function icon(name, cls) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    s.innerHTML = ICONS[name] || ICONS.spark;
+    return s;
+  }
+
+  /* ---------------- formatting ---------------- */
+  var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  var DOW_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  var MON = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"];
+  var MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDate(d) { return d instanceof Date ? d : typeof d === "string" ? parseKey(d) : new Date(d); }
+  function dkey(d) { d = toDate(d); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { d = new Date(toDate(d)); d.setDate(d.getDate() + n); return d; }
+  function days(n, from) { var s = from ? toDate(from) : today(), out = []; for (var i = 0; i < (n || 14); i++) out.push(addDays(s, i)); return out; }
+  var fmt = {
+    money: function (n, cur) {
+      var s = Math.round(n * 100) / 100;
+      var str = (s % 1 ? s.toFixed(2).replace(".", ",") : String(s)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return str + " " + (cur || "BYN");
+    },
+    time: function (h, m) { return pad2(h % 24) + ":" + pad2(m || 0); },
+    hour: function (x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return pad2(h % 24) + ":" + pad2(m); },
+    date: function (d) { d = toDate(d); return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return d.getDate() + " " + MON_FULL[d.getMonth()] + ", " + DOW_LONG[d.getDay()]; },
+    rel: function (d) {
+      var diff = Math.round((toDate(d) - today()) / 864e5);
+      if (diff === 0) return "сегодня";
+      if (diff === 1) return "завтра";
+      if (diff === -1) return "вчера";
+      return fmt.date(d);
+    },
+    ago: function (ts) {
+      var m = Math.round((Date.now() - ts) / 6e4);
+      if (m < 1) return "только что";
+      if (m < 60) return m + " мин назад";
+      var hh = Math.round(m / 60);
+      if (hh < 24) return hh + " ч назад";
+      return fmt.date(ts);
+    },
+    plural: function (n, forms) {
+      var a = Math.abs(n) % 100, b = a % 10;
+      return forms[a > 10 && a < 20 ? 2 : b > 1 && b < 5 ? 1 : b === 1 ? 0 : 2];
+    },
+    n: function (n, forms) { return n + " " + fmt.plural(n, forms); }
+  };
+
+  /* ---------------- storage ---------------- */
+  var NS = "sc:";
+  var mem = {};
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(NS + k); return v === null ? def : JSON.parse(v); }
+      catch (e) { return k in mem ? mem[k] : def; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    clear: function () {
+      mem = {};
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS) === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+  };
+  function uid() { return Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6); }
+  var db = {
+    list: function (c, filter) { var a = store.get("db:" + c, []); return filter ? a.filter(filter) : a; },
+    get: function (c, id) { return db.list(c).find(function (x) { return x.id === id; }); },
+    add: function (c, obj) {
+      var a = db.list(c);
+      var rec = Object.assign({ id: uid(), createdAt: Date.now() }, obj);
+      a.unshift(rec);
+      store.set("db:" + c, a);
+      return rec;
+    },
+    put: function (c, arr) { store.set("db:" + c, arr); },
+    update: function (c, id, patch) {
+      var a = db.list(c), rec = null;
+      a = a.map(function (x) { if (x.id === id) { rec = Object.assign({}, x, patch); return rec; } return x; });
+      store.set("db:" + c, a);
+      return rec;
+    },
+    remove: function (c, id) { store.set("db:" + c, db.list(c).filter(function (x) { return x.id !== id; })); }
+  };
+
+  /* ---------------- haptics, toast ---------------- */
+  function haptic(kind) {
+    if (!isTG || !tg.HapticFeedback) return;
+    try {
+      if (kind === "success" || kind === "error" || kind === "warning") tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === "select") tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    } catch (e) {}
+  }
+  var toastTimer;
+  function toast(text, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = h("div", { class: "toast", role: "status" }, text);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 2400);
+  }
+
+  /* ---------------- sheet / confirm ---------------- */
+  var sheetEls = null;
+  function closeSheet() {
+    if (!sheetEls) return;
+    sheetEls.forEach(function (e) { e.remove(); });
+    sheetEls = null;
+    syncBack();
+  }
+  function openSheet(opts) {
+    closeSheet();
+    var bd = h("div", { class: "backdrop", onclick: function () { if (opts.dismissible !== false) { closeSheet(); if (opts.onDismiss) opts.onDismiss(); } } });
+    var body = typeof opts.body === "function" ? opts.body() : opts.body;
+    var sh = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": opts.title || "Окно" },
+      h("div", { class: "grab" }),
+      opts.title ? h("h3", null, opts.title) : null,
+      opts.text ? h("p", { class: "sheet-text" }, opts.text) : null,
+      body || null,
+      opts.actions ? h("div", { class: "sheet-actions" }, opts.actions.map(function (a) {
+        return h("button", { class: "btn block " + (a.kind || ""), onclick: function () { if (a.keepOpen !== true) closeSheet(); if (a.onClick) a.onClick(); } }, a.label);
+      })) : null
+    );
+    document.body.appendChild(bd);
+    document.body.appendChild(sh);
+    sheetEls = [bd, sh];
+    syncBack();
+    return sh;
+  }
+  function confirmDlg(o) {
+    return new Promise(function (res) {
+      openSheet({
+        title: o.title, text: o.text,
+        onDismiss: function () { res(false); },
+        actions: [
+          { label: o.ok || "Подтвердить", kind: o.danger ? "danger" : "", onClick: function () { haptic(o.danger ? "warning" : "light"); res(true); } },
+          { label: o.cancel || "Отмена", kind: "quiet", onClick: function () { res(false); } }
+        ]
+      });
+    });
+  }
+
+  /* ---------------- demo payment ---------------- */
+  function pay(o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var methods = [
+        { id: "card", icon: "card", title: "Банковская карта", sub: "Visa, Mastercard, Белкарт через bePaid" },
+        { id: "erip", icon: "wallet", title: "ЕРИП", sub: "Счёт придёт в интернет-банк" }
+      ];
+      if (o.onSite) methods.push({ id: "onsite", icon: "home", title: o.onSiteLabel || "Оплачу на месте", sub: o.onSiteSub || "Бронь держится до подтверждения администратором" });
+      var sh = openSheet({
+        title: o.title || "Оплата",
+        text: (o.purpose ? o.purpose + ". " : "") + "К оплате " + fmt.money(o.amount || 0) + ".",
+        onDismiss: function () { res({ ok: false }); },
+        body: h("div", null,
+          h("div", { class: "group" }, methods.map(function (m) {
+            return h("button", { class: "item", onclick: function () { choose(m); } },
+              h("span", { class: "ico" }, icon(m.icon)),
+              h("span", { class: "body" }, h("div", { class: "title" }, m.title), h("div", { class: "sub" }, m.sub)),
+              icon("chevron", "chev"));
+          })),
+          h("p", { class: "section-foot" }, "Демо-оплата: деньги не списываются. В рабочей версии здесь подключается bePaid или ЕРИП.")
+        )
+      });
+      function choose(m) {
+        haptic("light");
+        if (m.id === "onsite") { closeSheet(); res({ ok: true, method: m.id, paid: false }); return; }
+        sh.querySelector(".group").replaceWith(h("div", { class: "empty" }, h("b", null, m.id === "erip" ? "Выставляем счёт в ЕРИП…" : "Проводим оплату…"), "Обычно это занимает пару секунд"));
+        setTimeout(function () { closeSheet(); haptic("success"); res({ ok: true, method: m.id, paid: true }); }, 1100);
+      }
+    });
+  }
+
+  /* ---------------- phone ---------------- */
+  function requestPhone() {
+    return new Promise(function (res) {
+      if (isTG && tg.requestContact) {
+        try {
+          tg.requestContact(function (sent, ev) {
+            var p = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+            res(sent ? (p ? "+" + String(p).replace(/^\+/, "") : "номер передан") : null);
+          });
+          return;
+        } catch (e) {}
+      }
+      res("+375 29 123-45-67");
+    });
+  }
+  function user() {
+    var u = isTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return u ? { name: [u.first_name, u.last_name].filter(Boolean).join(" "), first: u.first_name, username: u.username } : { name: "Анна", first: "Анна", username: null };
+  }
+
+  /* ---------------- main button ---------------- */
+  var mainHandler = null, mainEl = null;
+  function brandColor() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+  }
+  function brandInk() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : "#ffffff";
+  }
+  var main = {
+    set: function (text, onClick, opt) {
+      opt = opt || {};
+      mainHandler = function () { if (opt.disabled) return; haptic("medium"); onClick(); };
+      if (isTG) {
+        try {
+          tg.MainButton.offClick(main._tgHandler);
+          main._tgHandler = function () { mainHandler && mainHandler(); };
+          tg.MainButton.onClick(main._tgHandler);
+          var p = { text: text, is_visible: true, is_active: !opt.disabled };
+          var c = brandColor();
+          if (c) { p.color = c; p.text_color = brandInk(); }
+          tg.MainButton.setParams(p);
+          return;
+        } catch (e) {}
+      }
+      if (!mainEl) { mainEl = h("div", { class: "mainbtn" }); document.body.appendChild(mainEl); }
+      mainEl.innerHTML = "";
+      mainEl.appendChild(h("button", { class: "btn", disabled: !!opt.disabled, onclick: function () { mainHandler && mainHandler(); } }, text));
+      mainEl.style.display = "";
+      document.documentElement.style.setProperty("--mainbtn-h", "68px");
+    },
+    hide: function () {
+      mainHandler = null;
+      if (isTG) { try { tg.MainButton.hide(); tg.MainButton.offClick(main._tgHandler); } catch (e) {} }
+      if (mainEl) mainEl.style.display = "none";
+      document.documentElement.style.setProperty("--mainbtn-h", "0px");
+    },
+    loading: function (on) {
+      if (isTG) { try { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); } catch (e) {} }
+      if (mainEl) { var b = mainEl.querySelector("button"); if (b) b.disabled = !!on; }
+    },
+    _tgHandler: null
+  };
+
+  /* ---------------- app / router ---------------- */
+  var APP = null;
+  var S = { role: "client", stack: [], tab: null };
+
+  function roleDef() { return APP[S.role]; }
+  function detectRole() {
+    var r = qs.get("role");
+    var sp = isTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (!r && sp && /owner/i.test(sp)) r = "owner";
+    if (r === "owner" || r === "client") return r;
+    return store.get("role", "client");
+  }
+  function resetStack() {
+    var d = roleDef();
+    S.tab = d.tabs ? d.tabs[0].id : d.home;
+    S.stack = [{ name: S.tab, params: {}, state: {} }];
+  }
+  function setRole(r) {
+    if (r === S.role) return;
+    S.role = r;
+    store.set("role", r);
+    haptic("select");
+    resetStack();
+    render(true);
+  }
+  function go(name, params) {
+    haptic("light");
+    S.stack.push({ name: name, params: params || {}, state: {} });
+    render(true);
+  }
+  function back() {
+    if (sheetEls) { closeSheet(); return; }
+    if (S.stack.length > 1) { S.stack.pop(); render(true); }
+  }
+  function home() { resetStack(); render(true); }
+  function setTab(id) {
+    if (S.tab === id && S.stack.length === 1) return;
+    haptic("select");
+    S.tab = id;
+    S.stack = [{ name: id, params: {}, state: {} }];
+    render(true);
+  }
+  function syncBack() {
+    var show = S.stack.length > 1 || !!sheetEls;
+    if (isTG && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  function unread() { return db.list("inbox", function (m) { return !m.read; }).length; }
+
+  function topbar() {
+    var showBack = !isTG && S.stack.length > 1;
+    return h("header", { class: "topbar" },
+      showBack ? h("button", { class: "btn quiet sm", "aria-label": "Назад", onclick: back, style: { padding: "6px 8px" } }, icon("back")) : null,
+      h("div", { class: "brandmark" }, APP.name),
+      h("div", { class: "role", role: "group", "aria-label": "Режим просмотра" },
+        h("button", { "aria-pressed": S.role === "client" ? "true" : "false", onclick: function () { setRole("client"); } }, "Клиент"),
+        h("button", { "aria-pressed": S.role === "owner" ? "true" : "false", onclick: function () { setRole("owner"); } }, "Владелец")
+      )
+    );
+  }
+  function tabbar() {
+    var d = roleDef();
+    if (!d.tabs || S.stack.length > 1) { document.documentElement.style.setProperty("--tabbar-h", "0px"); return null; }
+    document.documentElement.style.setProperty("--tabbar-h", "60px");
+    var n = unread();
+    return h("nav", { class: "tabbar", "aria-label": "Разделы" }, h("div", { class: "tabbar-in" }, d.tabs.map(function (t) {
+      return h("button", { "aria-current": S.tab === t.id ? "page" : null, onclick: function () { setTab(t.id); } },
+        icon(t.icon), t.label,
+        t.badge === "inbox" && n ? h("span", { class: "badge" }, n) : null);
+    })));
+  }
+  function demoFoot() {
+    return h("div", { class: "demo-foot" },
+      "Демо-версия для показа. Данные примерные, оплата не списывается. ",
+      h("button", { onclick: function () {
+        confirmDlg({ title: "Сбросить демо?", text: "Все тестовые брони и изменения удалятся, вернутся исходные примеры.", ok: "Сбросить", danger: true })
+          .then(function (y) { if (y) { store.clear(); seed(); resetStack(); render(true); toast("Демо-данные сброшены"); } });
+      } }, "Сбросить демо-данные"));
+  }
+
+  var root;
+  function render(scrollTop) {
+    var y = window.scrollY;
+    closeSheet();
+    main.hide();
+    var entry = S.stack[S.stack.length - 1];
+    var fn = roleDef().screens[entry.name];
+    var node;
+    try {
+      node = fn ? fn(entry.params, entry.state) : h("div", { class: "empty" }, "Экран не найден: " + entry.name);
+    } catch (e) {
+      console.error(e);
+      node = h("div", { class: "empty" }, h("b", null, "Ошибка экрана"), String(e && e.message || e));
+    }
+    var wrap = h("main", { class: "screen" }, node, S.stack.length === 1 ? demoFoot() : null);
+    root.innerHTML = "";
+    root.appendChild(topbar());
+    root.appendChild(wrap);
+    var oldTab = document.querySelector(".tabbar");
+    if (oldTab) oldTab.remove();
+    var tb = tabbar();
+    if (tb) document.body.appendChild(tb);
+    syncBack();
+    window.scrollTo(0, scrollTop ? 0 : y);
+  }
+  function refresh() { render(false); }
+
+  function seed() {
+    if (store.get("seeded:" + APP.id)) return;
+    if (APP.seed) APP.seed(db, { today: today, addDays: addDays, dkey: dkey, uid: uid });
+    store.set("seeded:" + APP.id, true);
+  }
+
+  /* owner notification: stored in inbox, shown to owner; optionally sent to chat */
+  function notify(n) {
+    return db.add("inbox", Object.assign({ read: false }, n));
+  }
+  function sendToChat(payload) {
+    if (!canSendData) return false;
+    try { tg.sendData(JSON.stringify(Object.assign({ app: APP.id }, payload)).slice(0, 4000)); return true; }
+    catch (e) { return false; }
+  }
+
+  function start(app) {
+    APP = app;
+    NS = "sc:" + app.id + ":";
+    root = document.getElementById("app");
+    if (isTG) {
+      document.documentElement.classList.add("tg");
+      if (tg.colorScheme === "dark") document.documentElement.classList.add("tg-dark");
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+      try { tg.BackButton.onClick(back); } catch (e) {}
+      try { tg.onEvent("themeChanged", function () { document.documentElement.classList.toggle("tg-dark", tg.colorScheme === "dark"); }); } catch (e) {}
+    }
+    seed();
+    S.role = detectRole();
+    store.set("role", S.role);
+    resetStack();
+    render(true);
+  }
+
+  /* ---------------- UI building blocks ---------------- */
+  var STATUS = {
+    new: ["Новая", "new"], confirmed: ["Подтверждена", "ok"], paid: ["Оплачено", "ok"],
+    pending: ["Ждёт оплаты", "wait"], wait: ["Ждёт ответа", "wait"], cancelled: ["Отменена", "cancel"],
+    done: ["Завершена", ""], noshow: ["Не пришёл", "cancel"], waitlist: ["Лист ожидания", "wait"],
+    active: ["Активен", "ok"], expired: ["Истёк", "cancel"], ready: ["Готово", "ok"], inwork: ["В работе", "wait"]
+  };
+  var ui = {
+    title: function (t, sub) { return [h("h1", { class: "screen-title" }, t), sub ? h("p", { class: "screen-sub" }, sub) : null]; },
+    section: function (title, kids, o) {
+      o = o || {};
+      return h("section", { class: "section" },
+        title || o.action ? h("div", { class: "section-head" }, h("span", null, title || ""),
+          o.action ? h("button", { onclick: o.action.onClick }, o.action.label) : null) : null,
+        kids, o.foot ? h("p", { class: "section-foot" }, o.foot) : null);
+    },
+    group: function (kids, o) { return h("div", { class: "group" + (o && o.plain ? " plain" : "") }, kids); },
+    item: function (o) {
+      var tag = o.onClick ? "button" : "div";
+      return h(tag, { class: "item", onclick: o.onClick ? function () { o.onClick(); } : null },
+        o.icon ? h("span", { class: "ico", style: o.iconStyle || null }, typeof o.icon === "string" ? icon(o.icon) : o.icon) : null,
+        h("span", { class: "body" },
+          h("div", { class: "title" }, o.title),
+          o.sub ? h("div", { class: "sub" }, o.sub) : null),
+        o.pill ? ui.pill(o.pill[0], o.pill[1]) : null,
+        o.status ? ui.status(o.status) : null,
+        o.val !== undefined && o.val !== null ? h("span", { class: "val num" }, o.val) : null,
+        o.right || null,
+        o.onClick && o.chev !== false ? icon("chevron", "chev") : null);
+    },
+    pill: function (t, kind) { return h("span", { class: "pill " + (kind || "") }, t); },
+    status: function (s) { var x = STATUS[s] || [s, ""]; return ui.pill(x[0], x[1]); },
+    chips: function (opts, value, onChange) {
+      return h("div", { class: "chips", role: "group" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    seg: function (opts, value, onChange) {
+      return h("div", { class: "seg", role: "group" }, opts.map(function (o) {
+        return h("button", { "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    days: function (o) {
+      var list = days(o.count || 14, o.from);
+      var strip = h("div", { class: "days", role: "group", "aria-label": "Дата" });
+      setTimeout(function () {
+        var on = strip.querySelector('[aria-pressed="true"]');
+        if (on && on.offsetLeft + on.offsetWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - 16;
+      }, 0);
+      return append(strip, [list.map(function (d) {
+        var k = dkey(d), off = o.isOff ? o.isOff(d) : false;
+        return h("button", { class: "day" + (off ? " off" : ""), disabled: off, "aria-pressed": k === o.value ? "true" : "false",
+          onclick: function () { haptic("select"); o.onPick(k); } },
+          (k === dkey(today()) ? h("div", { class: "dw tdy" }, "сегодня") : h("div", { class: "dw" }, DOW[d.getDay()])),
+          h("div", { class: "dn" }, d.getDate()),
+          h("div", { class: "dm" }, MON[d.getMonth()]));
+      })]) || strip;
+    },
+    slots: function (list, value, onPick) {
+      return h("div", { class: "slots" }, list.map(function (s) {
+        return h("button", { class: "slot", disabled: !!s.disabled, "aria-pressed": s.id === value ? "true" : "false",
+          onclick: function () { haptic("select"); onPick(s.id); } }, s.label);
+      }));
+    },
+    field: function (o) {
+      var input;
+      if (o.options) {
+        input = h("select", { onchange: function (e) { o.onInput && o.onInput(e.target.value); } },
+          o.options.map(function (op) { var v = typeof op === "string" ? op : op.id; return h("option", { value: v, selected: v === o.value }, typeof op === "string" ? op : op.label); }));
+      } else if (o.multiline) {
+        input = h("textarea", { placeholder: o.placeholder || "", oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+        input.value = o.value || "";
+      } else {
+        input = h("input", { type: o.type || "text", value: o.value || "", placeholder: o.placeholder || "", inputmode: o.inputmode || null,
+          oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+      }
+      return h("label", { class: "field" }, h("span", null, o.label), input);
+    },
+    check: function (label, checked, onChange) {
+      return h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!checked, onchange: function (e) { onChange(e.target.checked); } }), h("span", null, label));
+    },
+    stepper: function (value, o) {
+      o = o || {};
+      var min = o.min === undefined ? 0 : o.min, max = o.max === undefined ? 99 : o.max;
+      return h("span", { class: "stepper" },
+        h("button", { "aria-label": "Меньше", disabled: value <= min, onclick: function () { haptic("select"); o.onChange(Math.max(min, value - (o.step || 1))); } }, "−"),
+        h("output", null, o.format ? o.format(value) : value),
+        h("button", { "aria-label": "Больше", disabled: value >= max, onclick: function () { haptic("select"); o.onChange(Math.min(max, value + (o.step || 1))); } }, "+"));
+    },
+    kpis: function (arr) {
+      return h("div", { class: "kpis" }, arr.map(function (k) {
+        return h("div", { class: "kpi" }, h("div", { class: "k-label" }, k.label), h("div", { class: "k-value" }, k.value),
+          k.delta ? h("div", { class: "k-delta" + (k.down ? " down" : "") }, k.delta) : null);
+      }));
+    },
+    bars: function (arr, o) {
+      var max = Math.max.apply(null, arr.map(function (a) { return a.value; }).concat([1]));
+      return h("div", { class: "group" },
+        h("div", { class: "bars" }, arr.map(function (a) {
+          return h("div", { class: "bar" + (a.dim ? " dim" : ""), title: a.label + ": " + a.value },
+            h("i", { style: { height: Math.round((a.value / max) * 100) + "%" } }), h("b", null, a.label));
+        })),
+        o && o.foot ? h("div", { class: "bars-foot" }, h("span", null, o.foot[0]), h("span", { class: "strong" }, o.foot[1])) : null);
+    },
+    occ: function (o) {
+      return h("div", { class: "occ" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", null, ""), o.cols.map(function (c) { return h("th", null, c); }))),
+        h("tbody", null, o.rows.map(function (r) {
+          return h("tr", null, h("th", null, r.label), r.cells.map(function (c, i) {
+            return h("td", { class: c || "", title: r.label + ", " + o.cols[i] });
+          }));
+        }))));
+    },
+    summary: function (rows, total) {
+      return h("div", { class: "summary" }, rows.map(function (r) { return h("div", null, h("span", null, r[0]), h("span", null, r[1])); }),
+        total ? h("div", { class: "total" }, h("span", null, total[0]), h("span", { class: "num" }, total[1])) : null);
+    },
+    success: function (o) {
+      return h("div", { class: "success" }, h("div", { class: "mark" }, icon("check")), h("h2", null, o.title), o.text ? h("p", { class: "muted" }, o.text) : null);
+    },
+    empty: function (title, text) { return h("div", { class: "empty" }, h("b", null, title), text || ""); },
+    tgMessage: function (o) {
+      return [h("div", { class: "tgmsg" }, h("div", { class: "from" }, o.from || (APP.name + " Bot")), o.text, h("div", { class: "meta" }, o.time || "сейчас")),
+        o.actions ? h("div", { class: "tgmsg-actions" }, o.actions.map(function (a) { return h("span", null, a); })) : null];
+    },
+    notice: function (text) { return h("div", { class: "notice" }, text); },
+    chatButton: function (payload, label) {
+      if (!canSendData) return null;
+      return h("div", { class: "pad", style: { marginTop: "12px" } },
+        h("button", { class: "btn quiet block", onclick: function () { sendToChat(payload); } }, icon("send"), label || "Показать уведомление владельца в чате"));
+    }
+  };
+
+  window.Kit = {
+    h: h, icon: icon, fmt: fmt, store: store, db: db, ui: ui,
+    tg: tg, isTG: isTG, canSendData: canSendData,
+    dkey: dkey, parseKey: parseKey, today: today, addDays: addDays, days: days,
+    haptic: haptic, toast: toast, sheet: { open: openSheet, close: closeSheet }, confirm: confirmDlg,
+    pay: pay, requestPhone: requestPhone, user: user, main: main,
+    go: go, back: back, home: home, setTab: setTab, refresh: refresh, render: render,
+    notify: notify, sendToChat: sendToChat, unread: unread,
+    get role() { return S.role; }, setRole: setRole,
+    start: start
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var K = Kit, h = K.h, ui = K.ui, fmt = K.fmt, db = K.db, icon = K.icon;
+
+  /* ---------------- business data (owner-editable) ---------------- */
+  var OFFICE = "ул. Володарского, 6, подъезд 1, офис 4Н";
+  var PHONE = "+375 29 508-71-36";
+  var DEFAULT_CFG = {
+    apts: [
+      { id: "int21", name: "Студия на Интернациональной, 21", short: "Интерн. 21", addr: "ул. Интернациональная, 21", rooms: "Студия", area: 35, cap: 2, beds: "двуспальная кровать", wd: 95, we: 105, metro: "Октябрьская", note: "Окна во двор, тихо" },
+      { id: "kom14", name: "Студия на Комсомольской, 14", short: "Комсом. 14", addr: "ул. Комсомольская, 14", rooms: "Студия", area: 28, cap: 2, beds: "кровать king-size", wd: 120, we: 130, metro: "Купаловская", note: "4 минуты до метро" },
+      { id: "sur31", name: "Квартира на Сурганова, 31", short: "Сурганова 31", addr: "ул. Сурганова, 31", rooms: "1 комната", area: 43, cap: 3, beds: "двуспальная кровать, кресло-кровать", wd: 90, we: 100, metro: "Академия наук", note: "Первый этаж" },
+      { id: "eng22", name: "Двушка на Энгельса, 22", short: "Энгельса 22", addr: "ул. Энгельса, 22", rooms: "2 комнаты", area: 46, cap: 4, beds: "двуспальная кровать, диван", wd: 165, we: 185, metro: "Купаловская", note: "Исторический центр" },
+      { id: "kir15", name: "Двушка на Кирова, 15", short: "Кирова 15", addr: "ул. Кирова, 15", rooms: "2 комнаты", area: 55, cap: 4, beds: "двуспальная кровать, диван", wd: 130, we: 145, metro: "Площадь Ленина", note: "Рядом вокзал" },
+      { id: "shch7", name: "Апартаменты с джакузи, Щорса, 7", short: "Щорса 7", addr: "ул. Щорса, 7", rooms: "1 комната", area: 48, cap: 2, beds: "двуспальная кровать", wd: 165, we: 190, metro: "Грушевка", note: "Джакузи и балкон" },
+      { id: "stv10", name: "Вид на Свислочь, Старовиленская, 10", short: "Старовил. 10", addr: "ул. Старовиленская, 10", rooms: "2 комнаты", area: 56, cap: 4, beds: "двуспальная кровать, диван", wd: 155, we: 175, metro: "Немига", note: "Вид на реку, парковка" },
+      { id: "rsl9", name: "Трёшка на Романовской Слободе, 9", short: "Р. Слобода 9", addr: "ул. Романовская Слобода, 9", rooms: "3 комнаты", area: 70, cap: 6, beds: "две двуспальные кровати, диван", wd: 230, we: 265, metro: "Немига", note: "Для семьи или компании" },
+      { id: "zah19", name: "Большая квартира на Захарова, 19", short: "Захарова 19", addr: "ул. Захарова, 19", rooms: "4 комнаты", area: 140, cap: 10, beds: "три двуспальные кровати, два дивана", wd: 410, we: 470, metro: "Площадь Победы", note: "140 м², посудомойка" }
+    ],
+    prepayPct: 30, freeDays: 3, longPct: 10, petFee: 20, instrHour: 12
+  };
+  var CHECK = ["Ключи сданы", "Техника и посуда целы", "Мебель и текстиль без повреждений", "Нет следов курения", "Без вечеринок и лишних гостей"];
+
+  function cfg() { return K.store.get("cfg", DEFAULT_CFG); }
+  function saveCfg(c) { K.store.set("cfg", c); }
+  function apt(id) { return cfg().apts.find(function (a) { return a.id === id; }); }
+  function addK(k, n) { return K.dkey(K.addDays(k, n)); }
+  function todayK() { return K.dkey(K.today()); }
+  function diff(a, b) { return Math.round((K.parseKey(b) - K.parseKey(a)) / 864e5); }
+  function weNight(k) { var d = K.parseKey(k).getDay(); return d === 5 || d === 6; }
+  function night(a, k) { return weNight(k) ? a.we : a.wd; }
+  function outK(b) { return addK(b.from, b.nights); }
+  var NN = ["ночь", "ночи", "ночей"];
+  function mins(m) { return m >= 60 ? Math.floor(m / 60) + " ч " + (m % 60) + " мин" : m + " мин"; }
+
+  var ST = { new: ["Ждёт ответа", "wait"], pending: ["Ждёт предоплату", "wait"], confirmed: ["Предоплачена", "ok"], living: ["Проживает", "new"], checkout: ["Проверка залога", "wait"], done: ["Завершена", ""], cancelled: ["Отменена", "cancel"] };
+  function status(s) { var x = ST[s] || [s, ""]; return ui.pill(x[0], x[1]); }
+  function live(b) { return b.status !== "cancelled"; }
+  function busy(aptId, k, except) { return db.list("stays").some(function (b) { return b.aptId === aptId && live(b) && b.id !== except && b.from <= k && k < outK(b); }); }
+  function rangeFree(aptId, from, n, except) { for (var i = 0; i < n; i++) if (busy(aptId, addK(from, i), except)) return false; return true; }
+  function quote(a, from, n, pet) {
+    var sum = 0; for (var i = 0; i < n; i++) sum += night(a, addK(from, i));
+    var c = cfg(), disc = n >= 7 ? Math.round(sum * c.longPct / 100) : 0;
+    var total = sum - disc + (pet ? c.petFee : 0);
+    return { sum: sum, disc: disc, total: total, prepay: Math.round(total * c.prepayPct / 100), deposit: a.wd };
+  }
+  function refundInfo(b) {
+    var days = diff(todayK(), b.from), c = cfg();
+    if (!b.prepaid) return { amount: 0, text: "Предоплаты не было, отмена бесплатная" };
+    if (days >= c.freeDays) return { amount: b.prepaid, text: "Вернём всю предоплату " + fmt.money(b.prepaid) + " на карту" };
+    return { amount: 0, text: "До заезда меньше " + fmt.n(c.freeDays, ["дня", "дней", "дней"]) + ": предоплата " + fmt.money(b.prepaid) + " не возвращается" };
+  }
+
+  /* ---------------- signature: split-day calendar (morning = check-out, evening = check-in) ---------------- */
+  function calendar(a, st) {
+    var t0 = K.today(), mon = K.addDays(t0, -((t0.getDay() + 6) % 7)), tk = todayK(), cells = [];
+    ["пн", "вт", "ср", "чт", "пт", "сб", "вс"].forEach(function (d) { cells.push(h("b", { class: "ha-dow" }, d)); });
+    for (var i = 0; i < 35; i++) (function (k) {
+      var past = k < tk, am = !past && busy(a.id, addK(k, -1)), pm = !past && busy(a.id, k);
+      var sel = st.from && ((k > st.from && st.to && k < st.to) ? "in" : k === st.from ? "from" : k === st.to ? "to" : "");
+      cells.push(h("button", { class: "ha-day" + (past ? " past" : "") + (am ? " am" : "") + (pm ? " pm" : "") + (sel ? " " + sel : ""), disabled: past,
+        "aria-label": fmt.dateLong(k) + (pm ? ", ночь занята" : ", ночь свободна"), onclick: function () { pick(a, st, k); } },
+        h("span", null, K.parseKey(k).getDate()), !past && !pm ? h("small", null, night(a, k)) : null));
+    })(K.dkey(K.addDays(mon, i)));
+    return h("div", { class: "ha-cal" }, cells);
+  }
+  function pick(a, st, k) {
+    K.haptic("select");
+    if (!st.from || st.to || k <= st.from) {
+      if (busy(a.id, k)) { K.toast("С этого дня квартира занята. Заезд возможен в день чужого выезда"); return; }
+      st.from = k; st.to = null;
+    } else {
+      if (!rangeFree(a.id, st.from, diff(st.from, k))) { K.toast("Между датами есть чужая бронь"); K.haptic("error"); return; }
+      st.to = k;
+    }
+    K.refresh();
+  }
+  function nextFree(a, n) {
+    for (var i = 0; i < 40; i++) { var k = addK(todayK(), i); if (rangeFree(a.id, k, n)) return k; }
+    return null;
+  }
+  function freeTonight(a) { return !busy(a.id, todayK()); }
+
+  /* ---------------- seed ---------------- */
+  function seed(db, t) {
+    var names = ["Алексей", "Марина", "Дмитрий", "Ксения", "Игорь", "Ольга", "Никита", "Вероника", "Павел", "Юлия", "Артём", "Дарья", "Сергей", "Татьяна"];
+    var src = ["Mini App", "Booking", "Instagram", "Viber", "Mini App", "Телефон"];
+    var plan = [
+      ["int21", -2, 3, "living"], ["kom14", -1, 1, "checkout"], ["sur31", -4, 4, "checkout"], ["eng22", 0, 2, "confirmed"], ["kir15", -3, 5, "living"],
+      ["shch7", 0, 1, "confirmed"], ["stv10", 1, 3, "confirmed"], ["rsl9", 2, 2, "pending"], ["zah19", 4, 2, "new"], ["int21", 3, 4, "confirmed"],
+      ["kom14", 2, 2, "new"], ["shch7", 5, 2, "confirmed"], ["sur31", 6, 3, "pending"], ["stv10", -6, 3, "done"], ["eng22", -5, 2, "done"],
+      ["rsl9", -3, 2, "done"], ["zah19", -4, 2, "done"], ["shch7", -3, 2, "done"], ["kir15", 7, 2, "cancelled"], ["kom14", -6, 3, "done"], ["int21", 8, 3, "new"]
+    ];
+    var c = DEFAULT_CFG, list = plan.map(function (p, i) {
+      var a = c.apts.find(function (x) { return x.id === p[0]; });
+      var from = t.dkey(t.addDays(t.today(), p[1])), sum = 0;
+      for (var j = 0; j < p[2]; j++) { var d = t.addDays(t.today(), p[1] + j).getDay(); sum += (d === 5 || d === 6) ? a.we : a.wd; }
+      var paid = ["confirmed", "living", "checkout", "done"].indexOf(p[3]) >= 0;
+      var hold = p[3] === "done" && i === 15 ? 40 : 0;
+      return { id: "s" + i, createdAt: Date.now() - (i + 3) * 4.3e6, aptId: p[0], from: from, nights: p[2], guests: Math.min(a.cap, 2 + i % 3), name: names[i % names.length],
+        phone: "+375 29 ***-**-" + (14 + i * 7) % 90, source: src[i % src.length], total: sum, prepaid: paid ? Math.round(sum * c.prepayPct / 100) : 0, deposit: a.wd,
+        depState: p[3] === "done" ? (hold ? "partial" : "returned") : (p[3] === "living" || p[3] === "checkout") ? "held" : "none", hold: hold, holdReason: hold ? "Прожжённое полотенце, фото в чате" : "",
+        status: p[3], mine: false, waitMin: p[3] === "new" ? 22 + (i % 4) * 25 : 0 };
+    });
+    var a1 = c.apts[0], a2 = c.apts[3];
+    list.push({ id: "m1", createdAt: Date.now() - 4 * 864e5, aptId: "stv10", from: t.dkey(t.addDays(t.today(), -40)), nights: 2, guests: 2, name: "Анна", phone: "+375 29 ***-**-67", source: "Mini App",
+      total: 310, prepaid: 93, deposit: 155, depState: "returned", hold: 0, status: "done", mine: true, checks: CHECK.map(function () { return true; }) });
+    list.push({ id: "m2", createdAt: Date.now() - 2 * 864e5, aptId: "eng22", from: t.dkey(t.addDays(t.today(), 9)), nights: 2, guests: 3, name: "Анна", phone: "+375 29 ***-**-67", source: "Mini App",
+      total: 2 * a2.wd, prepaid: Math.round(2 * a2.wd * 0.3), deposit: a2.wd, depState: "none", hold: 0, status: "confirmed", mine: true });
+    var a3 = c.apts[1];
+    list.push({ id: "m3", createdAt: Date.now() - 864e5, aptId: "kom14", from: t.dkey(t.today()), nights: 1, guests: 2, name: "Анна", phone: "+375 29 ***-**-67", source: "Mini App",
+      total: a3.wd, prepaid: Math.round(a3.wd * 0.3), deposit: a3.wd, depState: "none", hold: 0, status: "confirmed", mine: true });
+    db.put("stays", list);
+    db.put("inbox", [
+      { id: "n1", createdAt: Date.now() - 22 * 6e4, read: false, title: "Запрос из Instagram без ответа", ref: "s8", text: "Захарова 19, " + fmt.date(t.addDays(t.today(), 4)) + ", 2 ночи\nПавел, компания 8 человек\nЖдёт ответа 22 минуты" },
+      { id: "n2", createdAt: Date.now() - 3 * 3.6e6, read: true, title: "Предоплата получена", text: "Старовиленская 10, " + fmt.date(t.addDays(t.today(), 1)) + ", 3 ночи\nПредоплата 30% через bePaid, чек отправлен гостю" }
+    ]);
+    void a1;
+  }
+
+  /* hero: the building at night, one window per apartment, lit = free tonight */
+  function facade(apts) {
+    var rows = Math.ceil(apts.length / 3), H = 22 + rows * 34 + 16, o = "";
+    o += '<defs><linearGradient id="hf1" x2="0" y2="1"><stop offset="0" stop-color="#3a3122"/><stop offset="1" stop-color="#1c1810"/></linearGradient>' +
+      '<radialGradient id="hf2"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".6" stop-color="#f0b84f"/><stop offset="1" stop-color="#c98a2a"/></radialGradient>' +
+      '<radialGradient id="hf3"><stop offset="0" stop-color="#ffcf70" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient></defs>';
+    o += '<path d="M6 16h96v' + (H - 16) + 'H6z" fill="url(#hf1)"/><path d="M2 12h104v6H2z" fill="#4a3f2c"/><path d="M14 4h80v8H14z" fill="#2c261a"/>';
+    apts.forEach(function (a, i) {
+      var x = 14 + (i % 3) * 30, y = 26 + Math.floor(i / 3) * 34, lit = freeTonight(a);
+      if (lit) o += '<circle cx="' + (x + 10) + '" cy="' + (y + 13) + '" r="20" fill="url(#hf3)"/>';
+      o += '<path d="M' + x + " " + (y + 26) + "V" + (y + 8) + "a10 8 0 0 1 20 0V" + (y + 26) + 'z" fill="' + (lit ? "url(#hf2)" : "#0e0c08") + '" stroke="#6b5a3a" stroke-width="1.2"/>';
+      o += '<path d="M' + (x + 10) + " " + (y + 1) + "V" + (y + 26) + "M" + x + " " + (y + 14) + "h20" + '" stroke="' + (lit ? "#8a6326" : "#2a241a") + '" stroke-width="1.4"/>';
+      o += '<path d="M' + (x - 2) + " " + (y + 27) + 'h24v2.5h-24z" fill="#4a3f2c"/>';
+    });
+    o += '<path d="M46 ' + (H - 16) + "h16v16H46z" + '" fill="#0e0c08" stroke="#6b5a3a"/>';
+    return h("div", { class: "ha-facade", html: '<svg viewBox="0 0 108 ' + H + '" aria-hidden="true">' + o + "</svg>" });
+  }
+
+  /* ---------------- client: apartments ---------------- */
+  function scApts(p, st) {
+    st.f = st.f || "all";
+    var c = cfg(), tk = todayK();
+    var F = { all: function () { return true; }, two: function (a) { return a.cap <= 2; }, fam: function (a) { return a.cap >= 4; }, tonight: freeTonight };
+    var list = c.apts.filter(F[st.f]);
+    var freeN = c.apts.filter(freeTonight).length;
+    return h("div", null,
+      h("div", { class: "ha-hero" },
+        facade(c.apts),
+        h("div", { class: "ha-hero-top" }, h("div", { class: "ha-hero-k" }, "Nest Apartments, 15 лет в Минске"),
+          h("h1", null, "Сегодня свободно", h("b", null, freeN + " из " + c.apts.length), "квартир"),
+          h("div", { class: "ha-hero-lit" }, h("i"), "горит окно — квартира свободна")),
+        h("p", null, "Видны свободные даты каждой квартиры. Бронь сразу, без ожидания ответа, предоплата онлайн с чеком."),
+        h("div", { class: "ha-hero-row" }, h("span", null, icon("clock"), "заезд с 14:00"), h("span", null, icon("door"), "выезд до 12:00"), h("span", null, icon("key"), "заселение 24/7"))),
+      ui.section(null, ui.chips([{ id: "all", label: "Все" }, { id: "tonight", label: "Свободны сегодня" }, { id: "two", label: "Для двоих" }, { id: "fam", label: "От 4 гостей" }], st.f, function (v) { st.f = v; K.refresh(); })),
+      ui.section(null, list.length ? h("div", { class: "ha-list" }, list.map(function (a) {
+        var nf = freeTonight(a) ? null : nextFree(a, 1);
+        var strip = [];
+        for (var i = 0; i < 14; i++) strip.push(h("i", { class: busy(a.id, addK(tk, i)) ? "b" : "" }));
+        return h("button", { class: "ha-apt", onclick: function () { K.go("apt", { id: a.id }); } },
+          h("div", { class: "ha-apt-top" }, h("span", { class: "ha-rooms" }, a.rooms), h("span", { class: "ha-area" }, a.area + " м², до " + a.cap + " гостей")),
+          h("div", { class: "ha-apt-name" }, a.name),
+          h("div", { class: "ha-apt-meta" }, "м. " + a.metro + ", " + a.note.toLowerCase()),
+          h("div", { class: "ha-strip", "aria-hidden": "true" }, strip),
+          h("div", { class: "ha-apt-row" }, h("span", { class: "ha-price" }, "от " + fmt.money(a.wd), h("small", null, " / ночь")),
+            h("span", { class: "ha-when" + (nf ? "" : " ok") }, nf ? "свободно с " + fmt.date(nf) : "свободно сегодня")));
+      })) : ui.empty("Ничего не нашлось", "Снимите фильтр, чтобы увидеть все квартиры.")),
+      ui.section(null, null, { foot: "Полоска под адресом — ближайшие 14 ночей, тёмным отмечены занятые. Офис: " + OFFICE + ", ежедневно 10:00–22:00." })
+    );
+  }
+
+  function scApt(p, st) {
+    var a = apt(p.id), c = cfg();
+    if (!st.init) { st.init = true; st.guests = Math.min(2, a.cap); st.pet = false; st.from = nextFree(a, 2) || nextFree(a, 1); st.to = st.from && rangeFree(a.id, st.from, 2) ? addK(st.from, 2) : st.from ? addK(st.from, 1) : null; }
+    var n = st.to ? diff(st.from, st.to) : 0, q = n ? quote(a, st.from, n, st.pet) : null;
+    if (q) K.main.set("Дальше: контакты гостя", function () { K.go("guest", { id: a.id, from: st.from, nights: n, guests: st.guests, pet: st.pet }); });
+    return h("div", null,
+      ui.title(a.name, a.rooms + ", " + a.area + " м², " + a.beds + ". Метро «" + a.metro + "». " + a.note + "."),
+      ui.section("Цена за ночь", ui.summary([["Вс–чт", fmt.money(a.wd)], ["Пятница и суббота", fmt.money(a.we)], ["От 7 ночей", "скидка " + c.longPct + "%"]])),
+      ui.section("Даты: заезд и выезд", h("div", null, calendar(a, st),
+        h("div", { class: "ha-legend" }, h("span", { class: "l-pm" }, "занято с вечера"), h("span", { class: "l-am" }, "выезд утром, можно заехать в 14:00"))),
+        { foot: st.to ? fmt.dateLong(st.from) + " — " + fmt.dateLong(st.to) + ", " + fmt.n(n, NN) : "Отметьте день выезда" }),
+      ui.section("Гости", ui.group([
+        ui.item({ icon: "users", title: "Сколько гостей", sub: "Максимум " + a.cap, right: ui.stepper(st.guests, { min: 1, max: a.cap, onChange: function (v) { st.guests = v; K.refresh(); } }) }),
+        ui.check("С питомцем до 12 кг, +" + fmt.money(c.petFee), st.pet, function (v) { st.pet = v; K.refresh(); })
+      ])),
+      q ? ui.section("Расчёт", ui.summary([
+        ["Проживание", fmt.money(q.sum) + " за " + fmt.n(n, NN)], q.disc ? ["Скидка от 7 ночей", "−" + fmt.money(q.disc)] : null, st.pet ? ["Питомец", fmt.money(c.petFee)] : null,
+        ["Предоплата онлайн", fmt.money(q.prepay) + " (" + c.prepayPct + "%)"], ["Залог при заселении", fmt.money(q.deposit) + ", возвратный"]
+      ].filter(Boolean), ["Всего", fmt.money(q.total)]), { foot: "Бесплатная отмена не позднее чем за " + fmt.n(c.freeDays, ["день", "дня", "дней"]) + " до заезда. Вечеринки запрещены." }) : null
+    );
+  }
+
+  function scGuest(p, st) {
+    var a = apt(p.id), c = cfg(), q = quote(a, p.from, p.nights, p.pet);
+    if (!st.init) { st.init = true; st.name = K.user().name || ""; st.phone = ""; st.rules = false; }
+    K.main.set("Внести предоплату " + fmt.money(q.prepay), function () {
+      if (!st.name.trim() || !st.phone.trim()) { K.toast("Укажите имя и телефон"); K.haptic("error"); return; }
+      if (!st.rules) { K.toast("Отметьте согласие с правилами"); K.haptic("error"); return; }
+      if (!rangeFree(a.id, p.from, p.nights)) { K.toast("Эти даты только что заняли, выберите другие"); K.back(); return; }
+      K.pay({ amount: q.prepay, purpose: a.short + ", " + fmt.date(p.from) + ", " + fmt.n(p.nights, NN) }).then(function (res) {
+        if (!res.ok) return;
+        var b = db.add("stays", { aptId: a.id, from: p.from, nights: p.nights, guests: p.guests, pet: !!p.pet, name: st.name.trim(), phone: st.phone.trim(), source: "Mini App",
+          total: q.total, prepaid: q.prepay, deposit: q.deposit, depState: "none", hold: 0, status: "confirmed", mine: true, pay: res.method });
+        K.notify({ title: "Бронь с предоплатой", ref: b.id, text: a.name + "\n" + fmt.dateLong(p.from) + " — " + fmt.dateLong(outK(b)) + ", " + fmt.n(p.nights, NN) +
+          "\n" + b.name + ", " + fmt.n(p.guests, ["гость", "гостя", "гостей"]) + (p.pet ? ", с питомцем" : "") + ", " + b.phone + "\nПредоплата " + fmt.money(q.prepay) + (res.method === "erip" ? " через ЕРИП" : " через bePaid") + ", чек отправлен гостю" });
+        K.haptic("success"); K.go("done", { id: b.id });
+      });
+    });
+    return h("div", null,
+      ui.title("Контакты гостя", "Подтверждение и инструкция по заселению придут в этот чат."),
+      ui.section(null, ui.group([
+        ui.field({ label: "Имя и фамилия", value: st.name, onInput: function (v) { st.name = v; } }),
+        ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } })
+      ])),
+      h("div", { class: "pad", style: { marginTop: "8px" } }, h("button", { class: "btn ghost sm", onclick: function () {
+        K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } });
+      } }, icon("phone"), "Поделиться номером из Telegram")),
+      ui.section("Условия", ui.group([
+        ui.item({ icon: "card", title: "Предоплата " + c.prepayPct + "% онлайн", sub: "bePaid или ЕРИП, на счёт компании, чек придёт сразу" }),
+        ui.item({ icon: "calendar", title: "Отмена", sub: "За " + fmt.n(c.freeDays, ["день", "дня", "дней"]) + " и раньше вернём всю предоплату, позже она не возвращается" }),
+        ui.item({ icon: "shield", title: "Залог " + fmt.money(q.deposit), sub: "При заселении. Квартиру проверяем по чек-листу с фото, статус возврата будет в «Моих бронях»" })
+      ])),
+      ui.section(null, ui.group(ui.check("Согласен с правилами: без вечеринок, тишина после 23:00, не курить в квартире", st.rules, function (v) { st.rules = v; }), { plain: true })),
+      ui.section("Бронь", ui.summary([["Квартира", a.name], ["Заезд", fmt.dateLong(p.from) + ", с 14:00"], ["Выезд", fmt.dateLong(addK(p.from, p.nights)) + ", до 12:00"],
+        ["Гостей", p.guests], ["Сейчас", fmt.money(q.prepay)]], ["Всего за проживание", fmt.money(q.total)]))
+    );
+  }
+
+  function scDone(p) {
+    var b = db.get("stays", p.id), a = apt(b.aptId);
+    return h("div", null,
+      ui.success({ title: "Квартира ваша", text: "Предоплата " + fmt.money(b.prepaid) + " получена, чек отправлен. Отвечать «есть ли свободно» больше не нужно никому." }),
+      ui.summary([["Квартира", a.name], ["Заезд", fmt.dateLong(b.from) + ", с 14:00"], ["Выезд", fmt.dateLong(outK(b)) + ", до 12:00"], ["Остаток", fmt.money(b.total - b.prepaid) + " при заселении"]], ["Всего", fmt.money(b.total)]),
+      ui.notice("Инструкция по заселению с кодом от ключницы откроется в день заезда в " + cfg().instrHour + ":00 во вкладке «Мои брони»."),
+      ui.chatButton({ type: "stay", text: "Бронь: " + a.short + ", " + fmt.date(b.from) + ", " + fmt.n(b.nights, NN) + ", " + b.name }),
+      h("div", { class: "pad", style: { marginTop: "12px" } }, h("button", { class: "btn quiet block", onclick: function () { K.setTab("my"); } }, "Мои брони"))
+    );
+  }
+
+  /* ---------------- client: my stays ---------------- */
+  function scMy() {
+    var list = db.list("stays", function (b) { return b.mine; }).sort(function (a, b) { return b.from.localeCompare(a.from); });
+    return h("div", null,
+      ui.title("Мои брони"),
+      list.length ? ui.section(null, ui.group(list.map(function (b) {
+        return ui.item({ icon: "home", title: apt(b.aptId).name, sub: fmt.date(b.from) + " — " + fmt.date(outK(b)) + ", " + fmt.money(b.total), right: status(b.status), onClick: function () { K.go("stay", { id: b.id }); } });
+      }))) : ui.empty("Броней пока нет", "Выберите квартиру и даты во вкладке «Квартиры».")
+    );
+  }
+  function depositTrack(b) {
+    var steps = [["Внесён при заселении", b.depState !== "none"], ["Проверка квартиры по чек-листу", b.status === "checkout" || b.status === "done"],
+      [b.depState === "partial" ? "Возвращено " + fmt.money(b.deposit - b.hold) + ", удержано " + fmt.money(b.hold) : "Возвращён " + fmt.money(b.deposit), b.status === "done"]];
+    return h("div", { class: "ha-dep" }, steps.map(function (s) { return h("div", { class: s[1] ? "on" : "" }, h("i"), h("span", null, s[0])); }),
+      b.hold ? h("p", null, "Причина: " + b.holdReason) : null);
+  }
+  function scStay(p) {
+    var b = db.get("stays", p.id), a = apt(b.aptId), c = cfg(), tk = todayK();
+    var upcoming = b.status === "confirmed" || b.status === "pending" || b.status === "new";
+    var open = (b.from < tk || (b.from === tk && new Date().getHours() >= c.instrHour)) && b.status !== "done" && b.status !== "cancelled";
+    var acts = [];
+    if ((upcoming || b.status === "living") && rangeFree(b.aptId, outK(b), 1, b.id)) acts.push(ui.item({ icon: "plus", title: "Продлить на ночь", sub: "Квартира свободна, +" + fmt.money(night(a, outK(b))), onClick: function () {
+      K.confirm({ title: "Продлить на ночь?", text: "Выезд " + fmt.dateLong(addK(outK(b), 1)) + " до 12:00. Доплата " + fmt.money(night(a, outK(b))) + ".", ok: "Продлить" }).then(function (y) {
+        if (!y) return; db.update("stays", b.id, { nights: b.nights + 1, total: b.total + night(a, outK(b)) });
+        K.notify({ title: "Продление", ref: b.id, text: a.short + ": " + b.name + " продлил до " + fmt.date(addK(outK(b), 1)) }); K.toast("Продлено"); K.refresh();
+      });
+    } }));
+    if (b.status === "living") acts.push(ui.item({ icon: "clock", title: "Попросить поздний выезд", sub: "Администратор ответит в чате", onClick: function () {
+      K.notify({ title: "Запрос позднего выезда", ref: b.id, text: a.short + ", " + b.name + "\nПросит выезд до 14:00 " + fmt.date(outK(b)) }); K.toast("Запрос отправлен");
+    } }));
+    if (upcoming) {
+      var r = refundInfo(b);
+      acts.push(ui.item({ icon: "x", title: "Отменить бронь", sub: r.text, onClick: function () {
+        K.confirm({ title: "Отменить бронь?", text: r.text + ".", ok: "Отменить бронь", danger: true }).then(function (y) {
+          if (!y) return; db.update("stays", b.id, { status: "cancelled", refund: r.amount });
+          K.notify({ title: "Отмена брони", ref: b.id, text: a.short + ", " + fmt.date(b.from) + "\n" + b.name + " отменил бронь за " + fmt.n(diff(tk, b.from), ["день", "дня", "дней"]) + "\n" + (r.amount ? "Вернуть " + fmt.money(r.amount) : "Предоплата остаётся у вас") });
+          K.toast("Бронь отменена"); K.refresh();
+        });
+      } }));
+    }
+    if (b.status === "done") acts.push(ui.item({ icon: "home", title: "Забронировать снова", onClick: function () { K.go("apt", { id: a.id }); } }));
+    return h("div", null,
+      ui.title(a.name, fmt.dateLong(b.from) + " — " + fmt.dateLong(outK(b))),
+      ui.section(null, ui.summary([["Статус", status(b.status)], ["Гостей", b.guests], ["Предоплата", b.prepaid ? fmt.money(b.prepaid) + ", чек на почте" : "нет"], ["Остаток", fmt.money(b.total - b.prepaid)]].concat(b.refund ? [["Возврат", fmt.money(b.refund)]] : []), ["Всего", fmt.money(b.total)])),
+      b.status !== "cancelled" && b.status !== "done" ? ui.section("Заселение", open ? h("div", { class: "ha-instr" },
+        h("div", null, h("span", null, "Адрес"), h("b", null, a.addr)),
+        h("div", null, h("span", null, "Ключница у двери"), h("b", { class: "code" }, "4 7 1 8")),
+        h("div", null, h("span", null, "Wi-Fi"), h("b", null, "Nest_" + a.id, h("small", null, " пароль nestguest"))),
+        h("div", null, h("span", null, "Заезд и выезд"), h("b", null, "с 14:00, до 12:00")),
+        h("p", null, "Ранний заезд согласуйте в чате. Если что-то не так, пишите сюда: администратор на связи 24/7."))
+        : ui.group(ui.item({ icon: "key", title: "Инструкция откроется " + (b.from === tk ? "сегодня" : fmt.date(b.from)) + " в " + c.instrHour + ":00", sub: "Адрес, подъезд, код ключницы, Wi-Fi. Звонить никуда не нужно" }))) : null,
+      b.status !== "cancelled" ? ui.section("Залог " + fmt.money(b.deposit), depositTrack(b), { foot: b.status === "done" ? "Квартиру проверили по чек-листу с фото, итог выше." : "После выезда проверяем квартиру по чек-листу с фото и возвращаем залог в тот же день." }) : null,
+      acts.length ? ui.section("Действия", ui.group(acts)) : null,
+      ui.section("Связь", ui.group(ui.item({ icon: "message", title: "Написать администратору", sub: "Ответ в этом чате", onClick: function () { K.toast("Откроется чат с администратором"); } })))
+    );
+  }
+
+  function scRules() {
+    var c = cfg();
+    return h("div", null,
+      ui.title("Правила", "Коротко и заранее, чтобы не было сюрпризов при заселении и выезде."),
+      ui.section("Заезд и выезд", ui.group([
+        ui.item({ icon: "clock", title: "Заезд с 14:00, выезд до 12:00", sub: "Ранний заезд и поздний выезд по согласованию, оплачиваются отдельно" }),
+        ui.item({ icon: "key", title: "Заселение 24/7", sub: "Код ключницы и инструкция приходят в день заезда в " + c.instrHour + ":00" }),
+        ui.item({ icon: "pin", title: "Офис", sub: OFFICE + ", ежедневно 10:00–22:00" })
+      ])),
+      ui.section("Оплата и отмена", ui.group([
+        ui.item({ icon: "card", title: "Предоплата " + c.prepayPct + "%", sub: "Онлайн через bePaid или ЕРИП, на счёт компании, с чеком" }),
+        ui.item({ icon: "calendar", title: "Отмена за " + fmt.n(c.freeDays, ["день", "дня", "дней"]) + " и раньше", sub: "Предоплата возвращается полностью" }),
+        ui.item({ icon: "x", title: "Отмена позже", sub: "Предоплата не возвращается: квартира уже не достанется другим гостям" })
+      ])),
+      ui.section("Залог", ui.group([
+        ui.item({ icon: "shield", title: "Залог равен цене одной ночи", sub: "Вносится при заселении" }),
+        ui.item({ icon: "check", title: "Проверка по чек-листу", sub: CHECK.join(", ").toLowerCase() }),
+        ui.item({ icon: "camera", title: "Удержание только с фото", sub: "Сумму и причину увидите в приложении, остаток вернём в тот же день" })
+      ])),
+      ui.section("В квартирах", ui.group([
+        ui.item({ icon: "paw", title: "Питомцы до 12 кг", sub: "+" + fmt.money(c.petFee) + " за проживание" }),
+        ui.item({ icon: "users", title: "Без вечеринок и мероприятий", sub: "Число гостей как в брони" })
+      ]))
+    );
+  }
+
+  /* ---------------- owner ---------------- */
+  function dayStats(k) {
+    var c = cfg(), occ = c.apts.filter(function (a) { return busy(a.id, k); }).length;
+    var all = db.list("stays", function (b) { return live(b) && b.status !== "new" && b.status !== "pending"; });
+    var rev = 0; all.forEach(function (b) { if (b.from <= k && k < outK(b)) rev += Math.round(b.total / b.nights); });
+    return { occ: occ, total: c.apts.length, rev: rev,
+      ins: db.list("stays", function (b) { return live(b) && b.from === k; }), outs: db.list("stays", function (b) { return live(b) && outK(b) === k; }) };
+  }
+  /* owner: what the showcase brought this week (bookings via the bot, share, the pain it removes) */
+  function effect(list, unit, sub) {
+    var wk = list.filter(function (b) { return b.createdAt > Date.now() - 6048e5; }), bot = wk.filter(function (b) { return b.source === "Mini App"; });
+    var pct = wk.length ? Math.round(bot.length / wk.length * 100) : 0;
+    return h("div", { class: "fx-eff" }, h("span", null, "Принесла витрина за 7 дней"),
+      h("b", null, fmt.n(bot.length, unit) + " без звонков"),
+      h("i", { class: "fx-bar" }, h("i", { style: { width: pct + "%" } })),
+      h("span", null, pct + "% всех заявок. " + sub(bot)));
+  }
+  function night(b) { var hr = new Date(b.createdAt).getHours(); return hr >= 21 || hr < 9; }
+  function scToday(p, st) {
+    st.date = st.date || todayK();
+    var k = st.date, s = dayStats(k), c = cfg();
+    var keys = [], cols = [];
+    for (var i = 0; i < 14; i++) { var kk = addK(k, i); keys.push(kk); cols.push(String(K.parseKey(kk).getDate())); }
+    var rows = c.apts.map(function (a) {
+      return { label: a.short, cells: keys.map(function (kk) {
+        var r = db.list("stays", function (b) { return b.aptId === a.id && live(b) && b.from <= kk && kk < outK(b); })[0];
+        return r ? (r.status === "new" || r.status === "pending" ? "h" : "b") : "";
+      }) };
+    });
+    var week = [];
+    for (var j = -6; j <= 0; j++) { var wk = addK(todayK(), j); week.push({ label: "пн вт ср чт пт сб вс".split(" ")[(K.parseKey(wk).getDay() + 6) % 7], value: dayStats(wk).rev, dim: j < 0 }); }
+    var waiting = db.list("stays", function (b) { return b.status === "new"; });
+    var deps = db.list("stays", function (b) { return b.status === "checkout"; });
+    var moves = s.outs.map(function (b) { return { b: b, t: "out" }; }).concat(s.ins.map(function (b) { return { b: b, t: "in" }; }));
+    return h("div", null,
+      ui.title(k === todayK() ? "Сегодня" : fmt.dateLong(k), "Шахматка, заезды, выезды и залоги"),
+      ui.days({ value: k, count: 10, from: K.addDays(K.today(), -2), onPick: function (v) { st.date = v; K.refresh(); } }),
+      effect(db.list("stays"), ["бронь", "брони", "броней"], function (l) { return "Гости сами видят свободные даты и платят онлайн с чеком, без «есть свободно?» в мессенджерах."; }),
+      ui.section(null, ui.kpis([
+        { label: "Занято квартир", value: s.occ + " из " + s.total }, { label: "Заезды и выезды", value: s.ins.length + " и " + s.outs.length },
+        { label: "Выручка за ночь", value: fmt.money(s.rev) }, { label: "Залоги к проверке", value: deps.length }
+      ])),
+      waiting.length ? h("div", { class: "pad", style: { marginTop: "12px" } }, h("button", { class: "btn ghost block", onclick: function () { K.setTab("list"); } },
+        icon("bell"), fmt.n(waiting.length, ["запрос ждёт", "запроса ждут", "запросов ждут"]) + " ответа, дольше всех " + mins(Math.max.apply(null, waiting.map(function (b) { return b.waitMin || 1; }))))) : null,
+      ui.section("Шахматка на 14 ночей", ui.occ({ cols: cols, rows: rows }), { foot: "Серым отмечены оплаченные ночи, жёлтым те, что ждут ответа или предоплаты. Брони из Mini App встают сюда сами." }),
+      ui.section("Заезды и выезды", moves.length ? ui.group(moves.map(function (m) {
+        var a = apt(m.b.aptId);
+        return ui.item({ icon: m.t === "in" ? "key" : "door", title: a.short, sub: (m.t === "in" ? "Заезд с 14:00, " : "Выезд до 12:00, ") + m.b.name + (m.t === "out" ? ", залог " + fmt.money(m.b.deposit) : ", остаток " + fmt.money(m.b.total - m.b.prepaid)),
+          right: status(m.b.status), onClick: function () { K.go("ostay", { id: m.b.id }); } });
+      })) : ui.empty("Заездов и выездов нет", "Свободный день для уборки и мелкого ремонта.")),
+      ui.section("Выручка за 7 дней", ui.bars(week, { foot: ["Всего", fmt.money(week.reduce(function (a, b) { return a + b.value; }, 0))] }))
+    );
+  }
+  function scList(p, st) {
+    st.f = st.f || "new";
+    var F = { new: ["new", "pending"], soon: ["confirmed"], living: ["living"], dep: ["checkout"], done: ["done"], cancelled: ["cancelled"] };
+    var list = db.list("stays", function (b) { return F[st.f].indexOf(b.status) >= 0; }).sort(function (a, b) { return a.from.localeCompare(b.from); });
+    if (st.f === "done") list.reverse();
+    return h("div", null,
+      ui.title("Брони"),
+      ui.chips([{ id: "new", label: "Ждут ответа" }, { id: "soon", label: "Предстоящие" }, { id: "living", label: "Проживают" }, { id: "dep", label: "Залоги" }, { id: "done", label: "Завершённые" }, { id: "cancelled", label: "Отмены" }], st.f, function (v) { st.f = v; K.refresh(); }),
+      ui.section(null, list.length ? ui.group(list.map(function (b) {
+        return ui.item({ icon: "home", title: b.name + ", " + apt(b.aptId).short, sub: fmt.date(b.from) + ", " + fmt.n(b.nights, NN) + ", " + fmt.money(b.total) + ", " + b.source + (b.status === "new" && b.waitMin ? ", ждёт " + mins(b.waitMin) : ""), right: status(b.status),
+          onClick: function () { K.go("ostay", { id: b.id }); } });
+      })) : ui.empty("Здесь пусто", st.f === "new" ? "Все запросы обработаны." : ""))
+    );
+  }
+  function scOStay(p, st) {
+    var b = db.get("stays", p.id), a = apt(b.aptId), c = cfg();
+    if (!st.init) { st.init = true; st.checks = b.checks || CHECK.map(function () { return true; }); st.hold = 40; st.reason = "Прожжённое полотенце"; }
+    function set(patch, msg, note) { db.update("stays", b.id, patch); if (note) K.notify(note); K.haptic("success"); K.toast(msg); K.refresh(); }
+    var acts = [], preview = null, extra = null;
+    if (b.status === "new") {
+      acts.push(ui.item({ icon: "send", title: "Отправить ссылку на предоплату", sub: fmt.money(Math.round(b.total * c.prepayPct / 100)) + ", bePaid или ЕРИП, с чеком", onClick: function () { set({ status: "pending", waitMin: 0 }, "Ссылка отправлена гостю"); } }));
+      acts.push(ui.item({ icon: "x", title: "Отказать: даты заняты", onClick: function () { set({ status: "cancelled" }, "Гость получил отказ и ссылку на свободные квартиры"); } }));
+      preview = "Здравствуйте! " + a.name + " свободна " + fmt.date(b.from) + " — " + fmt.date(outK(b)) + ".\nПредоплата " + c.prepayPct + "%: " + fmt.money(Math.round(b.total * c.prepayPct / 100)) + " онлайн, чек придёт сразу.\nБронь держим 2 часа.";
+    }
+    if (b.status === "pending") {
+      acts.push(ui.item({ icon: "check", title: "Отметить предоплату полученной", sub: "Если гость оплатил по ЕРИП", onClick: function () { set({ status: "confirmed", prepaid: Math.round(b.total * c.prepayPct / 100) }, "Бронь подтверждена"); } }));
+      preview = "Напоминаем о предоплате " + fmt.money(Math.round(b.total * c.prepayPct / 100)) + " за " + a.short + ", " + fmt.date(b.from) + ".\nБез неё даты освободятся через час.";
+    }
+    if (b.status === "confirmed") {
+      acts.push(ui.item({ icon: "key", title: "Гость заселился", sub: "Залог " + fmt.money(b.deposit) + " получен", onClick: function () { set({ status: "living", depState: "held" }, "Заселение отмечено"); } }));
+      preview = "Инструкция по заселению 🔑\n" + a.name + "\nКод ключницы: 4718\nWi-Fi: Nest_" + a.id + "\nЗаезд с 14:00, выезд до 12:00.";
+    }
+    if (b.status === "living") acts.push(ui.item({ icon: "door", title: "Гость выехал", sub: "Перейти к проверке квартиры и залогу", onClick: function () { set({ status: "checkout" }, "Проверьте квартиру по чек-листу"); } }));
+    if (b.status === "checkout") {
+      var allOk = st.checks.every(Boolean);
+      extra = ui.section("Чек-лист выезда", h("div", null, ui.group(CHECK.map(function (t, i) { return ui.check(t, st.checks[i], function (v) { st.checks[i] = v; K.refresh(); }); }), { plain: true }),
+        h("div", { class: "ha-phs" }, [1, 2, 3].map(function (n) { return h("div", null, icon("camera"), "фото " + n); }))), { foot: "Фото и отметки увидит гость, это снимает споры о залоге." });
+      if (allOk) acts.push(ui.item({ icon: "check", title: "Вернуть залог полностью", sub: fmt.money(b.deposit) + " гостю", onClick: function () {
+        set({ status: "done", depState: "returned", checks: st.checks }, "Залог возвращён", { title: "Залог возвращён", ref: b.id, text: a.short + ", " + b.name + "\n" + fmt.money(b.deposit) + " возвращены, чек-лист без замечаний" });
+      } }));
+      else {
+        acts.push(h("div", { class: "item" }, h("span", { class: "ico" }, icon("shield")), h("span", { class: "body" }, h("div", { class: "title" }, "Удержать из залога"), h("div", { class: "sub" }, "Остаток вернётся гостю")),
+          ui.stepper(st.hold, { min: 5, max: b.deposit, step: 5, format: function (v) { return v + " BYN"; }, onChange: function (v) { st.hold = v; K.refresh(); } })));
+        acts.push(ui.field({ label: "Причина для гостя", value: st.reason, onInput: function (v) { st.reason = v; } }));
+        acts.push(ui.item({ icon: "check", title: "Удержать " + fmt.money(st.hold) + ", вернуть " + fmt.money(b.deposit - st.hold), onClick: function () {
+          set({ status: "done", depState: "partial", hold: st.hold, holdReason: st.reason + ", фото в чате", checks: st.checks }, "Гость получил расчёт с фото");
+        } }));
+      }
+      preview = allOk ? "Спасибо, что выбрали Nest Apartments!\nКвартиру проверили, всё в порядке.\nЗалог " + fmt.money(b.deposit) + " вернули." : "Квартиру проверили по чек-листу.\nУдержано " + fmt.money(st.hold) + ": " + st.reason.toLowerCase() + " (фото ниже).\nВозвращено " + fmt.money(b.deposit - st.hold) + ".";
+    }
+    acts.push(ui.item({ icon: "message", title: "Написать гостю", sub: b.phone, onClick: function () { K.toast("Откроется чат с гостем в Telegram"); } }));
+    return h("div", null,
+      ui.title(b.name, a.name),
+      ui.section(null, ui.summary([["Статус", status(b.status)], ["Даты", fmt.date(b.from) + " — " + fmt.date(outK(b)) + ", " + fmt.n(b.nights, NN)], ["Гостей", b.guests + (b.pet ? ", с питомцем" : "")],
+        ["Телефон", b.phone], ["Источник", b.source], ["Предоплата", b.prepaid ? fmt.money(b.prepaid) + ", на счёт" : "нет"],
+        ["Залог", b.depState === "none" ? fmt.money(b.deposit) + " при заселении" : b.depState === "held" ? fmt.money(b.deposit) + " у вас" : b.depState === "partial" ? "удержано " + fmt.money(b.hold) : "возвращён"]].concat(b.refund !== undefined && b.status === "cancelled" ? [["Возврат гостю", fmt.money(b.refund || 0)]] : []), ["Всего", fmt.money(b.total)])),
+      extra,
+      ui.section("Действия", ui.group(acts)),
+      preview ? ui.section("Гость получит", ui.tgMessage({ text: preview, actions: b.status === "new" ? ["Оплатить", "Другие даты"] : b.status === "confirmed" ? ["Как пройти", "Написать"] : ["Мои брони"] })) : null
+    );
+  }
+  function scInbox() {
+    var list = db.list("inbox");
+    setTimeout(function () { var ch = false; db.put("inbox", list.map(function (m) { if (!m.read) ch = true; return Object.assign({}, m, { read: true }); })); if (ch) { var t = document.querySelector(".tabbar .badge"); if (t) t.remove(); } }, 600);
+    return h("div", null,
+      ui.title("Уведомления", "Брони с предоплатой приходят готовыми, запросы из мессенджеров с таймером ожидания."),
+      list.length ? list.map(function (m) {
+        return h("div", { style: { marginTop: "12px" } }, ui.tgMessage({ text: (m.read ? "" : "🔔 ") + m.title + "\n" + m.text, time: fmt.ago(m.createdAt), actions: m.ref ? ["Открыть", "Позвонить"] : null }));
+      }) : ui.empty("Уведомлений нет", "Сделайте тестовую бронь в режиме «Клиент».")
+    );
+  }
+  function scSettings() {
+    var c = cfg();
+    function upd(fn) { var n = JSON.parse(JSON.stringify(cfg())); fn(n); saveCfg(n); K.refresh(); }
+    return h("div", null,
+      ui.title("Настройки", "Изменения сразу видят гости в режиме «Клиент»."),
+      ui.section("Цена за ночь: вс–чт и пт–сб", ui.group(c.apts.map(function (a, i) {
+        return h("div", { class: "item" }, h("span", { class: "body" }, h("div", { class: "title" }, a.short), h("div", { class: "sub" }, a.rooms + ", до " + a.cap + " гостей")),
+          h("div", { class: "ha-steps" },
+            ui.stepper(a.wd, { min: 40, max: 900, step: 5, onChange: function (v) { upd(function (n) { n.apts[i].wd = v; }); } }),
+            ui.stepper(a.we, { min: 40, max: 900, step: 5, onChange: function (v) { upd(function (n) { n.apts[i].we = v; }); } })));
+      })), { foot: "BYN за ночь. Верхний счётчик — воскресенье–четверг, нижний — пятница и суббота." }),
+      ui.section("Оплата и отмена", ui.group([
+        ui.item({ icon: "card", title: "Предоплата", right: ui.stepper(c.prepayPct, { min: 0, max: 100, step: 10, format: function (v) { return v + "%"; }, onChange: function (v) { upd(function (n) { n.prepayPct = v; }); } }) }),
+        ui.item({ icon: "calendar", title: "Бесплатная отмена", sub: "Дней до заезда", right: ui.stepper(c.freeDays, { min: 0, max: 14, onChange: function (v) { upd(function (n) { n.freeDays = v; }); } }) }),
+        ui.item({ icon: "tag", title: "Скидка от 7 ночей", right: ui.stepper(c.longPct, { min: 0, max: 30, format: function (v) { return v + "%"; }, onChange: function (v) { upd(function (n) { n.longPct = v; }); } }) }),
+        ui.item({ icon: "paw", title: "Доплата за питомца", right: ui.stepper(c.petFee, { min: 0, max: 100, step: 5, format: function (v) { return v + " BYN"; }, onChange: function (v) { upd(function (n) { n.petFee = v; }); } }) }),
+        ui.item({ icon: "key", title: "Инструкция гостю", sub: "Во сколько открыть в день заезда", right: ui.stepper(c.instrHour, { min: 8, max: 15, format: function (v) { return v + ":00"; }, onChange: function (v) { upd(function (n) { n.instrHour = v; }); } }) })
+      ])),
+      ui.section("Рассылка гостям", ui.group(ui.item({ icon: "send", title: "Написать всем гостям", sub: "Например, о свободных датах на выходные", onClick: function () {
+        var txt = "На эти выходные свободны студии на Интернациональной и Комсомольской. Бронь в приложении за минуту, предоплата онлайн.";
+        K.sheet.open({ title: "Рассылка", text: "Получат гости, которые бронировали через бота.", body: ui.group(ui.field({ label: "Сообщение", multiline: true, value: txt, onInput: function (v) { txt = v; } })),
+          actions: [{ label: "Отправить 610 гостям", onClick: function () { K.haptic("success"); K.toast("Рассылка отправлена 610 гостям"); } }] });
+      } })))
+    );
+  }
+
+  K.start({
+    id: "nest",
+    name: "Nest Apartments",
+    seed: seed,
+    client: {
+      tabs: [{ id: "apts", label: "Квартиры", icon: "home" }, { id: "my", label: "Мои брони", icon: "key" }, { id: "rules", label: "Правила", icon: "book" }],
+      screens: { apts: scApts, apt: scApt, guest: scGuest, done: scDone, my: scMy, stay: scStay, rules: scRules }
+    },
+    owner: {
+      tabs: [{ id: "today", label: "Сводка", icon: "chart" }, { id: "list", label: "Брони", icon: "list" }, { id: "inbox", label: "Уведомления", icon: "bell", badge: "inbox" }, { id: "settings", label: "Настройки", icon: "settings" }],
+      screens: { today: scToday, list: scList, ostay: scOStay, inbox: scInbox, settings: scSettings }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

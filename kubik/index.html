@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Таверна «Кубик» — игротека и бронь столов</title>
+<meta name="theme-color" content="#3b1f17">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ruslan+Display&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Showcase kit — shared base for Telegram Mini App showcases.
+   Surfaces follow the Telegram theme; identity comes from --brand,
+   --brand-ink, --font-display set per app. */
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --bg2: var(--tg-theme-secondary-bg-color, #f1f2f5);
+  --section: var(--tg-theme-section-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #15171a);
+  --hint: var(--tg-theme-hint-color, #8a8f98);
+  --subtle: var(--tg-theme-subtitle-text-color, #6c717a);
+  --link: var(--tg-theme-link-color, #2a7bd6);
+  --section-head: var(--tg-theme-section-header-text-color, #6c717a);
+  --danger: var(--tg-theme-destructive-text-color, #d9483b);
+  --sep: color-mix(in srgb, var(--text) 9%, transparent);
+  --ok: #2f9e5b;
+  --wait: #c98a12;
+  --brand: #3d5afe;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 13%, var(--section));
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --pad: 16px;
+  --tabbar-h: 0px;
+  --mainbtn-h: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --bg: #17181b;
+    --bg2: #0f1012;
+    --section: #1f2125;
+    --text: #eef0f3;
+    --hint: #8b9099;
+    --subtle: #a3a8b1;
+    --link: #6aa9ff;
+    --section-head: #8b9099;
+    color-scheme: dark;
+  }
+}
+:root.tg-dark { color-scheme: dark; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg2);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+  font-variant-numeric: lining-nums;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar & role switch ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad);
+  background: color-mix(in srgb, var(--bg2) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.topbar .brandmark {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.role {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--section); border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.role button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--subtle);
+}
+.role button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.demo-tag {
+  font-size: 11px; font-weight: 600; color: var(--hint);
+  padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sep);
+}
+
+/* ---------- screen scaffolding ---------- */
+.screen { padding: 4px 0 8px; animation: kit-in .22s ease-out; }
+@keyframes kit-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em;
+  margin: 8px var(--pad) 4px;
+}
+.screen-sub { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.pad { padding: 0 var(--pad); }
+.stack > * + * { margin-top: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--subtle); }
+.hint { color: var(--hint); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 650; }
+.right { text-align: right; }
+
+/* ---------- sections & rows (Telegram-like grouped lists) ---------- */
+.section { margin: 18px 0 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 calc(var(--pad) + 4px) 6px;
+  color: var(--section-head); font-size: 13px; font-weight: 600;
+}
+.section-head a, .section-head button { color: var(--link); background: none; border: 0; font-size: 13px; font-weight: 600; padding: 0; }
+.group {
+  margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m);
+  overflow: hidden;
+}
+.section-foot { padding: 6px calc(var(--pad) + 4px) 0; color: var(--hint); font-size: 13px; }
+.item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; min-height: 48px;
+  background: none; border: 0; text-align: left;
+  position: relative;
+}
+.item + .item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  border-top: 1px solid var(--sep);
+}
+.group.plain .item + .item::before { left: 14px; }
+button.item:active { background: var(--sep); }
+.item .ico {
+  width: 28px; height: 28px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.item .ico svg { width: 17px; height: 17px; }
+.item .body { flex: 1; min-width: 0; }
+.item .title { font-weight: 550; }
+.item .sub { color: var(--subtle); font-size: 13px; margin-top: 1px; }
+.item .val { color: var(--subtle); font-size: 14px; white-space: nowrap; }
+.item .chev { color: var(--hint); width: 16px; height: 16px; flex: none; }
+
+/* ---------- pills, chips, segmented ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--sep); color: var(--subtle); white-space: nowrap;
+}
+.pill.new { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 18%, transparent); color: var(--wait); }
+.pill.cancel { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 4px; scrollbar-width: none; scroll-padding-inline: var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--section); color: var(--text); font-size: 14px; font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+.seg { display: flex; margin: 0 var(--pad); padding: 3px; background: var(--sep); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--subtle); }
+.seg button[aria-pressed="true"] { background: var(--section); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ---------- date strip & slots ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--pad) 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: none; width: 54px; padding: 8px 0 9px; border: 0; border-radius: var(--r-m);
+  background: var(--section); text-align: center; scroll-snap-align: start;
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.day .dw { font-size: 12px; color: var(--hint); font-weight: 600; }
+.day .dw.tdy { font-size: 10.5px; letter-spacing: -.01em; }
+.day .dn { font-size: 19px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.day .dm { font-size: 11px; color: var(--hint); }
+.day.off { opacity: .45; }
+.day[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dm { color: inherit; opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; padding: 0 var(--pad); }
+.slot {
+  border: 0; padding: 10px 0; border-radius: 10px; background: var(--section);
+  font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--sep);
+}
+.slot[disabled] { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+.slot[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+
+/* ---------- forms ---------- */
+.field { display: block; padding: 10px 14px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
+.field span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; margin-bottom: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0; background: transparent; padding: 2px 0; outline: none; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; margin: 1px 0 0; }
+
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--sep); border-radius: 999px; padding: 3px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--section); font-size: 18px; font-weight: 600; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--r-m); padding: 12px 16px; font-weight: 650; font-size: 15px;
+  background: var(--brand); color: var(--brand-ink);
+}
+.btn.block { width: 100%; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.ghost { background: var(--brand-soft); color: var(--brand); }
+.btn.quiet { background: var(--section); color: var(--text); box-shadow: inset 0 0 0 1px var(--sep); }
+.btn.danger { background: color-mix(in srgb, var(--danger) 12%, var(--section)); color: var(--danger); }
+.btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+.btn[disabled] { opacity: .45; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+
+/* fallback main button (outside Telegram) */
+.mainbtn {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 30;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.mainbtn .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; padding: 15px; font-size: 16px; }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--section) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--sep);
+}
+.tabbar-in { display: flex; width: 100%; max-width: 560px; }
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 4px 0 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 600; color: var(--hint); position: relative;
+}
+.tabbar button svg { width: 23px; height: 23px; }
+.tabbar button[aria-current="page"] { color: var(--brand); }
+.tabbar .badge {
+  position: absolute; top: 0; left: 50%; margin-left: 6px;
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; line-height: 17px;
+}
+
+/* ---------- owner widgets ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 var(--pad); }
+.kpi { background: var(--section); border-radius: var(--r-m); padding: 12px 14px; }
+.kpi .k-label { font-size: 13px; color: var(--subtle); }
+.kpi .k-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+.kpi .k-delta.down { color: var(--danger); }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 14px 0; }
+.bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.bars .bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 3px; }
+.bars .bar.dim i { background: color-mix(in srgb, var(--brand) 35%, var(--section)); }
+.bars .bar b { font-size: 11px; font-weight: 600; color: var(--hint); }
+.bars-foot { display: flex; justify-content: space-between; padding: 8px 14px 12px; font-size: 13px; color: var(--subtle); }
+
+/* occupancy grid: rows = resources, columns = hours */
+.occ { overflow-x: auto; padding: 0 var(--pad); scrollbar-width: thin; }
+.occ table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.occ th { font-weight: 600; color: var(--hint); text-align: left; padding: 0 6px 0 0; white-space: nowrap; }
+.occ thead th { text-align: center; padding: 0; font-variant-numeric: tabular-nums; }
+.occ td { width: 30px; height: 30px; border-radius: 6px; background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); }
+.occ td.b { background: var(--brand); box-shadow: none; }
+.occ td.h { background: color-mix(in srgb, var(--wait) 55%, var(--section)); box-shadow: none; }
+.occ td.x { background: repeating-linear-gradient(45deg, var(--sep) 0 3px, transparent 3px 7px); }
+
+/* chat-notification preview (what the owner receives in Telegram) */
+.tgmsg {
+  margin: 0 var(--pad); padding: 10px 12px 8px; border-radius: 16px 16px 16px 4px;
+  background: var(--section); box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  font-size: 14px; white-space: pre-line; max-width: 92%;
+}
+.tgmsg .from { font-weight: 700; color: var(--link); font-size: 13px; margin-bottom: 2px; }
+.tgmsg .meta { text-align: right; font-size: 11px; color: var(--hint); margin-top: 2px; }
+.tgmsg-actions { display: flex; gap: 4px; margin: 4px var(--pad) 0; max-width: 92%; }
+.tgmsg-actions span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--section) 70%, var(--bg2)); color: var(--link); }
+
+/* ---------- sheet, toast, empty ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.38); animation: kit-fade .18s ease-out; }
+@keyframes kit-fade { from { opacity: 0; } }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-width: 560px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px 18px 0 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  animation: kit-up .24s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes kit-up { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 0 auto 8px; }
+.sheet h3 { font-family: var(--font-display); font-size: 20px; margin: 4px var(--pad) 4px; letter-spacing: -0.01em; }
+.sheet .sheet-text { margin: 0 var(--pad) 12px; color: var(--subtle); }
+.sheet .sheet-actions { display: grid; gap: 8px; padding: 14px var(--pad) 0; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--mainbtn-h) + 18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 70; max-width: calc(100% - 32px);
+  background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  animation: kit-up .2s ease-out;
+}
+.empty { text-align: center; padding: 28px var(--pad); color: var(--subtle); }
+.empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+.success { text-align: center; padding: 26px var(--pad) 8px; }
+.success .mark {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok);
+  animation: kit-pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes kit-pop { from { transform: scale(.6); opacity: 0; } }
+.success .mark svg { width: 32px; height: 32px; }
+.success h2 { font-family: var(--font-display); font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+
+.summary { margin: 0 var(--pad); background: var(--section); border-radius: var(--r-m); padding: 4px 14px; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; }
+.summary div + div { border-top: 1px solid var(--sep); }
+.summary div span:first-child { color: var(--subtle); }
+.summary div span:last-child { text-align: right; font-weight: 550; }
+.summary .total span { font-weight: 700 !important; font-size: 16px; color: var(--text) !important; }
+
+.notice {
+  margin: 12px var(--pad) 0; padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--brand-soft); color: var(--text); font-size: 13px;
+}
+.demo-foot { text-align: center; color: var(--hint); font-size: 12px; padding: 22px var(--pad) 0; }
+.demo-foot button { background: none; border: 0; color: var(--link); font-size: 12px; padding: 4px; }
+
+/* ---- app ---- */
+:root {
+  --brand: #5a2a1e;
+  --brand-ink: #ffd45e;
+  --gold: #f2c14e;
+  --tav: #2a130d;
+  --font-display: "Ruslan Display", "Golos Text", serif;
+  --brand-soft: color-mix(in srgb, #f2c14e 26%, var(--section));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) { --brand: #f0bf4c; --brand-ink: #2a140e; --brand-soft: color-mix(in srgb, #f0bf4c 14%, var(--section)); }
+}
+:root.tg-dark { --brand: #f0bf4c; --brand-ink: #2a140e; --brand-soft: color-mix(in srgb, #f0bf4c 14%, var(--section)); }
+
+.topbar .brandmark { font-weight: 400; font-size: 15px; letter-spacing: .01em; }
+.screen-title, .sheet h3, .success h2 { font-weight: 400; letter-spacing: 0; }
+.screen-title { font-size: 24px; line-height: 1.2; }
+.kpi .k-value { font-family: var(--font-body); }
+.item .ico:has(.die) { background: none; width: 30px; }
+
+/* hero */
+.kb-hero { margin: 6px var(--pad) 0; padding: 18px 16px 16px; border-radius: var(--r-l); color: #f6e7c8; position: relative; overflow: hidden;
+  background: radial-gradient(110% 90% at 100% 0%, rgba(242, 193, 78, .24), transparent 55%), linear-gradient(160deg, #4d261a, var(--tav)); }
+.kb-hero-d { position: absolute; right: 8px; top: 8px; width: 120px; height: 104px; }
+.kb-hero-d .d20 { position: absolute; right: 26px; top: 0; transform: rotate(-12deg); }
+.kb-hero-d .d20 svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .5)); }
+.kb-hero-d .die { position: absolute; right: 2px; top: 58px; transform: rotate(16deg); box-shadow: inset -3px -5px 6px rgba(60, 30, 15, .18), inset 2px 2px 2px rgba(255, 255, 255, .9), 0 10px 16px rgba(0, 0, 0, .45); }
+.kb-hero-t { font-family: var(--font-display); font-size: 27px; line-height: 1.12; color: var(--gold); max-width: 64%; position: relative; }
+.kb-hero p { margin: 10px 0 0; font-size: 14px; color: rgba(246, 231, 200, .8); max-width: 74%; position: relative; }
+.kb-hero-b { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.kb-hero-b .btn { background: var(--gold); color: #2a140e; padding: 10px 16px; white-space: nowrap; }
+.kb-hero-b span { font-size: 13px; color: rgba(246, 231, 200, .7); }
+
+/* signature: shelf of game boxes */
+.kx { margin: 0 10px; padding: 8px; border-radius: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: repeating-linear-gradient(91deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 11px), linear-gradient(180deg, #8d5d3e, #6a412a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -2px 0 rgba(0, 0, 0, .2), 0 12px 26px rgba(42, 19, 13, .26); }
+.kx-cell { min-width: 0; }
+.kx-c { height: 172px; padding: 10px 7px 0; border-radius: 4px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden;
+  background: linear-gradient(180deg, #1d0d08, #33190f 65%, #45231a);
+  box-shadow: inset 0 8px 12px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06), inset 6px 0 10px rgba(0, 0, 0, .3), inset -6px 0 10px rgba(0, 0, 0, .3); }
+.kx-l { margin: 7px auto 0; width: fit-content; max-width: 100%; padding: 2px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; color: #3a220f; white-space: nowrap;
+  background: linear-gradient(180deg, #f1d382, #c3943f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 1px rgba(0, 0, 0, .3); }
+.sp { flex: none; display: flex; align-items: center; gap: 6px; border: 0; padding: 0 7px 0 9px; border-radius: 3px 3px 2px 2px; text-align: left;
+  color: var(--ink); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .005em; min-width: 0; max-width: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, .2)), var(--c);
+  box-shadow: inset 3px 0 0 var(--a), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 1px 0 rgba(0, 0, 0, .45);
+  transition: opacity .2s, filter .2s, transform .2s; }
+.kx-dice { display: flex; align-items: flex-end; gap: 6px; padding: 0 0 3px 10px; }
+.kx-dice .die:first-child { transform: rotate(-12deg); }
+.kx-dice .die:last-child { transform: rotate(16deg); }
+.sp span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp small { flex: none; font-size: 10px; font-weight: 700; padding: 2px 4px; border-radius: 3px; background: rgba(0, 0, 0, .22); color: inherit; font-variant-numeric: tabular-nums; }
+.sp:active { transform: translateX(4px); }
+.sp.dim { opacity: .24; filter: saturate(.25); }
+.sp.out { opacity: .2; filter: grayscale(1); }
+
+/* game box */
+.bx-wrap { display: flex; gap: 20px; align-items: center; padding: 14px var(--pad) 0; }
+.bx { width: 132px; height: 132px; flex: none; position: relative; overflow: hidden; border-radius: 6px; padding: 12px; color: var(--ink);
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; transform: rotate(-3deg);
+  background: radial-gradient(circle at 25% 20%, rgba(255, 255, 255, .3), transparent 48%), linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 62%, #000));
+  box-shadow: 7px 8px 0 -2px color-mix(in srgb, var(--c) 40%, #000), 0 18px 28px rgba(0, 0, 0, .26); }
+.bx::before { content: ""; position: absolute; right: -34px; top: -34px; width: 120px; height: 120px; border-radius: 50%; opacity: .5;
+  background: repeating-radial-gradient(circle, var(--a) 0 2.5px, transparent 2.5px 11px); }
+.bx::after { content: ""; position: absolute; left: 12px; right: 12px; top: 12px; height: 3px; border-radius: 2px; background: var(--a); }
+.bx b { font-family: var(--font-display); font-weight: 400; font-size: 16px; line-height: 1.15; position: relative; }
+.bx small { font-size: 11px; font-weight: 600; opacity: .8; position: relative; }
+.bx-facts { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.bx-facts > div > span { display: block; font-size: 12px; color: var(--hint); font-weight: 600; }
+.bx-facts b { font-size: 16px; font-weight: 650; }
+.kb-about { margin: 16px var(--pad) 0; font-size: 15px; }
+
+/* dice */
+.die { --s: 26px; width: var(--s); height: var(--s); flex: none; display: inline-grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  gap: calc(var(--s) * .07); padding: calc(var(--s) * .15); border-radius: 24%; vertical-align: middle;
+  background: linear-gradient(145deg, #fffaf0, #e8dcc4);
+  box-shadow: inset -2px -3px 4px rgba(60, 30, 15, .14), inset 2px 2px 2px rgba(255, 255, 255, .9), 0 2px 5px rgba(42, 19, 13, .22); }
+.die i { border-radius: 50%; }
+.die i.on { background: radial-gradient(circle at 35% 35%, #7a3b28, #2a120c 70%); }
+.die i.off { box-shadow: inset 0 0 0 1.5px rgba(90, 42, 30, .28); }
+.die.gold { background: linear-gradient(145deg, #ffe690, #d49b22); box-shadow: inset -2px -3px 4px rgba(120, 70, 0, .25), inset 2px 2px 2px rgba(255, 255, 255, .6), 0 2px 6px rgba(160, 100, 10, .35); }
+.die.gold i.on { background: radial-gradient(circle at 35% 35%, #8a5a10, #4a2a05 70%); }
+
+/* loyalty card */
+.kb-card { margin: 8px var(--pad) 0; padding: 18px 16px; border-radius: var(--r-l); display: flex; gap: 18px; align-items: center; color: #f6e7c8;
+  background: radial-gradient(90% 120% at 0% 100%, rgba(242, 193, 78, .2), transparent 60%), linear-gradient(160deg, #4d261a, var(--tav)); }
+.coin { --s: 26px; width: var(--s); height: var(--s); flex: none; display: inline-grid; place-items: center; border-radius: 50%; color: rgba(110, 62, 8, .7); vertical-align: middle;
+  background: radial-gradient(circle at 34% 28%, #fff3c0, #f6c851 42%, #cf921f 78%, #a26a0e);
+  box-shadow: inset 0 0 0 calc(var(--s) * .055) #f0bd45, inset 0 0 0 calc(var(--s) * .09) rgba(120, 70, 0, .3), 0 3px 8px rgba(80, 40, 0, .3); }
+.coin svg { width: 60%; height: 60%; }
+.kb-card .coin { transform: rotate(-8deg); box-shadow: inset 0 0 0 5px #f0bd45, inset 0 0 0 8px rgba(120, 70, 0, .3), 0 14px 26px rgba(0, 0, 0, .5), 0 0 40px rgba(242, 193, 78, .25); }
+.kb-track { display: flex; gap: 6px; margin-top: 9px; }
+.kb-track i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .45); }
+.kb-track i.on { background: var(--gold); box-shadow: 0 0 8px rgba(242, 193, 78, .5); }
+.kb-track i.goal { box-shadow: inset 0 0 0 1.5px var(--gold); background: radial-gradient(circle, rgba(242, 193, 78, .5) 0 3px, transparent 3.5px); }
+.kb-card-b { min-width: 0; }
+.kb-card-b > span { font-size: 12px; color: rgba(246, 231, 200, .65); font-weight: 600; }
+.kb-card-b > b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--gold); margin-top: 2px; }
+.item .ico:has(.coin) { background: none; width: 30px; }
+.kb-card-b p { margin: 6px 0 0; font-size: 13px; color: rgba(246, 231, 200, .82); }
+.kb-coins { display: flex; align-items: center; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+.kb-coins small { font-size: 12px; color: rgba(246, 231, 200, .7); margin-left: 3px; }
+.kb-mini { margin: 12px var(--pad) 0; padding: 12px 14px; border-radius: var(--r-m); background: var(--section); display: flex; gap: 14px; align-items: center; }
+.kb-mini b { display: block; font-size: 14px; }
+.kb-mini span { font-size: 13px; color: var(--subtle); }
+.kb-code { margin: 4px var(--pad) 0; padding: 18px; text-align: center; border-radius: var(--r-m); background: var(--section); font: 400 30px/1 var(--font-display); letter-spacing: .06em; color: var(--brand); }
+
+/* VIP rooms */
+.kb-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 var(--pad); }
+.kb-room { border: 0; text-align: left; padding: 11px 12px; border-radius: var(--r-m); background: var(--section); box-shadow: inset 0 0 0 1px var(--sep); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kb-room:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.kb-room[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand); background: var(--brand-soft); }
+.kb-room b { font-family: var(--font-display); font-weight: 400; font-size: 15px; }
+.kb-room span { font-size: 12px; color: var(--subtle); line-height: 1.3; }
+.kb-room em { font-style: normal; font-size: 12px; font-weight: 650; color: var(--ok); margin-top: 4px; }
+.kb-room em.busy { color: var(--danger); }
+.kb-room strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* events */
+.kb-ev { display: grid; gap: 10px; padding: 4px var(--pad) 0; }
+.kb-evc { border: 0; text-align: left; display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-m); background: var(--section); }
+.kb-evd { width: 52px; flex: none; text-align: center; padding: 6px 0; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: flex; flex-direction: column; }
+.kb-evd b { font-size: 22px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.kb-evd span, .kb-evd small { font-size: 11px; font-weight: 600; opacity: .85; }
+.kb-evb { flex: 1; min-width: 0; }
+.kb-evb > b { display: block; font-weight: 650; line-height: 1.25; }
+.kb-evb > span { display: block; font-size: 12px; color: var(--subtle); margin-top: 1px; }
+.kb-seats { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
+.kb-seats i { width: 9px; height: 9px; border-radius: 2.5px; box-shadow: inset 0 0 0 1.5px var(--hint); }
+.kb-seats i.t { background: var(--brand); box-shadow: none; }
+.kb-seats em { flex-basis: 100%; font-style: normal; font-size: 12px; font-weight: 650; color: var(--ok); margin-top: 3px; }
+.kb-seats em.full { color: var(--danger); }
+.kb-evp { flex: none; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* owner */
+.occ td.b { background: var(--brand); }
+.occ td.h { background: color-mix(in srgb, var(--brand) 22%, var(--section)); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.kb-sw { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.kb-tg { width: 22px; height: 22px; accent-color: var(--brand); flex: none; }
+.kb-own { margin: 4px var(--pad) 0; padding: 16px; border-radius: var(--r-l); color: #f6e7c8; position: relative; overflow: hidden; background: radial-gradient(90% 80% at 100% 0%, rgba(242, 193, 78, .22), transparent 60%), linear-gradient(160deg, #4d261a, var(--tav)); }
+.kb-own .d20 { position: absolute; right: 12px; top: 12px; transform: rotate(14deg); }
+.kb-own .d20 svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+.kb-own-n { display: flex; gap: 22px; }
+.kb-own-n b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.kb-own-n span, .kb-own-s { font-size: 12.5px; color: rgba(246, 231, 200, .7); }
+.kb-own-s { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(246, 231, 200, .14); }
+.kb-own-s b { color: #f6e7c8; font-variant-numeric: tabular-nums; }
+.kb-own p { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .22); font-size: 13px; line-height: 1.35; }
+@media (max-width: 374px) { .kb-own .d20 { display: none; } }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Showcase kit — Telegram Mini App showcases with a client view and an owner view.
+   Works inside Telegram (WebApp API) and in a normal browser (fallback UI). */
+(function () {
+  "use strict";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var isTG = !!(tg && tg.platform && tg.platform !== "unknown");
+  var qs = new URLSearchParams(location.search);
+  var canSendData = isTG && qs.get("via") === "kb";
+
+  /* ---------------- DOM helper ---------------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") { for (var sk in v) { if (v[sk] == null) continue; if (sk.indexOf("--") === 0) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+        else if (k === "html") el.innerHTML = v;
+        else if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (v === true) el.setAttribute(k, "");
+        else el.setAttribute(k, String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    kids.forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) return append(el, c);
+      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    });
+  }
+
+  /* ---------------- icons (24px stroke) ---------------- */
+  var ICONS = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+    users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6.1M17.6 14.9c1.9.6 3.1 2.1 3.6 4.6"/>',
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    back: '<path d="m15 5-7 7 7 7"/>',
+    phone: '<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+    star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+    gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3.5-5.5-3.8-5.5-1.5 0 1.6 2.6 1.5 5.5 1.5zm0 0c1.5-3.5 5.5-3.8 5.5-1.5 0 1.6-2.6 1.5-5.5 1.5z"/>',
+    car: '<path d="M4 16.5v-4l2-5h12l2 5v4M4 16.5h16M4 16.5V19h3v-2.5M17 16.5V19h3v-2.5M4 12.5h16"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2.4-2 3-4.5 2.2C10 20 8 19.4 8 17z"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.5" cy="12.5" r=".8"/>',
+    send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><circle cx="16" cy="13.8" r="1.2"/>',
+    ticket: '<path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
+    dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-4.2 4.2-6.4 4.2-10.3 2.7 1.6 4.4 4 4.4 6.3 1-.6 1.6-1.6 1.8-2.8 1.6 1.5 2.6 3.7 2.6 6.4 0 3.8-2.6 6.6-6.5 6.6z"/>',
+    message: '<path d="M4 5.5h16v11H9l-5 4z"/>'
+  };
+  function icon(name, cls) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    s.innerHTML = ICONS[name] || ICONS.spark;
+    return s;
+  }
+
+  /* ---------------- formatting ---------------- */
+  var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  var DOW_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  var MON = ["янв", "февр", "марта", "апр", "мая", "июня", "июля", "авг", "сент", "окт", "нояб", "дек"];
+  var MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDate(d) { return d instanceof Date ? d : typeof d === "string" ? parseKey(d) : new Date(d); }
+  function dkey(d) { d = toDate(d); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { d = new Date(toDate(d)); d.setDate(d.getDate() + n); return d; }
+  function days(n, from) { var s = from ? toDate(from) : today(), out = []; for (var i = 0; i < (n || 14); i++) out.push(addDays(s, i)); return out; }
+  var fmt = {
+    money: function (n, cur) {
+      var s = Math.round(n * 100) / 100;
+      var str = (s % 1 ? s.toFixed(2).replace(".", ",") : String(s)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return str + " " + (cur || "BYN");
+    },
+    time: function (h, m) { return pad2(h % 24) + ":" + pad2(m || 0); },
+    hour: function (x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return pad2(h % 24) + ":" + pad2(m); },
+    date: function (d) { d = toDate(d); return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return d.getDate() + " " + MON_FULL[d.getMonth()] + ", " + DOW_LONG[d.getDay()]; },
+    rel: function (d) {
+      var diff = Math.round((toDate(d) - today()) / 864e5);
+      if (diff === 0) return "сегодня";
+      if (diff === 1) return "завтра";
+      if (diff === -1) return "вчера";
+      return fmt.date(d);
+    },
+    ago: function (ts) {
+      var m = Math.round((Date.now() - ts) / 6e4);
+      if (m < 1) return "только что";
+      if (m < 60) return m + " мин назад";
+      var hh = Math.round(m / 60);
+      if (hh < 24) return hh + " ч назад";
+      return fmt.date(ts);
+    },
+    plural: function (n, forms) {
+      var a = Math.abs(n) % 100, b = a % 10;
+      return forms[a > 10 && a < 20 ? 2 : b > 1 && b < 5 ? 1 : b === 1 ? 0 : 2];
+    },
+    n: function (n, forms) { return n + " " + fmt.plural(n, forms); }
+  };
+
+  /* ---------------- storage ---------------- */
+  var NS = "sc:";
+  var mem = {};
+  var store = {
+    get: function (k, def) {
+      try { var v = localStorage.getItem(NS + k); return v === null ? def : JSON.parse(v); }
+      catch (e) { return k in mem ? mem[k] : def; }
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+    },
+    clear: function () {
+      mem = {};
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(NS) === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+  };
+  function uid() { return Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6); }
+  var db = {
+    list: function (c, filter) { var a = store.get("db:" + c, []); return filter ? a.filter(filter) : a; },
+    get: function (c, id) { return db.list(c).find(function (x) { return x.id === id; }); },
+    add: function (c, obj) {
+      var a = db.list(c);
+      var rec = Object.assign({ id: uid(), createdAt: Date.now() }, obj);
+      a.unshift(rec);
+      store.set("db:" + c, a);
+      return rec;
+    },
+    put: function (c, arr) { store.set("db:" + c, arr); },
+    update: function (c, id, patch) {
+      var a = db.list(c), rec = null;
+      a = a.map(function (x) { if (x.id === id) { rec = Object.assign({}, x, patch); return rec; } return x; });
+      store.set("db:" + c, a);
+      return rec;
+    },
+    remove: function (c, id) { store.set("db:" + c, db.list(c).filter(function (x) { return x.id !== id; })); }
+  };
+
+  /* ---------------- haptics, toast ---------------- */
+  function haptic(kind) {
+    if (!isTG || !tg.HapticFeedback) return;
+    try {
+      if (kind === "success" || kind === "error" || kind === "warning") tg.HapticFeedback.notificationOccurred(kind);
+      else if (kind === "select") tg.HapticFeedback.selectionChanged();
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    } catch (e) {}
+  }
+  var toastTimer;
+  function toast(text, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = h("div", { class: "toast", role: "status" }, text);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 2400);
+  }
+
+  /* ---------------- sheet / confirm ---------------- */
+  var sheetEls = null;
+  function closeSheet() {
+    if (!sheetEls) return;
+    sheetEls.forEach(function (e) { e.remove(); });
+    sheetEls = null;
+    syncBack();
+  }
+  function openSheet(opts) {
+    closeSheet();
+    var bd = h("div", { class: "backdrop", onclick: function () { if (opts.dismissible !== false) { closeSheet(); if (opts.onDismiss) opts.onDismiss(); } } });
+    var body = typeof opts.body === "function" ? opts.body() : opts.body;
+    var sh = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": opts.title || "Окно" },
+      h("div", { class: "grab" }),
+      opts.title ? h("h3", null, opts.title) : null,
+      opts.text ? h("p", { class: "sheet-text" }, opts.text) : null,
+      body || null,
+      opts.actions ? h("div", { class: "sheet-actions" }, opts.actions.map(function (a) {
+        return h("button", { class: "btn block " + (a.kind || ""), onclick: function () { if (a.keepOpen !== true) closeSheet(); if (a.onClick) a.onClick(); } }, a.label);
+      })) : null
+    );
+    document.body.appendChild(bd);
+    document.body.appendChild(sh);
+    sheetEls = [bd, sh];
+    syncBack();
+    return sh;
+  }
+  function confirmDlg(o) {
+    return new Promise(function (res) {
+      openSheet({
+        title: o.title, text: o.text,
+        onDismiss: function () { res(false); },
+        actions: [
+          { label: o.ok || "Подтвердить", kind: o.danger ? "danger" : "", onClick: function () { haptic(o.danger ? "warning" : "light"); res(true); } },
+          { label: o.cancel || "Отмена", kind: "quiet", onClick: function () { res(false); } }
+        ]
+      });
+    });
+  }
+
+  /* ---------------- demo payment ---------------- */
+  function pay(o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var methods = [
+        { id: "card", icon: "card", title: "Банковская карта", sub: "Visa, Mastercard, Белкарт через bePaid" },
+        { id: "erip", icon: "wallet", title: "ЕРИП", sub: "Счёт придёт в интернет-банк" }
+      ];
+      if (o.onSite) methods.push({ id: "onsite", icon: "home", title: o.onSiteLabel || "Оплачу на месте", sub: o.onSiteSub || "Бронь держится до подтверждения администратором" });
+      var sh = openSheet({
+        title: o.title || "Оплата",
+        text: (o.purpose ? o.purpose + ". " : "") + "К оплате " + fmt.money(o.amount || 0) + ".",
+        onDismiss: function () { res({ ok: false }); },
+        body: h("div", null,
+          h("div", { class: "group" }, methods.map(function (m) {
+            return h("button", { class: "item", onclick: function () { choose(m); } },
+              h("span", { class: "ico" }, icon(m.icon)),
+              h("span", { class: "body" }, h("div", { class: "title" }, m.title), h("div", { class: "sub" }, m.sub)),
+              icon("chevron", "chev"));
+          })),
+          h("p", { class: "section-foot" }, "Демо-оплата: деньги не списываются. В рабочей версии здесь подключается bePaid или ЕРИП.")
+        )
+      });
+      function choose(m) {
+        haptic("light");
+        if (m.id === "onsite") { closeSheet(); res({ ok: true, method: m.id, paid: false }); return; }
+        sh.querySelector(".group").replaceWith(h("div", { class: "empty" }, h("b", null, m.id === "erip" ? "Выставляем счёт в ЕРИП…" : "Проводим оплату…"), "Обычно это занимает пару секунд"));
+        setTimeout(function () { closeSheet(); haptic("success"); res({ ok: true, method: m.id, paid: true }); }, 1100);
+      }
+    });
+  }
+
+  /* ---------------- phone ---------------- */
+  function requestPhone() {
+    return new Promise(function (res) {
+      if (isTG && tg.requestContact) {
+        try {
+          tg.requestContact(function (sent, ev) {
+            var p = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+            res(sent ? (p ? "+" + String(p).replace(/^\+/, "") : "номер передан") : null);
+          });
+          return;
+        } catch (e) {}
+      }
+      res("+375 29 123-45-67");
+    });
+  }
+  function user() {
+    var u = isTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return u ? { name: [u.first_name, u.last_name].filter(Boolean).join(" "), first: u.first_name, username: u.username } : { name: "Анна", first: "Анна", username: null };
+  }
+
+  /* ---------------- main button ---------------- */
+  var mainHandler = null, mainEl = null;
+  function brandColor() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+  }
+  function brandInk() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : "#ffffff";
+  }
+  var main = {
+    set: function (text, onClick, opt) {
+      opt = opt || {};
+      mainHandler = function () { if (opt.disabled) return; haptic("medium"); onClick(); };
+      if (isTG) {
+        try {
+          tg.MainButton.offClick(main._tgHandler);
+          main._tgHandler = function () { mainHandler && mainHandler(); };
+          tg.MainButton.onClick(main._tgHandler);
+          var p = { text: text, is_visible: true, is_active: !opt.disabled };
+          var c = brandColor();
+          if (c) { p.color = c; p.text_color = brandInk(); }
+          tg.MainButton.setParams(p);
+          return;
+        } catch (e) {}
+      }
+      if (!mainEl) { mainEl = h("div", { class: "mainbtn" }); document.body.appendChild(mainEl); }
+      mainEl.innerHTML = "";
+      mainEl.appendChild(h("button", { class: "btn", disabled: !!opt.disabled, onclick: function () { mainHandler && mainHandler(); } }, text));
+      mainEl.style.display = "";
+      document.documentElement.style.setProperty("--mainbtn-h", "68px");
+    },
+    hide: function () {
+      mainHandler = null;
+      if (isTG) { try { tg.MainButton.hide(); tg.MainButton.offClick(main._tgHandler); } catch (e) {} }
+      if (mainEl) mainEl.style.display = "none";
+      document.documentElement.style.setProperty("--mainbtn-h", "0px");
+    },
+    loading: function (on) {
+      if (isTG) { try { on ? tg.MainButton.showProgress(false) : tg.MainButton.hideProgress(); } catch (e) {} }
+      if (mainEl) { var b = mainEl.querySelector("button"); if (b) b.disabled = !!on; }
+    },
+    _tgHandler: null
+  };
+
+  /* ---------------- app / router ---------------- */
+  var APP = null;
+  var S = { role: "client", stack: [], tab: null };
+
+  function roleDef() { return APP[S.role]; }
+  function detectRole() {
+    var r = qs.get("role");
+    var sp = isTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (!r && sp && /owner/i.test(sp)) r = "owner";
+    if (r === "owner" || r === "client") return r;
+    return store.get("role", "client");
+  }
+  function resetStack() {
+    var d = roleDef();
+    S.tab = d.tabs ? d.tabs[0].id : d.home;
+    S.stack = [{ name: S.tab, params: {}, state: {} }];
+  }
+  function setRole(r) {
+    if (r === S.role) return;
+    S.role = r;
+    store.set("role", r);
+    haptic("select");
+    resetStack();
+    render(true);
+  }
+  function go(name, params) {
+    haptic("light");
+    S.stack.push({ name: name, params: params || {}, state: {} });
+    render(true);
+  }
+  function back() {
+    if (sheetEls) { closeSheet(); return; }
+    if (S.stack.length > 1) { S.stack.pop(); render(true); }
+  }
+  function home() { resetStack(); render(true); }
+  function setTab(id) {
+    if (S.tab === id && S.stack.length === 1) return;
+    haptic("select");
+    S.tab = id;
+    S.stack = [{ name: id, params: {}, state: {} }];
+    render(true);
+  }
+  function syncBack() {
+    var show = S.stack.length > 1 || !!sheetEls;
+    if (isTG && tg.BackButton) { try { show ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  function unread() { return db.list("inbox", function (m) { return !m.read; }).length; }
+
+  function topbar() {
+    var showBack = !isTG && S.stack.length > 1;
+    return h("header", { class: "topbar" },
+      showBack ? h("button", { class: "btn quiet sm", "aria-label": "Назад", onclick: back, style: { padding: "6px 8px" } }, icon("back")) : null,
+      h("div", { class: "brandmark" }, APP.name),
+      h("div", { class: "role", role: "group", "aria-label": "Режим просмотра" },
+        h("button", { "aria-pressed": S.role === "client" ? "true" : "false", onclick: function () { setRole("client"); } }, "Клиент"),
+        h("button", { "aria-pressed": S.role === "owner" ? "true" : "false", onclick: function () { setRole("owner"); } }, "Владелец")
+      )
+    );
+  }
+  function tabbar() {
+    var d = roleDef();
+    if (!d.tabs || S.stack.length > 1) { document.documentElement.style.setProperty("--tabbar-h", "0px"); return null; }
+    document.documentElement.style.setProperty("--tabbar-h", "60px");
+    var n = unread();
+    return h("nav", { class: "tabbar", "aria-label": "Разделы" }, h("div", { class: "tabbar-in" }, d.tabs.map(function (t) {
+      return h("button", { "aria-current": S.tab === t.id ? "page" : null, onclick: function () { setTab(t.id); } },
+        icon(t.icon), t.label,
+        t.badge === "inbox" && n ? h("span", { class: "badge" }, n) : null);
+    })));
+  }
+  function demoFoot() {
+    return h("div", { class: "demo-foot" },
+      "Демо-версия для показа. Данные примерные, оплата не списывается. ",
+      h("button", { onclick: function () {
+        confirmDlg({ title: "Сбросить демо?", text: "Все тестовые брони и изменения удалятся, вернутся исходные примеры.", ok: "Сбросить", danger: true })
+          .then(function (y) { if (y) { store.clear(); seed(); resetStack(); render(true); toast("Демо-данные сброшены"); } });
+      } }, "Сбросить демо-данные"));
+  }
+
+  var root;
+  function render(scrollTop) {
+    var y = window.scrollY;
+    closeSheet();
+    main.hide();
+    var entry = S.stack[S.stack.length - 1];
+    var fn = roleDef().screens[entry.name];
+    var node;
+    try {
+      node = fn ? fn(entry.params, entry.state) : h("div", { class: "empty" }, "Экран не найден: " + entry.name);
+    } catch (e) {
+      console.error(e);
+      node = h("div", { class: "empty" }, h("b", null, "Ошибка экрана"), String(e && e.message || e));
+    }
+    var wrap = h("main", { class: "screen" }, node, S.stack.length === 1 ? demoFoot() : null);
+    root.innerHTML = "";
+    root.appendChild(topbar());
+    root.appendChild(wrap);
+    var oldTab = document.querySelector(".tabbar");
+    if (oldTab) oldTab.remove();
+    var tb = tabbar();
+    if (tb) document.body.appendChild(tb);
+    syncBack();
+    window.scrollTo(0, scrollTop ? 0 : y);
+  }
+  function refresh() { render(false); }
+
+  function seed() {
+    if (store.get("seeded:" + APP.id)) return;
+    if (APP.seed) APP.seed(db, { today: today, addDays: addDays, dkey: dkey, uid: uid });
+    store.set("seeded:" + APP.id, true);
+  }
+
+  /* owner notification: stored in inbox, shown to owner; optionally sent to chat */
+  function notify(n) {
+    return db.add("inbox", Object.assign({ read: false }, n));
+  }
+  function sendToChat(payload) {
+    if (!canSendData) return false;
+    try { tg.sendData(JSON.stringify(Object.assign({ app: APP.id }, payload)).slice(0, 4000)); return true; }
+    catch (e) { return false; }
+  }
+
+  function start(app) {
+    APP = app;
+    NS = "sc:" + app.id + ":";
+    root = document.getElementById("app");
+    if (isTG) {
+      document.documentElement.classList.add("tg");
+      if (tg.colorScheme === "dark") document.documentElement.classList.add("tg-dark");
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch (e) {}
+      try { tg.BackButton.onClick(back); } catch (e) {}
+      try { tg.onEvent("themeChanged", function () { document.documentElement.classList.toggle("tg-dark", tg.colorScheme === "dark"); }); } catch (e) {}
+    }
+    seed();
+    S.role = detectRole();
+    store.set("role", S.role);
+    resetStack();
+    render(true);
+  }
+
+  /* ---------------- UI building blocks ---------------- */
+  var STATUS = {
+    new: ["Новая", "new"], confirmed: ["Подтверждена", "ok"], paid: ["Оплачено", "ok"],
+    pending: ["Ждёт оплаты", "wait"], wait: ["Ждёт ответа", "wait"], cancelled: ["Отменена", "cancel"],
+    done: ["Завершена", ""], noshow: ["Не пришёл", "cancel"], waitlist: ["Лист ожидания", "wait"],
+    active: ["Активен", "ok"], expired: ["Истёк", "cancel"], ready: ["Готово", "ok"], inwork: ["В работе", "wait"]
+  };
+  var ui = {
+    title: function (t, sub) { return [h("h1", { class: "screen-title" }, t), sub ? h("p", { class: "screen-sub" }, sub) : null]; },
+    section: function (title, kids, o) {
+      o = o || {};
+      return h("section", { class: "section" },
+        title || o.action ? h("div", { class: "section-head" }, h("span", null, title || ""),
+          o.action ? h("button", { onclick: o.action.onClick }, o.action.label) : null) : null,
+        kids, o.foot ? h("p", { class: "section-foot" }, o.foot) : null);
+    },
+    group: function (kids, o) { return h("div", { class: "group" + (o && o.plain ? " plain" : "") }, kids); },
+    item: function (o) {
+      var tag = o.onClick ? "button" : "div";
+      return h(tag, { class: "item", onclick: o.onClick ? function () { o.onClick(); } : null },
+        o.icon ? h("span", { class: "ico", style: o.iconStyle || null }, typeof o.icon === "string" ? icon(o.icon) : o.icon) : null,
+        h("span", { class: "body" },
+          h("div", { class: "title" }, o.title),
+          o.sub ? h("div", { class: "sub" }, o.sub) : null),
+        o.pill ? ui.pill(o.pill[0], o.pill[1]) : null,
+        o.status ? ui.status(o.status) : null,
+        o.val !== undefined && o.val !== null ? h("span", { class: "val num" }, o.val) : null,
+        o.right || null,
+        o.onClick && o.chev !== false ? icon("chevron", "chev") : null);
+    },
+    pill: function (t, kind) { return h("span", { class: "pill " + (kind || "") }, t); },
+    status: function (s) { var x = STATUS[s] || [s, ""]; return ui.pill(x[0], x[1]); },
+    chips: function (opts, value, onChange) {
+      return h("div", { class: "chips", role: "group" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    seg: function (opts, value, onChange) {
+      return h("div", { class: "seg", role: "group" }, opts.map(function (o) {
+        return h("button", { "aria-pressed": o.id === value ? "true" : "false", onclick: function () { haptic("select"); onChange(o.id); } }, o.label);
+      }));
+    },
+    days: function (o) {
+      var list = days(o.count || 14, o.from);
+      var strip = h("div", { class: "days", role: "group", "aria-label": "Дата" });
+      setTimeout(function () {
+        var on = strip.querySelector('[aria-pressed="true"]');
+        if (on && on.offsetLeft + on.offsetWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - 16;
+      }, 0);
+      return append(strip, [list.map(function (d) {
+        var k = dkey(d), off = o.isOff ? o.isOff(d) : false;
+        return h("button", { class: "day" + (off ? " off" : ""), disabled: off, "aria-pressed": k === o.value ? "true" : "false",
+          onclick: function () { haptic("select"); o.onPick(k); } },
+          (k === dkey(today()) ? h("div", { class: "dw tdy" }, "сегодня") : h("div", { class: "dw" }, DOW[d.getDay()])),
+          h("div", { class: "dn" }, d.getDate()),
+          h("div", { class: "dm" }, MON[d.getMonth()]));
+      })]) || strip;
+    },
+    slots: function (list, value, onPick) {
+      return h("div", { class: "slots" }, list.map(function (s) {
+        return h("button", { class: "slot", disabled: !!s.disabled, "aria-pressed": s.id === value ? "true" : "false",
+          onclick: function () { haptic("select"); onPick(s.id); } }, s.label);
+      }));
+    },
+    field: function (o) {
+      var input;
+      if (o.options) {
+        input = h("select", { onchange: function (e) { o.onInput && o.onInput(e.target.value); } },
+          o.options.map(function (op) { var v = typeof op === "string" ? op : op.id; return h("option", { value: v, selected: v === o.value }, typeof op === "string" ? op : op.label); }));
+      } else if (o.multiline) {
+        input = h("textarea", { placeholder: o.placeholder || "", oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+        input.value = o.value || "";
+      } else {
+        input = h("input", { type: o.type || "text", value: o.value || "", placeholder: o.placeholder || "", inputmode: o.inputmode || null,
+          oninput: function (e) { o.onInput && o.onInput(e.target.value); } });
+      }
+      return h("label", { class: "field" }, h("span", null, o.label), input);
+    },
+    check: function (label, checked, onChange) {
+      return h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!checked, onchange: function (e) { onChange(e.target.checked); } }), h("span", null, label));
+    },
+    stepper: function (value, o) {
+      o = o || {};
+      var min = o.min === undefined ? 0 : o.min, max = o.max === undefined ? 99 : o.max;
+      return h("span", { class: "stepper" },
+        h("button", { "aria-label": "Меньше", disabled: value <= min, onclick: function () { haptic("select"); o.onChange(Math.max(min, value - (o.step || 1))); } }, "−"),
+        h("output", null, o.format ? o.format(value) : value),
+        h("button", { "aria-label": "Больше", disabled: value >= max, onclick: function () { haptic("select"); o.onChange(Math.min(max, value + (o.step || 1))); } }, "+"));
+    },
+    kpis: function (arr) {
+      return h("div", { class: "kpis" }, arr.map(function (k) {
+        return h("div", { class: "kpi" }, h("div", { class: "k-label" }, k.label), h("div", { class: "k-value" }, k.value),
+          k.delta ? h("div", { class: "k-delta" + (k.down ? " down" : "") }, k.delta) : null);
+      }));
+    },
+    bars: function (arr, o) {
+      var max = Math.max.apply(null, arr.map(function (a) { return a.value; }).concat([1]));
+      return h("div", { class: "group" },
+        h("div", { class: "bars" }, arr.map(function (a) {
+          return h("div", { class: "bar" + (a.dim ? " dim" : ""), title: a.label + ": " + a.value },
+            h("i", { style: { height: Math.round((a.value / max) * 100) + "%" } }), h("b", null, a.label));
+        })),
+        o && o.foot ? h("div", { class: "bars-foot" }, h("span", null, o.foot[0]), h("span", { class: "strong" }, o.foot[1])) : null);
+    },
+    occ: function (o) {
+      return h("div", { class: "occ" }, h("table", null,
+        h("thead", null, h("tr", null, h("th", null, ""), o.cols.map(function (c) { return h("th", null, c); }))),
+        h("tbody", null, o.rows.map(function (r) {
+          return h("tr", null, h("th", null, r.label), r.cells.map(function (c, i) {
+            return h("td", { class: c || "", title: r.label + ", " + o.cols[i] });
+          }));
+        }))));
+    },
+    summary: function (rows, total) {
+      return h("div", { class: "summary" }, rows.map(function (r) { return h("div", null, h("span", null, r[0]), h("span", null, r[1])); }),
+        total ? h("div", { class: "total" }, h("span", null, total[0]), h("span", { class: "num" }, total[1])) : null);
+    },
+    success: function (o) {
+      return h("div", { class: "success" }, h("div", { class: "mark" }, icon("check")), h("h2", null, o.title), o.text ? h("p", { class: "muted" }, o.text) : null);
+    },
+    empty: function (title, text) { return h("div", { class: "empty" }, h("b", null, title), text || ""); },
+    tgMessage: function (o) {
+      return [h("div", { class: "tgmsg" }, h("div", { class: "from" }, o.from || (APP.name + " Bot")), o.text, h("div", { class: "meta" }, o.time || "сейчас")),
+        o.actions ? h("div", { class: "tgmsg-actions" }, o.actions.map(function (a) { return h("span", null, a); })) : null];
+    },
+    notice: function (text) { return h("div", { class: "notice" }, text); },
+    chatButton: function (payload, label) {
+      if (!canSendData) return null;
+      return h("div", { class: "pad", style: { marginTop: "12px" } },
+        h("button", { class: "btn quiet block", onclick: function () { sendToChat(payload); } }, icon("send"), label || "Показать уведомление владельца в чате"));
+    }
+  };
+
+  window.Kit = {
+    h: h, icon: icon, fmt: fmt, store: store, db: db, ui: ui,
+    tg: tg, isTG: isTG, canSendData: canSendData,
+    dkey: dkey, parseKey: parseKey, today: today, addDays: addDays, days: days,
+    haptic: haptic, toast: toast, sheet: { open: openSheet, close: closeSheet }, confirm: confirmDlg,
+    pay: pay, requestPhone: requestPhone, user: user, main: main,
+    go: go, back: back, home: home, setTab: setTab, refresh: refresh, render: render,
+    notify: notify, sendToChat: sendToChat, unread: unread,
+    get role() { return S.role; }, setRole: setRole,
+    start: start
+  };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var K = Kit, h = K.h, ui = K.ui, fmt = K.fmt, db = K.db, icon = K.icon;
+
+  /* ---------------- business data (fictional demo) ---------------- */
+  var ADDR = "ул. Сурганова, 37/2, 2 этаж";
+  var ADDR_NOTE = "вход со двора, дверь под зелёной вывеской";
+  var PHONE = "+375 29 531-48-07";
+  var GENRES = [
+    { id: "strat", name: "Стратегии" }, { id: "coop", name: "Кооперативы" }, { id: "party", name: "Для компании" },
+    { id: "detect", name: "Детективы" }, { id: "duel", name: "На двоих" }, { id: "rpg", name: "D&D и варгейм" }
+  ];
+  /* p: players [min,max], t: minutes, w: complexity 1-5, s: box size 0-2, c/a/ink: box colours */
+  var GAMES = [
+    { id: "carc", n: "Каркассон", g: "strat", p: [2, 5], t: 35, w: 2, s: 1, c: "#2f6b3a", a: "#e9d48a", hit: true, about: "Строите средневековую карту из квадратов и ставите своих человечков на тракты, города и монастыри." },
+    { id: "catan", n: "Колонизаторы", g: "strat", p: [3, 4], t: 75, w: 2, s: 2, c: "#b5452a", a: "#f5d27a", about: "Добываете ресурсы, торгуетесь с соседями и строите поселения на острове." },
+    { id: "mars", n: "Покорение Марса", sp: "Покорение Марса", g: "strat", p: [1, 5], t: 120, w: 3, s: 2, c: "#8f2d1c", a: "#f0a24a", hit: true, about: "Корпорации превращают Марс в обитаемую планету: карты проектов, температура, кислород и океаны." },
+    { id: "brass", n: "Брасс: Бирмингем", sp: "Брасс", g: "strat", p: [2, 4], t: 120, w: 4, s: 1, c: "#3a2a20", a: "#d6a35c", about: "Экономическая стратегия про промышленную революцию: каналы, железнодорожные линии и кредиты." },
+    { id: "wings", n: "Крылья", g: "strat", p: [1, 5], t: 60, w: 2, s: 0, c: "#d8e6e0", a: "#3b7f8c", ink: "#1f3b40", about: "Спокойная красивая игра про птиц и заповедники, хорошо заходит парам." },
+    { id: "pand", n: "Пандемия", g: "coop", p: [2, 4], t: 45, w: 2, s: 1, c: "#1d3f6e", a: "#e05a47", hit: true, about: "Команда врачей вместе останавливает четыре болезни. Выигрываете или проигрываете все вместе." },
+    { id: "spirit", n: "Остров духов", g: "coop", p: [1, 4], t: 120, w: 4, s: 2, c: "#1f5a52", a: "#e6c45c", about: "Духи острова защищают его от колонизаторов. Глубокая кооперативная головоломка." },
+    { id: "gloom", n: "Мрачная гавань", g: "coop", p: [1, 4], t: 120, w: 4, s: 2, c: "#2b2b30", a: "#c0392b", about: "Тактические бои и кампания на десятки вечеров. Сохраняем ваш прогресс в клубе." },
+    { id: "hanabi", n: "Ханаби", g: "coop", p: [2, 5], t: 25, w: 1, s: 0, c: "#f2efe6", a: "#d94b3b", ink: "#2b2b2b", about: "Собираете фейерверк, не видя своих карт. Маленькая коробка, большие споры." },
+    { id: "codenames", n: "Кодовые имена", g: "party", p: [4, 8], t: 15, w: 1, s: 0, c: "#2c2c2c", a: "#e0c35a", hit: true, about: "Две команды, капитаны дают подсказки одним словом. Партия за 15 минут." },
+    { id: "imag", n: "Имаджинариум", g: "party", p: [3, 7], t: 40, w: 1, s: 1, c: "#6b3fa0", a: "#f3c4e0", about: "Загадываете ассоциации к странным картинкам. Идеально для большой компании." },
+    { id: "dixit", n: "Диксит", g: "party", p: [3, 8], t: 30, w: 1, s: 1, c: "#e7a64c", a: "#5b3a8c", ink: "#3b2410", about: "Сказочные картинки и ассоциации, лёгкие правила за две минуты." },
+    { id: "mafia", n: "Мафия", g: "party", p: [7, 14], t: 45, w: 1, s: 0, c: "#7a1414", a: "#1a1a1a", about: "Город засыпает. По пятницам играем с ведущим клуба." },
+    { id: "kittens", n: "Взрывные котята", sp: "Взрывные котята", g: "party", p: [2, 5], t: 15, w: 1, s: 0, c: "#f06b3a", a: "#2b2b2b", about: "Быстрая карточная игра, где главное не вытянуть котёнка с бомбой." },
+    { id: "sherl", n: "Шерлок Холмс: детектив-консультант", sp: "Шерлок Холмс", g: "detect", p: [1, 8], t: 90, w: 3, s: 1, c: "#2e3a4a", a: "#c9a35a", hit: true, about: "Расследуете дело по газетам, карте Лондона и показаниям свидетелей." },
+    { id: "arkham", n: "Ужас Аркхэма", g: "detect", p: [1, 6], t: 180, w: 4, s: 2, c: "#24382d", a: "#9ec46a", about: "Сыщики против древнего зла: кооператив на весь вечер." },
+    { id: "chron", n: "Хроники преступлений", sp: "Хроники", g: "detect", p: [1, 4], t: 60, w: 2, s: 0, c: "#121820", a: "#4fb3d9", about: "Детектив с приложением на телефоне и сканированием улик." },
+    { id: "patch", n: "Пэчворк", g: "duel", p: [2, 2], t: 30, w: 1, s: 0, c: "#c2d6a4", a: "#8a4e2c", ink: "#2d3a1d", about: "Шьёте лоскутное одеяло. Спокойная игра для двоих." },
+    { id: "duel7", n: "7 чудес: Дуэль", sp: "7 чудес: Дуэль", g: "duel", p: [2, 2], t: 30, w: 2, s: 0, c: "#e3c98a", a: "#7a3b1d", ink: "#3d2410", about: "Две цивилизации соревнуются в науке, армии и чудесах света." },
+    { id: "dnd", n: "D&D: стартовый набор", sp: "D&D, стартовый", g: "rpg", p: [2, 6], t: 180, w: 3, s: 1, c: "#8c1d1d", a: "#f0c75e", hit: true, about: "Готовое приключение для первой партии. Мастер клуба проведёт, листы персонажей и кубики дадим." },
+    { id: "kt", n: "Kill Team", g: "rpg", p: [2, 2], t: 90, w: 4, s: 2, c: "#3b3f45", a: "#d9822b", about: "Сражения небольших отрядов миниатюр на столе с террейном клуба." }
+  ];
+  var EVENTS = [
+    { id: "e1", name: "D&D для новичков", host: "Ведёт мастер Глеб Савицкий", dow: 2, start: 19, hours: 3, seats: 6, price: 18, taken: 3, game: "dnd",
+      about: "Ваншот на 3 часа: персонажи готовы, правила объясним по ходу игры. Кубики и листы персонажей дадим." },
+    { id: "e2", name: "Обучающий вечер: «Брасс»", host: "Ведёт Анна Кривицкая", dow: 4, start: 19, hours: 3, seats: 8, price: 0, taken: 5, game: "brass",
+      about: "Разбираем правила на живой партии. Оплачивается только обычный вход в зал." },
+    { id: "e3", name: "Мафия с ведущим", host: "Ведёт Павел Ярош", dow: 5, start: 20, hours: 3, seats: 14, price: 20, taken: 9, game: "mafia",
+      about: "Три-четыре партии за вечер, карты ролей и музыка от клуба." },
+    { id: "e4", name: "Турнир Kill Team", host: "Судья Тимур Лазарчик", dow: 6, start: 13, hours: 6, seats: 12, price: 30, taken: 10, game: "kt",
+      about: "Три тура по швейцарской системе, террейн клуба. Приносите свои отряды." },
+    { id: "e5", name: "Кампания «Пепел северной башни»", host: "Ведёт мастер Глеб Савицкий", dow: 0, start: 16, hours: 5, seats: 5, price: 25, taken: 5, game: "dnd",
+      about: "Длинная кампания D&D, 6-я сессия. Мест нет, можно встать в лист ожидания." }
+  ];
+  var DEF = {
+    hall: 22, hallSeats: 32, vipMin: 3, depositPct: 30,
+    rooms: [
+      { id: "v1", name: "Оружейная", cap: 6, price: 27, note: "стол для D&D, ширма мастера" },
+      { id: "v2", name: "Библиотека мага", cap: 6, price: 27, note: "книжные полки, мягкий свет" },
+      { id: "v3", name: "Трюм", cap: 8, price: 29, note: "большой стол под варгейм" },
+      { id: "v4", name: "Башня", cap: 8, price: 30, note: "окно во двор, проектор" },
+      { id: "v5", name: "Тронный зал", cap: 12, price: 32, note: "для дней рождения и мафии" }
+    ],
+    abon: { m1: 160, m3: 370, left: 7, total: 30 },
+    coinEvery: 5, coinPct: 40, off: {}
+  };
+  var FACES = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  var WID = [100, 93, 97, 90, 95, 99];
+  var SHIFT = [0, 5, 2, 8, 3, 1];
+
+  function cfg() { return K.store.get("cfg", DEF); }
+  function upd(fn) { var n = JSON.parse(JSON.stringify(cfg())); fn(n); K.store.set("cfg", n); K.refresh(); }
+  function me() { return K.store.get("me", { visits: 3, coins: 1, abon: null }); }
+  function setMe(p) { K.store.set("me", Object.assign({}, me(), p)); }
+  function game(id) { return GAMES.find(function (g) { return g.id === id; }); }
+  function room(id) { return cfg().rooms.find(function (r) { return r.id === id; }); }
+  function ev(id) { return EVENTS.find(function (e) { return e.id === id; }); }
+  function tk() { return K.dkey(K.today()); }
+  function dow(k) { return K.parseKey(k).getDay(); }
+  function openHours(k) { var d = dow(k); return d >= 1 && d <= 4 ? [15, 24] : d === 5 ? [15, 26] : d === 6 ? [12, 26] : [12, 24]; }
+  function nowCut(k) { if (k !== tk()) return -1; var n = new Date(); return n.getHours() + (n.getMinutes() > 0 ? 1 : 0); }
+  function firstOpen() { var k = tk(); return nowCut(k) >= openHours(k)[1] - 2 ? K.dkey(K.addDays(K.today(), 1)) : k; }
+  function players(x) { return x.p[0] === x.p[1] ? String(x.p[0]) : x.p[0] + "–" + x.p[1]; }
+  function mins(t) { return t >= 120 ? "от " + Math.round(t / 60) + " ч" : t + " мин"; }
+  function guestsN(n) { return fmt.n(n, ["гость", "гостя", "гостей"]); }
+  function range(b) { return fmt.hour(b.start) + "–" + fmt.hour(b.start + b.hours); }
+  function active(b) { return b.status !== "cancelled" && b.status !== "noshow" && b.status !== "waitlist"; }
+  function placeName(b) { return b.kind === "vip" ? "VIP «" + room(b.roomId).name + "»" : b.kind === "event" ? ev(b.eventId).name : "Общий зал"; }
+  function abonActive(k) { var a = me().abon; return a && a.until >= (k || tk()); }
+
+  function hallUsed(k, x, exceptId) {
+    return db.list("bookings", function (b) { return b.kind === "hall" && b.date === k && active(b) && b.id !== exceptId && x >= b.start && x < b.start + b.hours; })
+      .reduce(function (s, b) { return s + b.guests; }, 0);
+  }
+  function roomBusy(id, k, exceptId) {
+    var s = {};
+    db.list("bookings", function (b) { return b.kind === "vip" && b.roomId === id && b.date === k && active(b) && b.id !== exceptId; })
+      .forEach(function (b) { for (var i = 0; i < b.hours; i++) s[b.start + i] = b.status === "new" ? "h" : "b"; });
+    return s;
+  }
+  function fits(o, x) {
+    var c = cfg();
+    for (var i = 0; i < o.hours; i++) {
+      if (o.kind === "hall" && hallUsed(o.date, x + i, o.except) + o.guests > c.hallSeats) return false;
+      if (o.kind === "vip" && roomBusy(o.roomId, o.date, o.except)[x + i]) return false;
+    }
+    return true;
+  }
+  function roomFreeFrom(r, k) {
+    var oh = openHours(k), busy = roomBusy(r.id, k), cut = nowCut(k);
+    for (var x = Math.max(oh[0], cut + 1); x <= oh[1] - 2; x++) if (!busy[x] && !busy[x + 1]) return x;
+    return null;
+  }
+  function eventDate(e) { for (var i = 0; i < 14; i++) { var k = K.dkey(K.addDays(K.today(), i)); if (dow(k) === e.dow && nowCut(k) <= e.start) return k; } return tk(); }
+  function eventTaken(e) { return e.taken + db.list("bookings", function (b) { return b.kind === "event" && b.eventId === e.id && b.status !== "cancelled" && b.status !== "waitlist" && b.date === eventDate(e); }).length; }
+  function setAside(k, gid) { return db.list("bookings", function (b) { return b.game === gid && b.date === k && active(b) && b.status !== "done"; }); }
+
+  /* ---------------- seed ---------------- */
+  function seed(db, t) {
+    var names = ["Марина", "Денис", "Ольга", "Артём", "Кирилл", "Алина", "Влад", "Настя", "Егор", "Полина", "Илья", "Софья"];
+    var guests = names.map(function (n, i) { return { id: "g" + i, name: n, phone: "+375 29 ***-**-" + (12 + i * 7) % 90, visits: [4, 2, 7, 3, 12, 1, 4, 6, 2, 8, 19, 3][i] }; });
+    db.put("guests", guests);
+    var src = ["Mini App", "Mini App", "Telegram", "Mini App", "Телефон"];
+    var plan = [
+      [0, "hall", null, 16, 3, 4, "confirmed", "carc"], [0, "vip", "v1", 18, 4, 6, "paid", "dnd"], [0, "vip", "v3", 19, 3, 6, "new", "codenames"],
+      [0, "hall", null, 19, 3, 6, "new", "imag"], [0, "hall", null, 20, 3, 2, "confirmed", "duel7"], [0, "vip", "v5", 17, 5, 10, "paid", null],
+      [1, "hall", null, 18, 3, 4, "new", "pand"], [1, "vip", "v2", 19, 4, 5, "confirmed", "sherl"], [1, "vip", "v4", 20, 3, 6, "new", null],
+      [2, "hall", null, 19, 3, 3, "confirmed", "wings"], [2, "vip", "v1", 18, 5, 6, "paid", "dnd"],
+      [3, "vip", "v5", 19, 4, 9, "new", "dixit"], [3, "hall", null, 20, 2, 2, "confirmed", "patch"],
+      [4, "hall", null, 15, 4, 4, "confirmed", "spirit"], [4, "vip", "v3", 16, 6, 2, "paid", "kt"],
+      [-1, "hall", null, 18, 3, 4, "done", "carc"], [-1, "vip", "v2", 19, 4, 6, "done", "dnd"], [-2, "hall", null, 19, 3, 5, "done", "imag"],
+      [-2, "vip", "v4", 20, 3, 6, "noshow", null], [-3, "vip", "v5", 18, 5, 11, "done", "mafia"], [-4, "hall", null, 17, 3, 3, "done", "brass"],
+      [-5, "vip", "v1", 18, 4, 6, "done", "dnd"], [-6, "hall", null, 19, 3, 4, "done", "codenames"], [-6, "vip", "v3", 19, 3, 6, "cancelled", null],
+      [-1, "vip", "v5", 19, 4, 9, "done", "mafia"], [-3, "hall", null, 18, 3, 6, "done", "pand"], [-5, "vip", "v4", 19, 3, 7, "done", "sherl"]
+    ];
+    var list = plan.map(function (p, i) {
+      var k = t.dkey(t.addDays(t.today(), p[0])), oh = openHours(k), g = guests[i % guests.length];
+      var start = Math.max(p[3], oh[0]), hours = Math.min(p[4], oh[1] - start);
+      var price = p[1] === "vip" ? DEF.rooms.find(function (r) { return r.id === p[2]; }).price : DEF.hall;
+      var total = price * p[5], dep = p[1] === "vip" ? Math.round(total * DEF.depositPct / 100) : 0;
+      return { id: "s" + i, createdAt: Date.now() - (i + 1) * 3.4e6, kind: p[1], roomId: p[2], date: k, start: start, hours: hours, guests: p[5],
+        game: p[7], name: g.name, phone: g.phone, guestId: g.id, source: src[i % src.length], total: total, deposit: dep,
+        depositPaid: dep > 0 && (p[6] === "paid" || p[6] === "done"), status: p[6], mine: false };
+    });
+    db.put("bookings", list);
+    db.put("inbox", [
+      { id: "n1", createdAt: Date.now() - 35 * 6e4, read: false, title: "Новая бронь", text: "Общий зал, сегодня 19:00–22:00\nНастя, 6 гостей\nОтложить: Имаджинариум" },
+      { id: "n2", createdAt: Date.now() - 2.5 * 3.6e6, read: false, title: "Монета клуба", text: "Кирилл пришёл в 15-й раз.\nВыдайте монету клуба: −40% на вход или напиток в баре." },
+      { id: "n3", createdAt: Date.now() - 5 * 3.6e6, read: true, title: "Предоплата получена", text: "VIP «Оружейная», сегодня 18:00–22:00\nПредоплата 49 BYN через bePaid" }
+    ]);
+  }
+
+  /* ---------------- shared bits ---------------- */
+  function die(n, lit, size, gold) {
+    var face = FACES[n] || FACES[5], on = lit === undefined ? face.length : lit, cells = [];
+    for (var i = 0; i < 9; i++) { var at = face.indexOf(i); cells.push(h("i", { class: at < 0 ? "" : at < on ? "on" : "off" })); }
+    return h("span", { class: "die" + (gold ? " gold" : ""), style: "--s:" + (size || 26) + "px", "aria-label": on + " из " + face.length }, cells);
+  }
+  var D20 = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="kbd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6a"/><stop offset="1" stop-color="#7a0f18"/></linearGradient></defs>' +
+    '<g stroke="rgba(255,236,210,.55)" stroke-width="1.3" stroke-linejoin="round">' +
+    '<path d="M50 4 10 27 50 24Z" fill="#d8434a"/><path d="M50 4 90 27 50 24Z" fill="#b8262f"/><path d="M90 27 50 24 76 68Z" fill="#9c1c25"/><path d="M90 27 90 73 76 68Z" fill="#7d121b"/>' +
+    '<path d="M90 73 50 96 76 68Z" fill="#6a0e16"/><path d="M50 96 76 68 24 68Z" fill="#8c1820"/><path d="M50 96 10 73 24 68Z" fill="#7a131b"/><path d="M10 73 10 27 24 68Z" fill="#a8222b"/>' +
+    '<path d="M10 27 50 24 24 68Z" fill="#c9343c"/><path d="M50 24 76 68 24 68Z" fill="url(#kbd)"/></g>' +
+    '<text x="50" y="58" text-anchor="middle" font-size="19" font-weight="800" fill="#fff4dc" font-family="Golos Text, sans-serif">20</text></svg>';
+  function d20(size, cls) { return h("span", { class: "d20 " + (cls || ""), style: "width:" + size + "px;height:" + size + "px", html: D20 }); }
+  function coin(size) {
+    return h("span", { class: "coin", style: "--s:" + size + "px", "aria-hidden": "true", html: '<svg viewBox="0 0 100 100"><path d="M50 18 78 34 78 66 50 82 22 66 22 34Z M50 18 50 36 M78 34 62 60 M22 34 38 60 M50 82 62 60 38 60 M50 36 62 60 38 60Z M50 36 22 34 M50 36 78 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/></svg>' });
+  }
+  function spine(x, i, dim, onClick) {
+    var c = cfg(), out = !!c.off[x.id];
+    return h("button", { class: "sp" + (dim ? " dim" : "") + (out ? " out" : ""), "aria-label": x.n + ", " + players(x) + " игроков",
+      style: "--c:" + x.c + ";--a:" + x.a + ";--ink:" + (x.ink || "#fff") + ";height:" + [24, 28, 33][x.s] + "px;width:" + Math.min(WID[(i + x.s) % 6], 100 - SHIFT[i % 6]) + "%;margin-left:" + SHIFT[i % 6] + "%",
+      onclick: onClick }, h("span", null, x.sp || x.n), h("small", null, players(x)));
+  }
+  function matches(x, st) {
+    var pr = { any: [1, 99], two: [2, 2], s: [3, 4], m: [5, 6], l: [7, 99] }[st.pl || "any"];
+    var tm = { any: 999, q: 30, m: 90, l: 999 }[st.tm || "any"];
+    var okT = st.tm === "l" ? x.t >= 90 : x.t <= tm;
+    return x.p[0] <= pr[1] && x.p[1] >= pr[0] && okT && !cfg().off[x.id];
+  }
+
+  /* ---------------- client: game library ---------------- */
+  function scLibrary(p, st) {
+    var c = cfg(), k = firstOpen(), oh = openHours(k), peak = 0;
+    for (var x = Math.max(oh[0], nowCut(k)); x < oh[1]; x++) peak = Math.max(peak, hallUsed(k, x));
+    var freeRooms = c.rooms.filter(function (r) { return roomFreeFrom(r, k) !== null; }).length;
+    var filtered = (st.pl && st.pl !== "any") || (st.tm && st.tm !== "any");
+    var hits = GAMES.filter(function (x) { return matches(x, st); });
+    return h("div", null,
+      h("div", { class: "kb-hero" },
+        h("div", { class: "kb-hero-d" }, d20(84), die(5, 5, 40)),
+        h("div", { class: "kb-hero-t" }, k === tk() ? "Сегодня в клубе" : "Завтра в клубе"),
+        h("p", null, "Открыто с " + fmt.hour(oh[0]) + " до " + fmt.hour(oh[1]) + ". В зале свободно до " + (c.hallSeats - peak) + " мест, VIP-комнат свободно: " + freeRooms + " из 5."),
+        h("div", { class: "kb-hero-b" },
+          h("button", { class: "btn", onclick: function () { K.setTab("book"); } }, "Забронировать стол"),
+          h("span", null, fmt.n(GAMES.length - Object.keys(c.off).filter(function (z) { return c.off[z]; }).length, ["игра", "игры", "игр"]) + " на полках"))),
+      ui.section("Сколько вас", ui.chips([{ id: "any", label: "Любое число" }, { id: "two", label: "Двое" }, { id: "s", label: "3–4" }, { id: "m", label: "5–6" }, { id: "l", label: "7 и больше" }],
+        st.pl || "any", function (v) { st.pl = v; K.refresh(); })),
+      h("div", { style: "margin-top:8px" }, ui.chips([{ id: "any", label: "Любая длина" }, { id: "q", label: "До 30 минут" }, { id: "m", label: "До 1,5 часа" }, { id: "l", label: "На весь вечер" }],
+        st.tm || "any", function (v) { st.tm = v; K.refresh(); })),
+      ui.section(filtered ? "Подходит " + fmt.n(hits.length, ["игра", "игры", "игр"]) + ", остальные притушены" : "Полки игротеки",
+        h("div", { class: "kx" }, GENRES.map(function (g) {
+          var list = GAMES.filter(function (x) { return x.g === g.id; }).sort(function (a, b) { return a.s - b.s; });
+          return h("div", { class: "kx-cell" },
+            h("div", { class: "kx-c" }, list.length < 4 ? h("div", { class: "kx-dice" }, die(5, 5, 20), die(3, 3, 15, true)) : null,
+              list.map(function (x, i) { return spine(x, i, !matches(x, st), function () { K.go("game", { id: x.id }); }); })),
+            h("div", { class: "kx-l" }, g.name));
+        })), { foot: "Нажмите на коробку: правила в двух словах, сколько длится партия и можно ли отложить её к вашему приходу." }),
+      filtered ? ui.section("Подборка под вашу компанию", hits.length ? ui.group(hits.slice(0, 6).map(function (x) {
+        return ui.item({ icon: die(x.w, x.w, 26), title: x.n, sub: players(x) + " игроков, " + mins(x.t), onClick: function () { K.go("game", { id: x.id }); } });
+      })) : ui.empty("Таких игр нет на полке", "Снимите один из фильтров или спросите мастера в зале: подберём замену.")) : null
+    );
+  }
+
+  function scGame(p) {
+    var x = game(p.id), c = cfg(), k = firstOpen(), held = setAside(k, x.id), out = !!c.off[x.id];
+    var same = GAMES.filter(function (y) { return y.g === x.g && y.id !== x.id && !c.off[y.id]; }).slice(0, 3);
+    if (!out) K.main.set("Забронировать стол под эту игру", function () { K.go("bookflow", { game: x.id, guests: Math.min(Math.max(x.p[0], 4), x.p[1]) }); });
+    return h("div", null,
+      h("div", { class: "bx-wrap" },
+        h("div", { class: "bx", style: "--c:" + x.c + ";--a:" + x.a + ";--ink:" + (x.ink || "#fff") },
+          h("small", null, GENRES.find(function (g) { return g.id === x.g; }).name), h("b", null, x.n)),
+        h("div", { class: "bx-facts" },
+          h("div", null, h("span", null, "Игроков"), h("b", null, players(x))),
+          h("div", null, h("span", null, "Партия"), h("b", null, mins(x.t))),
+          h("div", null, h("span", null, "Сложность"), h("b", { class: "row-flex", style: "gap:8px" }, die(x.w, x.w, 24), ["", "лёгкая", "простая", "средняя", "сложная", "эксперт"][x.w])))),
+      h("p", { class: "kb-about" }, x.about),
+      ui.section("Сейчас", ui.group([
+        ui.item({ icon: out ? "x" : "check", title: out ? "Коробка на ремонте" : "Коробка на полке",
+          sub: out ? "Скоро вернём, а пока посмотрите похожие игры ниже" : held.length ? "Отложена " + fmt.rel(k) + " к " + held.map(function (b) { return fmt.hour(b.start); }).join(", ") + ", есть второй экземпляр" : "Отложим к вашему приходу, если отметите её в брони" }),
+        x.hit ? ui.item({ icon: "flame", title: "Хит игротеки", sub: "Её чаще всего просят на этой неделе" }) : null
+      ])),
+      same.length ? ui.section("Похожие на полке", ui.group(same.map(function (y) {
+        return ui.item({ icon: die(y.w, y.w, 26), title: y.n, sub: players(y) + " игроков, " + mins(y.t), onClick: function () { K.go("game", { id: y.id }); } });
+      }))) : null
+    );
+  }
+
+  /* ---------------- client: booking ---------------- */
+  function scBook(p, st) {
+    var c = cfg();
+    if (!st.init) {
+      var src = p.resched ? db.get("bookings", p.resched) : null;
+      st.init = true;
+      st.kind = p.kind || (src && src.kind) || "hall"; st.room = p.room || (src && src.roomId) || "v1";
+      st.date = p.date || firstOpen(); st.start = null; st.hours = (src && src.hours) || 3;
+      st.guests = p.guests || (src && src.guests) || 4; st.game = p.game || (src && src.game) || null;
+    }
+    var k = st.date, oh = openHours(k), cut = nowCut(k), r = room(st.room);
+    if (st.kind === "vip") st.guests = Math.min(Math.max(st.guests, c.vipMin), r.cap);
+    st.hours = Math.min(st.hours, oh[1] - oh[0]);
+    var o = { kind: st.kind, date: k, roomId: st.room, guests: st.guests, hours: st.hours, except: p.resched };
+    var slots = [];
+    for (var x = oh[0]; x <= oh[1] - st.hours; x++) slots.push({ id: x, label: fmt.hour(x), disabled: x <= cut || !fits(o, x) });
+    if (st.start !== null && !slots.some(function (s) { return s.id === st.start && !s.disabled; })) st.start = null;
+    var price = st.kind === "vip" ? r.price : c.hall;
+    var covered = abonActive(k) ? 1 : 0;
+    var total = price * Math.max(0, st.guests - covered);
+    var dep = st.kind === "vip" ? Math.round(total * c.depositPct / 100) : 0;
+    var g = st.game ? game(st.game) : null;
+    var body = [
+      ui.title(p.resched ? "Перенос брони" : "Бронь стола", "Без переписки с администратором: выберите место и время, подтверждение придёт в Telegram."),
+      h("div", { style: "margin-top:4px" }, ui.seg([{ id: "hall", label: "Общий зал, " + c.hall + " BYN" }, { id: "vip", label: "VIP-комната" }], st.kind, function (v) { st.kind = v; st.start = null; K.refresh(); }))
+    ];
+    if (st.kind === "vip") {
+      body.push(ui.section("Комната", h("div", { class: "kb-rooms" }, c.rooms.map(function (rr) {
+        var ff = roomFreeFrom(rr, k);
+        return h("button", { class: "kb-room", "aria-pressed": rr.id === st.room ? "true" : "false", onclick: function () { st.room = rr.id; st.start = null; K.refresh(); } },
+          h("b", null, rr.name), h("span", null, "до " + guestsN(rr.cap) + ", " + rr.note),
+          h("em", { class: ff === null ? "busy" : "" }, ff === null ? "занята весь день" : "свободна с " + fmt.hour(ff)),
+          h("strong", null, rr.price + " BYN с гостя"));
+      })), { foot: "Минимум " + guestsN(c.vipMin) + ". Предоплата " + c.depositPct + "% онлайн, остальное на месте." }));
+    }
+    body.push(ui.section("Дата", ui.days({ value: k, count: 14, isOff: function (d) { var dk = K.dkey(d); return dk === tk() && dk !== firstOpen(); }, onPick: function (v) { st.date = v; st.start = null; K.refresh(); } })));
+    body.push(ui.section("Компания", ui.group([
+      ui.item({ icon: "users", title: "Гостей", sub: st.kind === "vip" ? "В комнате до " + r.cap : "Посадим за общий стол или отдельный", right: ui.stepper(st.guests, { min: st.kind === "vip" ? c.vipMin : 1, max: st.kind === "vip" ? r.cap : 12, onChange: function (v) { st.guests = v; st.start = null; K.refresh(); } }) }),
+      ui.item({ icon: "clock", title: "Сколько планируете", sub: "Вход оплачивается за визит, время только для планирования столов", right: ui.stepper(st.hours, { min: 2, max: 6, format: function (v) { return v + " ч"; }, onChange: function (v) { st.hours = v; st.start = null; K.refresh(); } }) })
+    ])));
+    body.push(ui.section("Приходим в", slots.some(function (s) { return !s.disabled; }) ? ui.slots(slots, st.start, function (v) { st.start = v; K.refresh(); })
+      : ui.empty("На эту дату мест нет", st.kind === "vip" ? "Выберите другую комнату или день." : "Выберите другой день или меньше гостей.")));
+    body.push(ui.section("Игра к приходу", ui.group(g ? ui.item({ icon: die(g.w, g.w, 26), title: g.n, sub: players(g) + " игроков, " + mins(g.t) + ". Положим на стол заранее",
+      right: h("button", { class: "btn quiet sm", onclick: function () { st.game = null; K.refresh(); } }, "Убрать") })
+      : ui.item({ icon: "plus", title: "Отложить игру", sub: "Выберите коробку, и она будет ждать на вашем столе", onClick: function () { pickGame(st); } }))));
+    if (st.start !== null) {
+      body.push(ui.section("Итого", ui.summary([
+        ["Место", st.kind === "vip" ? "VIP «" + r.name + "»" : "Общий зал"], ["Когда", fmt.dateLong(k) + ", с " + fmt.hour(st.start)],
+        ["Вход", price + " BYN × " + guestsN(st.guests)]].concat(covered ? [["Ваш абонемент", "−" + fmt.money(price)]] : []).concat(dep ? [["Предоплата сейчас", fmt.money(dep)]] : []),
+        ["Всего", fmt.money(total)])));
+      K.main.set(dep ? "Дальше: предоплата " + fmt.money(dep) : "Дальше: контакты", function () {
+        K.go("contacts", { kind: st.kind, roomId: st.kind === "vip" ? st.room : null, date: k, start: st.start, hours: st.hours, guests: st.guests, game: st.game, total: total, deposit: dep, resched: p.resched });
+      });
+    }
+    return h("div", null, body);
+  }
+  function pickGame(st) {
+    var list = GAMES.filter(function (x) { return x.p[0] <= st.guests && x.p[1] >= st.guests && !cfg().off[x.id]; });
+    K.sheet.open({ title: "Игра к приходу", text: "Подходят для " + guestsN(st.guests) + ".", body: ui.group(list.map(function (x) {
+      return ui.item({ icon: die(x.w, x.w, 26), title: x.n, sub: players(x) + " игроков, " + mins(x.t), onClick: function () { st.game = x.id; K.sheet.close(); K.refresh(); } });
+    })) });
+  }
+
+  function scContacts(p, st) {
+    var u = K.user();
+    if (!st.init) { st.init = true; st.name = K.store.get("myName", u.first || ""); st.phone = K.store.get("myPhone", ""); st.note = ""; st.agree = true; }
+    var e = p.eventId ? ev(p.eventId) : null, full = e && eventTaken(e) >= e.seats;
+    var label = full ? "Встать в лист ожидания" : p.deposit ? "Внести предоплату " + fmt.money(p.deposit) : p.resched ? "Перенести бронь" : e ? "Записаться на " + fmt.hour(p.start) : "Забронировать на " + fmt.hour(p.start);
+    K.main.set(label, function () {
+      if (!st.name.trim() || !st.phone.trim()) { K.toast("Укажите имя и телефон"); K.haptic("error"); return; }
+      K.store.set("myName", st.name.trim()); K.store.set("myPhone", st.phone.trim());
+      if (full) return save({ ok: true, paid: false }, "waitlist");
+      if (p.resched) return save({ ok: true, paid: false }, null);
+      K.pay({ amount: p.deposit || p.total, purpose: (e ? e.name : p.kind === "vip" ? "VIP «" + room(p.roomId).name + "»" : "Общий зал") + ", " + fmt.date(p.date) + " " + fmt.hour(p.start),
+        onSite: !p.deposit, onSiteLabel: "Оплачу на входе", onSiteSub: "Наличными или картой у администратора" }).then(function (res) { if (res.ok) save(res, null); });
+    });
+    function save(res, forced) {
+      var place = e ? e.name : p.kind === "vip" ? "VIP «" + room(p.roomId).name + "»" : "Общий зал";
+      var data = { kind: e ? "event" : p.kind, eventId: e ? e.id : null, roomId: p.roomId || null, date: p.date, start: p.start, hours: p.hours, guests: p.guests || 1, game: p.game || null,
+        name: st.name.trim(), phone: st.phone.trim(), note: st.note.trim(), source: "Mini App", total: p.total, deposit: p.deposit || 0,
+        depositPaid: !!res.paid && !!p.deposit, paidAll: !!res.paid && !p.deposit, mine: true };
+      var b;
+      if (p.resched) {
+        b = db.update("bookings", p.resched, { date: p.date, start: p.start, hours: p.hours, guests: data.guests, game: data.game, roomId: data.roomId, kind: data.kind, status: "new" });
+        K.notify({ title: "Перенос брони", ref: b.id, text: place + "\n" + b.name + " перенёс на " + fmt.rel(p.date) + ", " + range(b) });
+      } else {
+        data.status = forced || (res.paid ? "paid" : "new");
+        b = db.add("bookings", data);
+        K.notify({ title: forced ? "Лист ожидания" : res.paid ? "Новая бронь с оплатой" : "Новая бронь", ref: b.id,
+          text: place + ", " + fmt.rel(p.date) + " " + range(b) + "\n" + b.name + ", " + guestsN(b.guests) + ", " + b.phone +
+            (b.game ? "\nОтложить: " + game(b.game).n : "") + (b.note ? "\nПожелание: " + b.note : "") +
+            "\n" + (forced ? "Мест нет, ждёт освободившегося" : b.depositPaid ? "Предоплата " + fmt.money(b.deposit) + " получена" : res.paid ? "Оплачено онлайн " + fmt.money(b.total) : "Оплата на входе") });
+      }
+      K.haptic("success");
+      K.go("done", { id: b.id });
+    }
+    return h("div", null,
+      ui.title("Контакты", "Подтверждение и напоминание за 3 часа придут сюда, в Telegram."),
+      ui.section(null, ui.group([
+        ui.field({ label: "Имя", value: st.name, onInput: function (v) { st.name = v; } }),
+        ui.field({ label: "Телефон", type: "tel", value: st.phone, placeholder: "+375 __ ___-__-__", onInput: function (v) { st.phone = v; } }),
+        ui.field({ label: "Пожелания", value: st.note, placeholder: e ? "Например, играю первый раз" : "Например, нужен мастер или у нас день рождения", onInput: function (v) { st.note = v; } })
+      ])),
+      h("div", { class: "pad", style: "margin-top:8px" }, h("button", { class: "btn ghost sm", onclick: function () {
+        K.requestPhone().then(function (ph) { if (ph) { st.phone = ph; K.refresh(); } });
+      } }, icon("phone"), "Поделиться номером из Telegram")),
+      ui.section("Бронь", ui.summary([["Где", e ? e.name : p.kind === "vip" ? "VIP «" + room(p.roomId).name + "»" : "Общий зал"],
+        ["Когда", fmt.dateLong(p.date) + ", " + fmt.hour(p.start)], ["Гостей", p.guests || 1]].concat(p.game ? [["Игра к приходу", game(p.game).n]] : [])
+        .concat(p.deposit ? [["Предоплата сейчас", fmt.money(p.deposit)]] : []), ["Всего", fmt.money(p.total)]),
+        { foot: full ? "Если кто-то откажется, место предложим вам первым." : "Бесплатная отмена за 3 часа до прихода. Предоплата за VIP возвращается при отмене за сутки." }),
+      ui.group(ui.check("Согласен на обработку персональных данных для брони", st.agree, function (v) { st.agree = v; }), { plain: true })
+    );
+  }
+
+  function scDone(p) {
+    var b = db.get("bookings", p.id), m = me(), c = cfg();
+    var title = b.status === "waitlist" ? "Вы в листе ожидания" : b.status === "paid" ? "Стол за вами" : "Бронь отправлена";
+    var text = b.status === "waitlist" ? "Напишем, как только освободится место." : b.status === "paid" ? "Оплата прошла. Напомним за 3 часа до прихода." : "Администратор подтвердит в течение 15 минут, ответ придёт в этот чат.";
+    return h("div", null,
+      ui.success({ title: title, text: text }),
+      ui.summary([["Где", placeName(b)], ["Когда", fmt.dateLong(b.date) + ", " + range(b)], ["Адрес", ADDR]].concat(b.game ? [["На столе будет", game(b.game).n]] : []).concat(b.deposit ? [["Предоплата", fmt.money(b.deposit) + (b.depositPaid ? ", внесена" : "")]] : []), ["Всего", fmt.money(b.total)]),
+      h("div", { class: "kb-mini" }, coin(42),
+        h("div", null, h("b", null, "Этот визит засчитается в карту"), h("span", null, "Каждый " + c.coinEvery + "-й визит приносит монету клуба: −" + c.coinPct + "% на вход или напиток в баре."))),
+      ui.chatButton({ type: "booking", text: "Новая бронь: " + placeName(b) + ", " + fmt.date(b.date) + " " + range(b) + ", " + b.name }),
+      h("div", { class: "pad", style: "margin-top:12px" }, h("button", { class: "btn quiet block", onclick: function () { K.setTab("me"); } }, "Мои брони и монеты"))
+    );
+  }
+
+  /* ---------------- client: events ---------------- */
+  function scEvents() {
+    var c = cfg();
+    var list = EVENTS.map(function (e) { return { e: e, k: eventDate(e) }; }).sort(function (a, b) { return a.k.localeCompare(b.k); });
+    return h("div", null,
+      ui.title("Афиша", "Игры с мастером, обучение для новичков и турниры. Запись в один тап."),
+      h("div", { class: "kb-ev" }, list.map(function (o) {
+        var e = o.e, taken = eventTaken(e), left = e.seats - taken, d = K.parseKey(o.k);
+        return h("button", { class: "kb-evc", onclick: function () { K.go("event", { id: e.id }); } },
+          h("div", { class: "kb-evd" }, h("b", null, d.getDate()), h("span", null, fmt.date(o.k).split(",")[0]), h("small", null, fmt.hour(e.start))),
+          h("div", { class: "kb-evb" }, h("b", null, e.name), h("span", null, e.host),
+            h("div", { class: "kb-seats" }, Array.apply(null, Array(Math.min(e.seats, 14))).map(function (_, i) { return h("i", { class: i < taken ? "t" : "" }); }),
+              h("em", { class: left <= 0 ? "full" : "" }, left <= 0 ? "мест нет" : "свободно " + left))),
+          h("div", { class: "kb-evp" }, e.price ? e.price + " BYN" : c.hall + " BYN"));
+      })),
+      ui.section(null, null, { foot: "Проводите свою игру или кампанию? Напишите администратору: дадим комнату и анонс в канале клуба." })
+    );
+  }
+  function scEvent(p) {
+    var e = ev(p.id), k = eventDate(e), taken = eventTaken(e), full = taken >= e.seats, price = e.price || cfg().hall, g = game(e.game);
+    K.main.set(full ? "Встать в лист ожидания" : "Записаться за " + fmt.money(price), function () {
+      K.go("contacts", { eventId: e.id, date: k, start: e.start, hours: e.hours, guests: 1, total: price, deposit: 0 });
+    });
+    return h("div", null,
+      ui.title(e.name, fmt.dateLong(k) + ", " + fmt.hour(e.start) + "–" + fmt.hour(e.start + e.hours)),
+      h("p", { class: "kb-about" }, e.about),
+      ui.section(null, ui.summary([["Ведущий", e.host.replace(/^Ведёт |^Судья /, "")], ["Мест", taken + " из " + e.seats + " занято"], ["Игра", g.n], ["Где", ADDR]], ["Участие", fmt.money(price)])),
+      ui.section(null, null, { foot: e.price ? "Вход в зал уже включён в цену." : "Отдельной платы нет, только обычный вход в зал." })
+    );
+  }
+
+  /* ---------------- client: me ---------------- */
+  function scMe() {
+    var m = me(), c = cfg(), lit = m.visits % c.coinEvery, left = c.coinEvery - lit;
+    var list = db.list("bookings", function (b) { return b.mine; });
+    return h("div", null,
+      ui.title("Профиль игрока"),
+      h("div", { class: "kb-card" },
+        coin(88),
+        h("div", { class: "kb-card-b" },
+          h("span", null, "Монета клуба"),
+          h("b", null, lit + " из " + c.coinEvery + " визитов"),
+          h("div", { class: "kb-track" }, Array.apply(null, Array(c.coinEvery)).map(function (_, i) { return h("i", { class: i < lit ? "on" : i === c.coinEvery - 1 ? "goal" : "" }); })),
+          h("p", null, left === c.coinEvery ? "Монета только что выдана. Следующая через " + fmt.n(c.coinEvery, ["визит", "визита", "визитов"]) + "." : "Ещё " + fmt.n(left, ["визит", "визита", "визитов"]) + " до монеты: −" + c.coinPct + "% на вход или напиток в баре."),
+          h("div", { class: "kb-coins" }, m.coins ? Array.apply(null, Array(Math.min(m.coins, 5))).map(function () { return coin(22); }) : null,
+            h("small", null, m.coins ? "В кошельке " + fmt.n(m.coins, ["монета", "монеты", "монет"]) : "Монет пока нет")))),
+      m.coins ? h("div", { class: "pad", style: "margin-top:10px" }, h("button", { class: "btn block", onclick: spendCoin }, "Потратить монету клуба")) : null,
+      ui.section("Абонемент", abonActive() ? ui.group(ui.item({ icon: "ticket", title: "Безлимит до " + fmt.dateLong(m.abon.until).split(",")[0], sub: "Ваш вход в зал уже оплачен, при брони он вычитается сам", pill: ["активен", "ok"] }))
+        : ui.group([
+          ui.item({ icon: "ticket", title: "Безлимит на месяц", sub: "Общий зал каждый день", val: fmt.money(c.abon.m1), onClick: function () { buyAbon(1); } }),
+          ui.item({ icon: "ticket", title: "Безлимит на 3 месяца", sub: "Выгоднее на " + fmt.money(c.abon.m1 * 3 - c.abon.m3), val: fmt.money(c.abon.m3), onClick: function () { buyAbon(3); } })
+        ]), { foot: abonActive() ? null : c.abon.left > 0 ? "Абонементов ограниченное число: осталось " + c.abon.left + " из " + c.abon.total + "." : "Абонементы закончились, следующие появятся в начале месяца." }),
+      ui.section("Мои брони", list.length ? ui.group(list.map(function (b) {
+        return ui.item({ icon: b.kind === "event" ? "star" : b.kind === "vip" ? "door" : "users", title: placeName(b) + ", " + fmt.rel(b.date), sub: range(b) + ", " + guestsN(b.guests), status: b.status,
+          onClick: function () { K.go("mybook", { id: b.id }); } });
+      })) : ui.empty("Броней пока нет", "Выберите игру на полке или откройте вкладку «Бронь»."))
+    );
+  }
+  function spendCoin() {
+    var c = cfg();
+    K.sheet.open({ title: "Монета клуба", text: "Покажите код администратору на входе или у барной стойки.", body: h("div", { class: "kb-code" }, "К-" + (4100 + me().visits * 7)),
+      actions: [{ label: "Скидка " + c.coinPct + "% на вход", onClick: function () { use("скидку " + c.coinPct + "% на вход"); } }, { label: "Напиток в баре", kind: "quiet", onClick: function () { use("напиток в баре"); } }] });
+    function use(what) {
+      setMe({ coins: me().coins - 1 });
+      K.notify({ title: "Монета потрачена", text: (K.store.get("myName", "") || K.user().first) + " выбрал " + what + "\nКод К-" + (4100 + me().visits * 7) });
+      K.toast("Готово: покажите код администратору"); K.refresh();
+    }
+  }
+  function buyAbon(months) {
+    var c = cfg(), price = months === 1 ? c.abon.m1 : c.abon.m3;
+    if (c.abon.left <= 0) { K.toast("Абонементы закончились"); return; }
+    K.pay({ amount: price, purpose: "Безлимит на " + fmt.n(months, ["месяц", "месяца", "месяцев"]) }).then(function (res) {
+      if (!res.ok) return;
+      setMe({ abon: { months: months, until: K.dkey(K.addDays(K.today(), months * 30)) } });
+      upd(function (n) { n.abon.left = Math.max(0, n.abon.left - 1); });
+      K.notify({ title: "Продан абонемент", text: "Безлимит на " + fmt.n(months, ["месяц", "месяца", "месяцев"]) + ", " + fmt.money(price) + "\nОсталось абонементов: " + cfg().abon.left });
+      K.haptic("success"); K.toast("Абонемент активен");
+    });
+  }
+  function scMyBook(p) {
+    var b = db.get("bookings", p.id), open = active(b) && b.status !== "done";
+    return h("div", null,
+      ui.title(placeName(b), fmt.dateLong(b.date) + ", " + range(b)),
+      ui.section(null, ui.summary([["Статус", ui.status(b.status)], ["Адрес", ADDR + ", " + ADDR_NOTE], ["Гостей", b.guests]].concat(b.game ? [["Игра на столе", game(b.game).n]] : [])
+        .concat([["Предоплата", b.deposit ? fmt.money(b.deposit) + (b.depositPaid ? ", внесена" : "") : "нет"]]), ["Всего", fmt.money(b.total)])),
+      ui.section("Действия", ui.group([
+        open && b.kind !== "event" ? ui.item({ icon: "calendar", title: "Перенести", sub: "Выбрать другой день или время", onClick: function () { K.go("bookflow", { resched: b.id }); } }) : null,
+        b.kind !== "event" ? ui.item({ icon: "plus", title: "Повторить через неделю", sub: "Та же компания и место", onClick: function () {
+          K.go("bookflow", { kind: b.kind, room: b.roomId, guests: b.guests, game: b.game, date: K.dkey(K.addDays(K.parseKey(b.date) < K.today() ? K.today() : K.parseKey(b.date), 7)) }); } }) : null,
+        open || b.status === "waitlist" ? ui.item({ icon: "x", title: "Отменить", sub: b.deposit ? "Предоплата вернётся при отмене за сутки" : "Бесплатно", onClick: function () {
+          K.confirm({ title: "Отменить бронь?", text: "Место освободится для других гостей.", ok: "Отменить бронь", danger: true }).then(function (y) {
+            if (!y) return; db.update("bookings", b.id, { status: "cancelled" });
+            K.notify({ title: "Отмена брони", text: placeName(b) + ", " + fmt.rel(b.date) + " " + range(b) + "\n" + b.name + " отменил бронь" });
+            K.toast("Бронь отменена"); K.refresh(); });
+        } }) : null
+      ]))
+    );
+  }
+
+  /* ---------------- owner ---------------- */
+  function dayStats(k) {
+    var bs = db.list("bookings", function (b) { return b.date === k && active(b); }).sort(function (a, b) { return a.start - b.start; });
+    return { list: bs, guests: bs.reduce(function (s, b) { return s + b.guests; }, 0), revenue: bs.reduce(function (s, b) { return s + b.total; }, 0) };
+  }
+  function guestOf(b) { return b.mine ? { visits: me().visits, name: b.name } : db.get("guests", b.guestId) || { visits: 0 }; }
+  function scToday(p, st) {
+    st.date = st.date || tk();
+    var k = st.date, s = dayStats(k), oh = openHours(k), c = cfg(), peak = 0, hall = [], cols = [];
+    for (var x = oh[0]; x < oh[1]; x++) { var u = hallUsed(k, x); peak = Math.max(peak, u); hall.push({ label: fmt.hour(x).slice(0, 2), value: u }); cols.push(fmt.hour(x).slice(0, 2)); }
+    var rows = c.rooms.map(function (r) { var bz = roomBusy(r.id, k), cells = []; for (var y = oh[0]; y < oh[1]; y++) cells.push(bz[y] || ""); return { label: r.name.split(" ")[0], cells: cells }; });
+    var week = [];
+    for (var i = -6; i <= 0; i++) { var kk = K.dkey(K.addDays(K.today(), i)); week.push({ label: fmt.date(kk).slice(0, 2), value: dayStats(kk).guests, dim: i < 0 }); }
+    var pending = db.list("bookings", function (b) { return b.status === "new"; }).length;
+    var bot = db.list("bookings", function (b) { var d = (K.parseKey(b.date) - K.today()) / 864e5; return d > -7 && d < 1 && b.status !== "cancelled" && b.source !== "Телефон"; }).length;
+    var prep = s.list.filter(function (b) { return b.game && b.status !== "done"; });
+    var coinDue = s.list.filter(function (b) { return b.kind !== "event" && b.status !== "done" && (guestOf(b).visits + 1) % c.coinEvery === 0; });
+    return h("div", null,
+      ui.title(k === tk() ? "Сегодня" : fmt.dateLong(k), "Зал, VIP-комнаты и что подготовить к приходу гостей"),
+      ui.days({ value: k, count: 10, from: K.addDays(K.today(), -2), onPick: function (v) { st.date = v; K.refresh(); } }),
+      h("div", { class: "kb-own" }, d20(52),
+        h("div", { class: "kb-own-n" }, h("div", null, h("b", null, s.guests), h("span", null, "гостей по броням")), h("div", null, h("b", null, fmt.money(s.revenue)), h("span", null, "вход по броням"))),
+        h("div", { class: "kb-own-s" }, h("span", null, "Броней ", h("b", null, s.list.length)), h("span", null, "Пик зала ", h("b", null, peak + " из " + c.hallSeats)), h("span", null, "VIP занято ", h("b", null, rows.filter(function (r) { return r.cells.some(Boolean); }).length + " из 5"))),
+        h("p", null, coin(20), h("span", null, "За неделю бот сам принял " + fmt.n(bot, ["бронь", "брони", "броней"]) + " и считает визиты для монет. Это около " + Math.round(bot / 6) + " ч переписки в личке администратора."))),
+      pending ? h("div", { class: "pad", style: "margin-top:12px" }, h("button", { class: "btn ghost block", onclick: function () { K.setTab("list"); } },
+        icon("bell"), fmt.n(pending, ["бронь ждёт", "брони ждут", "броней ждут"]) + " подтверждения")) : null,
+      ui.section("Подготовить к приходу", prep.length || coinDue.length ? ui.group(prep.map(function (b) {
+        var g = game(b.game);
+        return ui.item({ icon: die(g.w, g.w, 26), title: fmt.hour(b.start) + ", " + g.n, sub: placeName(b) + ", " + b.name + ", " + guestsN(b.guests), onClick: function () { K.go("obook", { id: b.id }); } });
+      }).concat(coinDue.map(function (b) {
+        return ui.item({ icon: coin(26), title: b.name + ": выдать монету клуба", sub: "Это будет " + (guestOf(b).visits + 1) + "-й визит, " + fmt.hour(b.start), onClick: function () { K.go("obook", { id: b.id }); } });
+      }))) : ui.empty("Готовить нечего", "Игры к приходу и монеты клуба появятся здесь сами.")),
+      ui.section("VIP-комнаты по часам", ui.occ({ cols: cols, rows: rows }), { foot: "Сплошные клетки заняты, светлые с рамкой ждут вашего подтверждения." }),
+      ui.section("Общий зал, гостей по часам", ui.bars(hall, { foot: ["Мест в зале", String(c.hallSeats)] })),
+      ui.section("Гостей за 7 дней", ui.bars(week, { foot: ["Всего за неделю", String(week.reduce(function (a, b) { return a + b.value; }, 0))] }))
+    );
+  }
+  function scList(p, st) {
+    st.f = st.f || "new";
+    var all = db.list("bookings").slice().sort(function (a, b) { return (a.date + fmt.hour(a.start)).localeCompare(b.date + fmt.hour(b.start)); });
+    var F = { new: function (b) { return b.status === "new" || b.status === "waitlist"; }, up: function (b) { return (b.status === "confirmed" || b.status === "paid") && b.date >= tk(); },
+      ev: function (b) { return b.kind === "event"; }, past: function (b) { return b.status === "done" || b.status === "noshow"; }, cancel: function (b) { return b.status === "cancelled"; } };
+    var list = all.filter(F[st.f]);
+    if (st.f === "past") list.reverse();
+    return h("div", null,
+      ui.title("Брони"),
+      ui.chips([{ id: "new", label: "Новые" }, { id: "up", label: "Подтверждённые" }, { id: "ev", label: "Афиша" }, { id: "past", label: "Прошедшие" }, { id: "cancel", label: "Отмены" }], st.f, function (v) { st.f = v; K.refresh(); }),
+      ui.section(null, list.length ? ui.group(list.map(function (b) {
+        return ui.item({ icon: b.kind === "event" ? "star" : b.kind === "vip" ? "door" : "users", title: b.name + ", " + placeName(b), sub: fmt.date(b.date) + ", " + range(b) + ", " + guestsN(b.guests) + ", " + b.source, status: b.status,
+          onClick: function () { K.go("obook", { id: b.id }); } });
+      })) : ui.empty("Здесь пусто", st.f === "new" ? "Все новые брони обработаны." : "Записи появятся, когда гости забронируют через бота."))
+    );
+  }
+  function markVisit(b) {
+    var c = cfg(), n;
+    if (b.mine) { var m = me(); n = m.visits + 1; setMe({ visits: n, coins: m.coins + (n % c.coinEvery === 0 ? 1 : 0) }); }
+    else { var g = db.get("guests", b.guestId); n = (g ? g.visits : 0) + 1; if (g) db.update("guests", g.id, { visits: n }); }
+    if (n % c.coinEvery === 0) K.notify({ title: "Монета клуба", text: b.name + " пришёл в " + n + "-й раз.\nВыдайте монету клуба: −" + c.coinPct + "% на вход или напиток в баре." });
+    return n;
+  }
+  function scOBook(p) {
+    var b = db.get("bookings", p.id), c = cfg(), gv = guestOf(b).visits;
+    function set(status, msg, visit) {
+      db.update("bookings", b.id, { status: status });
+      var n = visit ? markVisit(b) : 0;
+      K.haptic("success"); K.toast(n && n % c.coinEvery === 0 ? "Отмечено. Это " + n + "-й визит: выдайте монету клуба" : msg); K.refresh();
+    }
+    var acts = [];
+    if (b.status === "new") {
+      acts.push(ui.item({ icon: "check", title: "Подтвердить", sub: "Гость получит сообщение в Telegram", onClick: function () { set("confirmed", "Подтверждено, гость получил сообщение"); } }));
+      acts.push(ui.item({ icon: "x", title: "Отклонить", onClick: function () { K.confirm({ title: "Отклонить бронь?", text: "Гостю уйдёт сообщение с предложением другого времени.", ok: "Отклонить", danger: true }).then(function (y) { if (y) set("cancelled", "Бронь отклонена"); }); } }));
+    }
+    if (b.status === "waitlist") acts.push(ui.item({ icon: "check", title: "Место освободилось", sub: "Подтвердить и написать гостю", onClick: function () { set("confirmed", "Гость записан"); } }));
+    if (b.status === "confirmed" || b.status === "paid") {
+      acts.push(ui.item({ icon: "check", title: "Гости пришли", sub: "Визит запишется в карту гостя, сейчас их " + gv, onClick: function () { set("done", "Визит засчитан", true); } }));
+      acts.push(ui.item({ icon: "x", title: "Не пришли", sub: b.depositPaid ? "Предоплата " + fmt.money(b.deposit) + " остаётся клубу" : "Гость попадёт в список ненадёжных", onClick: function () { set("noshow", "Отмечено: не пришли"); } }));
+    }
+    if (b.game === "dnd" && b.status === "done") acts.push(ui.item({ icon: "star", title: "Монета лучшему игроку партии", sub: "Мастер выбирает героя вечера", onClick: function () {
+      K.notify({ title: "Монета от мастера", text: "Партия D&D, " + placeName(b) + "\nМонета клуба выдана лучшему игроку" }); K.haptic("success"); K.toast("Монета выдана, игрок получит сообщение"); } }));
+    acts.push(ui.item({ icon: "message", title: "Написать гостю", sub: b.phone, onClick: function () { K.toast("Откроется чат с гостем в Telegram"); } }));
+    return h("div", null,
+      ui.title(b.name, placeName(b) + ", " + fmt.dateLong(b.date) + ", " + range(b)),
+      ui.section(null, ui.summary([["Статус", ui.status(b.status)], ["Гостей", b.guests], ["Телефон", b.phone], ["Источник", b.source], ["Визитов в карте", gv + ", монета каждый " + c.coinEvery + "-й"]]
+        .concat(b.game ? [["Отложить игру", game(b.game).n]] : []).concat(b.note ? [["Пожелание", b.note]] : [])
+        .concat([["Предоплата", b.deposit ? fmt.money(b.deposit) + (b.depositPaid ? ", получена" : ", не внесена") : "не требуется"]]), ["Сумма", fmt.money(b.total)])),
+      ui.section("Действия", ui.group(acts)),
+      b.status === "new" || b.status === "waitlist" ? ui.section("Гость получит после подтверждения", ui.tgMessage({ from: "Таверна «Кубик» Bot",
+        text: "Стол ждёт вас ✅\n" + placeName(b) + ", " + fmt.dateLong(b.date) + ", с " + fmt.hour(b.start) + (b.game ? "\nНа столе будет «" + game(b.game).n + "»" : "") + "\n" + ADDR + ", " + ADDR_NOTE,
+        actions: ["Как пройти", "Перенести", "Отменить"] })) : null
+    );
+  }
+  function scInbox() {
+    var list = db.list("inbox");
+    setTimeout(function () { var ch = false; db.put("inbox", list.map(function (m) { if (!m.read) ch = true; return Object.assign({}, m, { read: true }); })); if (ch) { var t = document.querySelector(".tabbar .badge"); if (t) t.remove(); } }, 600);
+    return h("div", null,
+      ui.title("Уведомления", "Так бот пишет владельцу и администратору в Telegram."),
+      list.length ? list.map(function (m) {
+        return h("div", { style: "margin-top:12px" }, ui.tgMessage({ from: "Таверна «Кубик» Bot", text: (m.read ? "" : "🔔 ") + m.title + "\n" + m.text, time: fmt.ago(m.createdAt), actions: m.ref ? ["Подтвердить", "Позвонить"] : null }));
+      }) : ui.empty("Уведомлений нет", "Сделайте тестовую бронь в режиме «Клиент».")
+    );
+  }
+  function scSettings() {
+    var c = cfg();
+    function step(label, sub, val, o, fn) { return ui.item({ icon: o.icon || "tag", title: label, sub: sub, right: ui.stepper(val, { min: o.min, max: o.max, step: o.step || 1, format: o.format, onChange: function (v) { upd(function (n) { fn(n, v); }); } }) }); }
+    var outN = GAMES.filter(function (x) { return c.off[x.id]; }).length;
+    return h("div", null,
+      ui.title("Настройки", "Изменения сразу видят гости в режиме «Клиент»."),
+      ui.section("Вход за визит, BYN с гостя", ui.group([step("Общий зал", "Весь день, сколько угодно игр", c.hall, { min: 10, max: 40, icon: "users" }, function (n, v) { n.hall = v; })]
+        .concat(c.rooms.map(function (r, i) { return step("VIP «" + r.name + "»", "до " + guestsN(r.cap), r.price, { min: 15, max: 50, icon: "door" }, function (n, v) { n.rooms[i].price = v; }); }))
+        .concat([step("Предоплата за VIP", "Процент от суммы брони", c.depositPct, { min: 0, max: 100, step: 10, icon: "wallet", format: function (v) { return v + "%"; } }, function (n, v) { n.depositPct = v; })]))),
+      ui.section("Абонементы", ui.group([
+        step("На месяц", null, c.abon.m1, { min: 80, max: 300, step: 10, icon: "ticket" }, function (n, v) { n.abon.m1 = v; }),
+        step("На 3 месяца", null, c.abon.m3, { min: 200, max: 800, step: 10, icon: "ticket" }, function (n, v) { n.abon.m3 = v; }),
+        step("Осталось в продаже", "из " + c.abon.total + " в этом месяце", c.abon.left, { min: 0, max: c.abon.total, icon: "list" }, function (n, v) { n.abon.left = v; })
+      ]), { foot: "Когда абонементы заканчиваются, бот честно пишет об этом и предлагает вход за визит." }),
+      ui.section("Монета клуба", ui.group([
+        step("Каждый визит по счёту", "Бот считает визиты сам", c.coinEvery, { min: 4, max: 6, icon: "star", format: function (v) { return v + "-й"; } }, function (n, v) { n.coinEvery = v; }),
+        step("Скидка по монете", "Или напиток в баре на выбор", c.coinPct, { min: 20, max: 60, step: 5, icon: "gift", format: function (v) { return v + "%"; } }, function (n, v) { n.coinPct = v; })
+      ])),
+      ui.section("Игротека", ui.group(ui.item({ icon: "book", title: "Коробки на полках", sub: outN ? fmt.n(outN, ["игра убрана", "игры убраны", "игр убрано"]) + " на ремонт" : "Все " + GAMES.length + " игр доступны", onClick: function () { K.go("shelf"); } }))),
+      ui.section("Рассылка гостям", ui.group(ui.item({ icon: "send", title: "Написать всем гостям", sub: "Например, о свободных VIP-комнатах сегодня", onClick: function () {
+        var txt = "Сегодня вечером свободны «Башня» и «Трюм». Приходите на «Покорение Марса», мастер объяснит правила!";
+        K.sheet.open({ title: "Рассылка", text: "Получат гости, которые бронировали через бота.", body: ui.group(ui.field({ label: "Сообщение", multiline: true, value: txt, onInput: function (v) { txt = v; } })),
+          actions: [{ label: "Отправить 412 гостям", onClick: function () { K.haptic("success"); K.toast("Рассылка отправлена 412 гостям"); } }] });
+      } })))
+    );
+  }
+  function scShelf() {
+    var c = cfg();
+    return h("div", null,
+      ui.title("Коробки на полках", "Снимите галочку, если игра на ремонте или потерялись детали. На полке у гостей она станет недоступной."),
+      GENRES.map(function (g) {
+        return ui.section(g.name, ui.group(GAMES.filter(function (x) { return x.g === g.id; }).map(function (x) {
+          return h("label", { class: "item" }, h("span", { class: "ico kb-sw", style: "background:" + x.c }), h("span", { class: "body" }, h("div", { class: "title" }, x.n), h("div", { class: "sub" }, players(x) + " игроков, " + mins(x.t))),
+            h("input", { type: "checkbox", class: "kb-tg", checked: !c.off[x.id], onchange: function (e) { var on = e.target.checked; upd(function (n) { if (on) delete n.off[x.id]; else n.off[x.id] = true; }); } }));
+        })));
+      })
+    );
+  }
+
+  K.start({
+    id: "kubik",
+    name: "Таверна «Кубик»",
+    seed: seed,
+    client: {
+      tabs: [{ id: "library", label: "Игротека", icon: "book" }, { id: "book", label: "Бронь", icon: "calendar" }, { id: "events", label: "Афиша", icon: "star" }, { id: "me", label: "Профиль", icon: "user" }],
+      screens: { library: scLibrary, game: scGame, book: scBook, bookflow: scBook, contacts: scContacts, done: scDone, events: scEvents, event: scEvent, me: scMe, mybook: scMyBook }
+    },
+    owner: {
+      tabs: [{ id: "today", label: "Сегодня", icon: "chart" }, { id: "list", label: "Брони", icon: "list" }, { id: "inbox", label: "Уведомления", icon: "bell", badge: "inbox" }, { id: "settings", label: "Настройки", icon: "settings" }],
+      screens: { today: scToday, list: scList, obook: scOBook, inbox: scInbox, settings: scSettings, shelf: scShelf }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
