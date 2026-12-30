@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Магазин «5 звёзд», демо</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Демо-версия нового сайта для магазина 5zv.by. Действующий магазин работает на 5zv.by.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="home">
+<button class="skip" id="skip">К содержанию</button>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 100 100"><path d="M50 3l11.8 34.6 36.6.5-29.4 21.9 10.8 35L50 73.9 20.2 95 31 60 1.6 38.1l36.6-.5z"/></symbol>
+  <!-- Знак белорусского рубля (постановление Нацбанка № 25 от 27.01.2026, U+20C5). В шрифтах его ещё нет, поэтому он нарисован: byn для текста, byn-d для крупных цен -->
+  <symbol id="byn" viewBox="-18 0 548 655"><path d="M91 655Q80 655 80 644V11Q80 0 91 0H449Q460 0 460 11V79Q460 90 449 90H181V250H286Q408 250 469 299Q530 348 530 446Q530 548 468 601Q405 655 282 655ZM181 571H279Q355 571 392 540Q430 510 430 446Q430 385 394 359Q359 332 281 332H181Z"/><rect x="-18" y="438" width="314" height="58"/></symbol>
+  <symbol id="byn-d" viewBox="-55 0 445 655"><path d="M50 655Q39 655 39 643V12Q39 0 50 0H334Q344 0 344 12V99Q344 111 334 111H163V245H194Q299 245 344 294Q390 343 390 440Q390 512 370 559Q350 607 306 631Q262 655 187 655ZM163 551H192Q231 551 249 526Q266 501 266 443Q266 388 249 365Q231 342 192 342H163Z"/><rect x="-55" y="438" width="298" height="58"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 3h3l2.6 12.2h11L21 6.5H6M9 20.2h.01M17 20.2h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM20 20l-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top" id="hdr">
+  <a class="logo" href="#home" aria-label="5zv.by, на главную"><i></i></a>
+  <nav class="nav" id="nav" aria-label="Разделы">
+    <a href="#catalog">Каталог</a>
+    <a href="#trade-in">Trade-in</a>
+    <a href="#delivery">Доставка и оплата</a>
+    <a href="#warranty">Гарантия</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+  <a class="tel" href="tel:+375291333123">+375 29 133-31-23</a>
+  <button class="ic" id="open-search" aria-label="Поиск по каталогу"><svg><use href="#i-find"/></svg></button>
+  <a class="ic cartb" id="cart-link" href="#cart" aria-label="Корзина"><svg><use href="#i-cart"/></svg><b id="cart-n" hidden></b></a>
+  <button class="ic only-s" id="open-menu" aria-label="Меню"><svg><use href="#i-menu"/></svg></button>
+</header>
+
+<main id="main">
+
+<!-- Главная -->
+<div class="page" data-view="home">
+  <section class="stage" id="stage" aria-roledescription="витрина" aria-label="Главные устройства">
+    <div class="wall" id="wall"></div>
+    <div class="intro">
+      <h1 tabindex="-1">Оригинальная техника с&nbsp;доставкой по&nbsp;Минску</h1>
+      <p>Работаем с 2006 года. Сейчас принимаем заказы только с&nbsp;доставкой по&nbsp;городу.</p>
+    </div>
+    <div class="scene" id="scene">
+      <span class="nm a" id="nm-a" aria-hidden="true">iPhone</span>
+      <img class="dev" id="dev" src="img/ip18-burg.webp" width="815" height="983" alt="iPhone 18 Pro, бургунди">
+      <img class="refl" id="refl" src="img/ip18-burg.webp" alt="" aria-hidden="true">
+      <span class="nm b" id="nm-b" aria-hidden="true">18 Pro</span>
+      <div class="over" id="over" aria-hidden="true"><span class="nm b" id="nm-o">18 Pro</span></div>
+    </div>
+    <div class="buy" aria-live="polite">
+      <h2 class="vh" id="st-name">iPhone 18 Pro</h2>
+      <p class="fact" id="st-fact">Экран 6,3 дюйма, A20 Pro, 12 ГБ памяти, IP68</p>
+      <p class="big" id="st-price"><span class="nb">4 180<svg class="byn d" role="img" aria-label="белорусских рублей"><use href="#byn-d"/></svg></span></p>
+      <p class="what" id="st-what">В наличии: 256 ГБ, eSIM, бургунди</p>
+      <div class="row">
+        <button class="btn main" id="st-buy">В корзину</button>
+        <a class="btn line" id="st-more" href="#iphone-18-pro">Подробнее</a>
+      </div>
+    </div>
+    <div class="looks" id="looks" role="group" aria-label="Цвет"></div>
+    <div class="stars" id="stars" role="group" aria-label="Выбор устройства"></div>
+  </section>
+  <nav class="cats" id="cats" aria-label="Категории"></nav>
+</div>
+
+<!-- Каталог и его разделы -->
+<div class="page" data-view="catalog" hidden>
+  <div class="wrap cathead">
+    <h1 tabindex="-1" id="cat-t">Весь каталог</h1>
+    <nav class="tabs" id="types" aria-label="Категории каталога"></nav>
+  </div>
+  <div class="wrap money">
+    <p class="upto"><label for="budget">Бюджет</label><span>до&nbsp;<output id="upto" for="budget">8 500</output><svg class="byn d" role="img" aria-label="белорусских рублей"><use href="#byn-d"/></svg></span></p>
+    <div class="ruler">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <input type="range" id="budget" min="0" max="8500" step="50" value="8500">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="wrap filters">
+    <p id="found" aria-live="polite"></p>
+    <label class="sel">Бренд <select id="brand"></select></label>
+    <label class="sel">Порядок <select id="sort"><option value="pick">наш выбор</option><option value="up">сначала дешевле</option><option value="down">сначала дороже</option></select></label>
+  </div>
+  <div class="shelves" id="shelves"></div>
+  <nav class="wrap pager" id="pager" aria-label="Страницы каталога"></nav>
+  <p class="wrap note">Цены и наличие с 5zv.by на 24 декабря 2026 года, показана часть ассортимента. Не нашли модель? <a href="#contacts">Спросите у нас</a>.</p>
+</div>
+
+<!-- Товар -->
+<div class="page" data-view="product" id="product" hidden></div>
+
+<!-- Корзина -->
+<div class="page" data-view="cart" hidden>
+  <div class="wrap cartp">
+    <div>
+      <h1 tabindex="-1">Корзина</h1>
+      <div id="cart-in"></div>
+    </div>
+    <aside id="cart-side">
+      <form id="order" class="oform">
+        <h2>Куда привезти</h2>
+        <label>Имя <input id="o-name" type="text" autocomplete="name" required></label>
+        <label>Телефон <input id="o-phone" type="tel" autocomplete="tel" placeholder="+375 29 000-00-00" required></label>
+        <label>Адрес в Минске <input id="o-addr" type="text" autocomplete="street-address" required></label>
+        <fieldset><legend>Оплата курьеру</legend>
+          <label class="opt"><input type="radio" name="pay" id="o-p1" value="наличными" checked><span>Наличными</span></label>
+          <label class="opt"><input type="radio" name="pay" id="o-p2" value="картой"><span>Картой</span></label>
+        </fieldset>
+        <button class="btn main" type="submit">Собрать заявку</button>
+      </form>
+      <div id="done" class="done" hidden></div>
+    </aside>
+  </div>
+</div>
+
+<!-- Trade-in -->
+<div class="page trade" data-view="trade-in" hidden>
+  <div class="wrap">
+    <h1 tabindex="-1">Старый телефон идёт в&nbsp;оплату нового</h1>
+    <div class="eq" aria-hidden="true">
+      <div class="old"><span id="eq-old">Ваш телефон</span></div>
+      <b class="op">+</b>
+      <div class="pay"><span>доплата</span><small>назовём после оценки</small></div>
+      <b class="op">=</b>
+      <div class="new"><img id="eq-img" src="img/ip18-burg.webp" alt=""></div>
+    </div>
+    <form class="tform" id="tform">
+      <label>Что сдаёте <select id="t-kind"><option>Смартфон</option><option>Планшет</option><option>Умные часы</option><option>MacBook</option></select></label>
+      <label>Модель <input id="t-model" type="text" placeholder="Например, iPhone 13 128 ГБ" maxlength="40"></label>
+      <fieldset><legend>Состояние</legend>
+        <label class="opt"><input type="radio" name="cond" id="t-c1" value="как новый"><span>Как новый</span></label>
+        <label class="opt"><input type="radio" name="cond" id="t-c2" value="есть следы использования" checked><span>Есть следы</span></label>
+        <label class="opt"><input type="radio" name="cond" id="t-c3" value="разбит или не включается"><span>Разбит</span></label>
+      </fieldset>
+      <label>Что хотите взамен <select id="t-new"></select></label>
+      <div class="send">
+        <button class="btn main" type="submit">Скопировать заявку на оценку</button>
+        <p id="t-msg" aria-live="polite">Можно и просто продать: обсудим выплату деньгами.</p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Доставка и оплата -->
+<div class="page deliv" data-view="delivery" hidden>
+  <div class="wrap">
+    <h1 tabindex="-1">Доставка и оплата</h1>
+    <p class="nextd"><span>Если заказать сейчас</span><b id="next">Привезём вечером</b></p>
+    <div class="day" id="day">
+      <div class="bar"><i class="shop"></i><i class="cour" style="--a:18;--b:23"></i><i class="now" id="now" hidden></i></div>
+      <div class="hrs"><span style="--a:9">9:00</span><span style="--a:18">18:00</span><span style="--a:23">23:00</span></div>
+      <div class="key"><span class="k1">Магазин на связи</span><span class="k2">Курьер в городе</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h2>Сколько стоит</h2>
+        <table>
+          <tr><th scope="row">Минск, заказ от <span class="nb">300<svg class="byn" role="img" aria-label="белорусских рублей"><use href="#byn"/></svg></span></th><td>бесплатно</td></tr>
+          <tr><th scope="row">Минск, заказ дешевле <span class="nb">300<svg class="byn" role="img" aria-label="белорусских рублей"><use href="#byn"/></svg></span></th><td><span class="nb">15<svg class="byn" role="img" aria-label="белорусских рублей"><use href="#byn"/></svg></span></td></tr>
+          <tr><th scope="row">Беларусь<small>Сейчас не возим. Обычно около двух дней, курьером по адресу</small></th><td><span class="nb">20–30<svg class="byn" role="img" aria-label="белорусских рублей"><use href="#byn"/></svg></span></td></tr>
+          <tr><th scope="row">Отказ при курьере<small>Если не подошёл цвет, размер или функции</small></th><td><span class="nb">15<svg class="byn" role="img" aria-label="белорусских рублей"><use href="#byn"/></svg></span></td></tr>
+        </table>
+        <p>По Минску возим каждый день, кроме воскресенья: в пределах МКАД и в ближайшие пригороды. Это Уручье, Шабаны, Ждановичи, Зацень, Сенница, Тарасово, Колядичи, Щомыслица, Копище и другие.</p>
+      </div>
+      <div>
+        <h2>Как всё проходит</h2>
+        <ol>
+          <li><b>Вы оформляете заказ.</b> Корзина работает круглосуточно.</li>
+          <li><b>Менеджер перезванивает</b> в первые два часа рабочего времени и согласует время.</li>
+          <li><b>Курьер привозит, вы проверяете.</b> Осмотрите устройство, включите, сверьте комплект.</li>
+          <li><b>Подписываете талон и платите.</b> После этого претензии к внешнему виду и комплекту не принимаются.</li>
+        </ol>
+        <h2>Чем платить</h2>
+        <p>Наличными курьеру или банковской картой. О карте предупредите менеджера, когда он будет подтверждать заказ. Рассрочки и кредита у нас нет, но сумму снизит <a href="#trade-in">trade-in</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Гарантия -->
+<div class="page warr" data-view="warranty" hidden>
+  <div class="wrap">
+    <h1 tabindex="-1">Гарантия и возврат</h1>
+    <div class="mon" role="img" aria-label="12 месяцев гарантийного ремонта и 24 месяца бесплатного обслуживания"><div class="m1"><b>12</b> месяцев гарантийный ремонт</div><div class="m2"><b>24</b> месяца бесплатное сервисное обслуживание</div></div>
+    <p class="under">Срок гарантии на аксессуары уточняйте у менеджера при заказе.</p>
+    <div class="cols">
+      <div>
+        <h2>Если нашли брак</h2>
+        <ol>
+          <li>Обратитесь в сервисный центр из гарантийного талона и получите заключение о заводском дефекте.</li>
+          <li>Передайте нам заключение вместе с чеком.</li>
+          <li>Мы заменим товар или вернём деньги.</li>
+        </ol>
+        <p>Не уверены, что это брак? Позвоните, подскажем: <a href="tel:+375291333123">+375 29 133-31-23</a>.</p>
+        <h2>Если просто не подошло</h2>
+        <p>Телефоны, планшеты, часы и ноутбуки закон относит к технически сложным товарам. Исправное устройство нельзя вернуть из-за цвета или размера, поэтому проверяйте всё при курьере. Наушники нельзя вернуть, если упаковка вскрыта.</p>
+        <p>Другие товары можно вернуть за 14 дней, если они не были в употреблении и сохранились упаковка и комплект.</p>
+      </div>
+      <div>
+        <h2>Сервисные центры в Минске</h2>
+        <ul class="serv">
+          <li><b>Samsung Сервис Плаза</b>ул. Якуба Коласа, 1/3</li>
+          <li><b>МастерPIN</b>ул. Якуба Коласа, 1/3</li>
+          <li><b>РемТелГолд</b>ул. М. Танка, 30, корп. 1, офис 40, БЦ «Беларустурист»</li>
+          <li><b>AvenueGroup</b>ул. Румянцева, 17, 1 этаж, вход с торца здания</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Контакты -->
+<div class="page cont" data-view="contacts" hidden>
+  <div class="wrap">
+    <h1 tabindex="-1">Контакты</h1>
+    <div class="phones">
+      <a href="tel:+375291333123"><small>A1, Viber, WhatsApp</small>+375 29 133-31-23</a>
+      <a href="tel:+375297330123"><small>МТС</small>+375 29 733-01-23</a>
+    </div>
+    <div class="cols">
+      <div>
+        <h2 id="open">Пн–Пт с 9:00 до 21:00</h2>
+        <table>
+          <tr><th scope="row">Понедельник – пятница</th><td>9:00–21:00</td></tr>
+          <tr><th scope="row">Суббота, воскресенье</th><td>10:00–18:00</td></tr>
+        </table>
+        <div class="row"><a class="btn main" href="https://t.me/shop_5zv_by">Telegram</a><a class="btn line" href="viber://chat?number=%2B375291333123">Viber</a><a class="btn line" href="https://www.instagram.com/5zv_by/">Instagram</a></div>
+        <p>Почта: <a href="mailto:shop5zv@yandex.by">shop5zv@yandex.by</a></p>
+        <h2>Нашли дешевле?</h2>
+        <p>Пришлите ссылку на такой же товар в Telegram. Дадим скидку или подарок.</p>
+      </div>
+      <div>
+        <h2>О магазине</h2>
+        <p>Продаём телефоны и технику с 2006 года. Устройства запечатаны и не активированы, копий и восстановленной техники у нас нет. Берём товар у прямых поставщиков и держим небольшую наценку. Не знаете, что выбрать, позвоните: подберём модель под ваш бюджет.</p>
+        <blockquote>«Очень понравился магазин, особенно порадовала отзывчивость и&nbsp;оперативность»<cite>Алёна. <a href="https://www.google.com/search?q=5zv+отзывы">Другие отзывы в Google</a></cite></blockquote>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a href="#home" class="mark" aria-label="5zv.by, на главную"></a>
+    <div class="fl"><a href="tel:+375291333123">+375 29 133-31-23</a><a href="tel:+375297330123">+375 29 733-01-23</a><span id="open2">Пн–Пт 9:00–21:00, Сб–Вс 10:00–18:00</span></div>
+    <nav class="fl" aria-label="Нижнее меню"><a href="#catalog">Каталог</a><a href="#trade-in">Trade-in</a><a href="#delivery">Доставка и оплата</a><a href="#warranty">Гарантия и возврат</a></nav>
+    <p class="legal">Демо-версия нового сайта, магазин работает на <a href="https://5zv.by">5zv.by</a>. ИП Гордиенко Юрий Александрович, свидетельство №&nbsp;190815426 от 30.01.2008, выдано Минским горисполкомом. УНП&nbsp;190815426. В торговом реестре РБ с 17.07.2014. 220049, Минск, ул. Полиграфическая, 4-19. Сведения на сайте не являются <a href="https://5zv.by/publichnaya-oferta">публичной офертой</a>, условия покупки согласуются с консультантом. Принимаем Visa, Mastercard и Maestro. © 2006–2026</p>
+  </div>
+</footer>
+
+<div class="added" id="added" role="status" hidden></div>
+
+<dialog class="find" id="search" aria-label="Поиск">
+  <div class="dh"><input id="q" type="search" placeholder="Модель, бренд или цвет" aria-label="Поиск по каталогу"><button class="ic" data-close aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></div>
+  <div id="res"></div>
+</dialog>
+
+<dialog class="drawer menu" id="menu-d" aria-label="Меню">
+  <div class="dh"><h2 tabindex="-1" id="menu-t">Меню</h2><button class="ic" data-close aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></div>
+  <div id="menu-c"></div>
+  <a href="#trade-in">Trade-in</a><a href="#delivery">Доставка и оплата</a><a href="#warranty">Гарантия</a><a href="#contacts">Контакты</a>
+  <a class="mt" href="tel:+375291333123">+375 29 133-31-23</a>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
